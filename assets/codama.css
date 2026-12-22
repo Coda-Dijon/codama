@@ -3,14 +3,14 @@
 
 /* Trois thèmes : Soleil couchant (défaut), Sakura, Nuit au dojo */
 :root,[data-theme=couchant]{--bg:#ffc48f;--soft:#ffab73;--mut:#6b2c22;--s1:#ffd9a0;--s2:#ffe3b8;--s3:#fff0d2;--h1:#f79a77;--h2:#dd6f63;--fl:#b9713a;--fl2:#7d4420;--l1:#f6dcc6;--l2:#e6bf9f;--l3:#d3a07c;--l4:#c08a66;--l5:#9c6545;--link:#8a2318;--us:#b8371f;--act:#3a0c22;--onact:#fff;--ink:#3a0c22;--card:#fff;--hover:#3a0c22;--strip:#e3a766;--disc:#fbeee2;--code:#fff1e2}
-[data-theme=sakura]{--bg:#f9dde2;--soft:#f1c2cd;--mut:#7a3a50;--s1:#d5e8f6;--s2:#f0e4f0;--s3:#fdf0ee;--h1:#f3bccb;--h2:#e397ae;--fl:#cdd59a;--fl2:#77914c;--l1:#f0dbe1;--l2:#e2c2cc;--l3:#d1a7b5;--l4:#c090a0;--l5:#a26f82;--link:#99284f;--us:#d9527f;--act:#3a0c22;--onact:#fff;--ink:#3a0c22;--card:#fff;--hover:#a02418;--strip:#cdd59a;--disc:#f8eaee;--code:#fdf1f3}
+[data-theme=sakura]{--bg:#f9dde2;--soft:#f1c2cd;--mut:#7a3a50;--s1:#d5e8f6;--s2:#f0e4f0;--s3:#fdf0ee;--h1:#f3bccb;--h2:#e397ae;--fl:#cdd59a;--fl2:#77914c;--l1:#f0dbe1;--l2:#e2c2cc;--l3:#d1a7b5;--l4:#c090a0;--l5:#a26f82;--link:#99284f;--us:#c23a69;--act:#3a0c22;--onact:#fff;--ink:#3a0c22;--card:#fff;--hover:#a02418;--strip:#cdd59a;--disc:#f8eaee;--code:#fdf1f3}
 [data-theme=nuit]{--bg:#1b2547;--soft:#34426f;--mut:#c3cce8;--s1:#26356a;--s2:#324482;--s3:#435896;--h1:#3a4a86;--h2:#2a3768;--fl:#3d6b57;--fl2:#24463a;--l1:#46548a;--l2:#3a4778;--l3:#5a699f;--l4:#65749f;--l5:#7f8dbb;--link:#b9d4ff;--us:#e6ff55;--act:#e6ff55;--onact:#3a0c22;--ink:#f4f6ff;--card:#283459;--hover:#e6ff55;--strip:#2f5a49;--disc:#52619a;--code:#1b2547;color-scheme:dark}
 
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Lexend,system-ui,sans-serif}
 h1,h2,h3,p,ul,ol,dl,dd,pre,figure{margin:0}
 ul,ol.plain{list-style:none;padding:0}
-h1,h2,h3{font-weight:700;line-height:1.12;letter-spacing:-.02em;text-wrap:balance}
+h1,h2,h3{font-weight:700;line-height:1.12;letter-spacing:-.02em;text-wrap:balance;overflow-wrap:break-word}
 h1{font-size:clamp(32px,6vw,46px)}
 h2{font-size:26px}
 h3{font-size:18px;letter-spacing:0}
@@ -142,6 +142,7 @@ code{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-ligatures:
 .columns{columns:3 320px;column-gap:20px}
 .columns .card{padding:20px;break-inside:avoid;display:inline-block;width:100%;margin-bottom:20px;scroll-margin-top:20px}
 .branch-head{display:flex;align-items:center;gap:16px;padding-bottom:12px}
+.branch-head>div,.between .stack{min-width:0}
 .branch-head h2{font-size:24px}
 .katas>li{border-top:2px solid var(--bg);padding-bottom:1px}
 .katas .name{display:flex;align-items:center;gap:12px;min-height:46px;color:var(--mut);text-decoration:none}
@@ -175,6 +176,9 @@ code{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-ligatures:
   .top nav a{padding:0 12px;white-space:nowrap}
   .themes button{padding:0 14px;font-size:0;gap:0}
   .deck{padding:24px 20px}
+  .prose th,.prose td{padding:10px 6px}
+  .branch-head{gap:12px}
+  .branch-head h2{font-size:22px}
   .next{flex-wrap:wrap}
 }
 @media (prefers-reduced-motion:no-preference){

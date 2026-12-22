@@ -1,11 +1,13 @@
 # 🌳 Codama, le dojo des kodama
 
+[![Codama : un grand arbre en pixel art dont chaque branche est une thématique de katas. Une feuille pour un premier kata, une fleur pour un kata refait, un fruit pour un kata animé, et des badges.](.github/cover.png)](https://coda-dijon.github.io/codama/)
+
 Un arbre par personne, qui pousse à chaque kata du midi à Coda. Rien n'est noté, et aucune feuille ne tombe.
 
 Site statique généré en TypeScript : les **issues GitHub** servent de base de données, le catalogue vient du README de [coda-katas](https://github.com/Coda-Dijon/coda-katas), et GitHub Pages sert le tout. Même architecture que Codemon.
 
 - **Jouer** : les règles sont dans [`regles.md`](regles.md), affichées sur `/regles/`.
-- **Pourquoi c'est fait comme ça** : [`Backlog-Katas.md`](Backlog-Katas.md) et [`designs/`](designs).
+- **Pourquoi c'est fait comme ça** : [`Backlog-Katas.md`](Backlog-Katas.md).
 
 ## Essayer en local
 
@@ -14,7 +16,18 @@ npm install
 npm run serve        # démo hors ligne avec 12 personnes fictives, http://localhost:3000
 npm run serve:real   # les vraies données (sans GITHUB_TOKEN : aucune issue)
 npm test
+npx playwright install chromium   # une seule fois
+npm run test:a11y                 # accessibilité, dans un vrai navigateur
 ```
+
+## Accessibilité (RGAA)
+
+`npm run test:a11y` construit la démo puis, avec Playwright et axe :
+
+- passe les règles RGAA 4 d'axe sur **toutes les pages, dans les trois thèmes**, et cite le critère en cas d'échec ;
+- vérifie ce qu'axe ne voit pas : parcours au clavier, focus visible, zoom à 320 px, texte espacé, contrastes sur les arbres.
+
+La CI le lance à chaque push. **Des tests verts ne valent pas une déclaration de conformité** : une partie des critères RGAA se juge à la main (pertinence des alternatives, lecteur d'écran, etc.).
 
 ## Mise en ligne (une seule fois)
 
@@ -71,6 +84,6 @@ L'historique Git garde l'ancienne liste ; le réécrire si la personne le demand
 | `assets/` | CSS, polices, JavaScript du navigateur |
 | `data/` | Participants, métadonnées, flashcards, dessins |
 | `scripts/triage.cjs` | Le bot, lancé par `.github/workflows/site.yml` |
-| `tests/` | Tests et données fictives (`npm run gen:fixtures`) |
+| `tests/` | Tests et données fictives (`npm run gen:fixtures`), accessibilité dans `tests/a11y/` |
 
 Polices : Lexend et JetBrains Mono, licence SIL OFL (textes dans `assets/fonts/`).

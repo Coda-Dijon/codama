@@ -16,7 +16,8 @@
     "typecheck": "tsc --noEmit",
     "build:demo": "FAKE_DIR=tests/fixtures TODAY=2027-01-14 BASE_PATH=/ tsx src/build.ts",
     "serve": "npm run build:demo && npx --yes serve@14.2.4 dist",
-    "serve:real": "BASE_PATH=/ tsx src/build.ts && npx --yes serve@14.2.4 dist"
+    "serve:real": "BASE_PATH=/ tsx src/build.ts && npx --yes serve@14.2.4 dist",
+    "test:a11y": "npm run build:demo && playwright test"
   },
   "dependencies": {
     "@octokit/rest": "^21.1.1",
@@ -24,6 +25,8 @@
     "marked": "^15.0.12"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^22.20.8",
     "tsx": "^4.23.16",
     "typescript": "^5.9.3",

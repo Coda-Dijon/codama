@@ -1,0 +1,136 @@
+import { expect, test } from '@playwright/test';
+import { expectAccessible, remember, TEMPLATES, THEMES, useTheme } from './helpers.ts';
+
+/* ---------- États qui n'apparaissent qu'après une action ---------- */
+
+test('Cartes : tout se fait au clavier, et le focus suit (RGAA 7.3, 12.8)', async ({ page }) => {
+  await page.goto('/cartes/gilded-rose/');
+  await page.getByRole('button', { name: 'Voir la réponse' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', { name: 'Je savais' })).toBeFocused();
+  await expectAccessible(page, 'Réponse affichée');
+
+  await page.keyboard.press('Enter');
+  await expect(page.locator('[data-card]:visible h2')).toBeFocused();
+  await expect(page.locator('[data-position]')).toHaveText(/^Carte 2 sur/);
+
+  const score = page.locator('[data-score]');
+  for (let i = 0; i < 50 && !(await score.isVisible()); i++) {
+    await page.getByRole('button', { name: 'Voir la réponse' }).press('Enter');
+    await page.getByRole('button', { name: 'À revoir' }).press('Enter');
+  }
+  await expect(score).toBeFocused();
+  await expectAccessible(page, 'Fin du paquet');
+});
+
+for (const group of ['pousse', 'branche']) {
+  test(`Arbre : les boutons « ${group} » annoncent leur état et changent le panneau (RGAA 7.1)`, async ({ page }) => {
+    await page.goto('/arbre/ines/');
+    for (const button of await page.locator(`[data-show][data-group="${group}"]`).all()) {
+      await button.press('Enter');
+      await expect(button).toHaveAttribute('aria-pressed', 'true');
+      await expect(page.locator(`[data-group="${group}"][aria-pressed=true]`)).toHaveCount(1);
+      await expect(page.locator(`#${await button.getAttribute('data-show')}`)).toBeVisible();
+      await expectAccessible(page, `Panneau « ${await button.innerText()} »`);
+    }
+  });
+}
+
+test('Mon arbre retenu : visite d\'un autre arbre et catalogue personnel', async ({ page }) => {
+  await remember(page, { 'codama:me': 'ines' });
+  await page.goto('/arbre/aya/');
+  await expect(page.getByText("Tu visites l'arbre de Aya")).toBeVisible();
+  await expectAccessible(page, 'Visite');
+
+  await page.goto('/katas/');
+  // RGAA 3.1 : « déjà fait » ne passe pas seulement par la couleur ou l'icône.
+  await expect(page.locator('[data-done="fruit"]').first()).toContainText('(Animé)');
+  await expectAccessible(page, 'Catalogue personnel');
+});
+
+test('Le filtre par promo et le thème se choisissent au clavier (RGAA 7.3)', async ({ page }) => {
+  await page.goto('/');
+  const promo = page.locator('[data-promo-pick]').nth(1);
+  await promo.press('Enter');
+  await expect(promo).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Nuit' }).press('Enter');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'nuit');
+  await expectAccessible(page, 'Forêt filtrée, de nuit');
+});
+
+/* ---------- Ce qu'axe ne vérifie pas ---------- */
+
+for (const path of TEMPLATES) {
+  test(`Clavier : ${path}, lien d'évitement puis focus toujours visible (RGAA 10.7, 12.7, 12.8, 12.9)`, async ({ page }) => {
+    await page.goto(path);
+    await page.keyboard.press('Tab');
+    const skip = page.getByRole('link', { name: 'Aller au contenu' });
+    await expect(skip).toBeFocused();
+    await expect(skip).toBeInViewport();
+
+    const seen = await page.evaluate(() => document.querySelectorAll('a[href],button:not([disabled]),[tabindex="0"]').length);
+    let last = '';
+    for (let i = 0; i < seen; i++) {
+      await page.keyboard.press('Tab');
+      const now = await page.evaluate(() => {
+        const el = document.activeElement as HTMLElement;
+        if (el === document.body) return null;
+        const s = getComputedStyle(el);
+        const list = [...document.querySelectorAll('*')];
+        return { at: String(list.indexOf(el)), html: el.outerHTML.slice(0, 120), outline: s.outlineStyle === 'none' ? 0 : parseFloat(s.outlineWidth) };
+      });
+      if (!now) break; // fin de page
+      expect(now.outline, `Focus invisible sur ${now.html}`).toBeGreaterThanOrEqual(2);
+      expect(now.at, `Piège au clavier sur ${now.html}`).not.toBe(last);
+      last = now.at;
+    }
+    expect(last).not.toBe('');
+  });
+
+  test(`Zoom : ${path} tient dans 320 px, même avec un texte espacé (RGAA 10.11, 10.12)`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto(path);
+    const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    expect(await overflow(), 'Défilement horizontal à 320 px').toBeLessThanOrEqual(0);
+    const broken = await page.evaluate(() =>
+      [...document.querySelectorAll('h1,h2,h3,th,td')].flatMap((el) => [...el.childNodes].filter((n) => n instanceof Text).flatMap((n) =>
+        [...n.data.matchAll(/\p{L}+/gu)].filter((m) => {
+          const range = document.createRange();
+          range.setStart(n, m.index);
+          range.setEnd(n, m.index + m[0].length);
+          return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size > 1;
+        }).map((m) => m[0]))));
+    expect(broken, 'Mots coupés en deux').toEqual([]);
+    await page.addStyleTag({ content: '*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}' });
+    expect(await overflow(), 'Défilement horizontal avec le texte espacé').toBeLessThanOrEqual(0);
+    const cut = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>('a,button,p,h1,h2,h3,li,span')]
+        .filter((el) => el.offsetParent && !el.closest('.sr') && getComputedStyle(el).overflow === 'hidden' && el.scrollHeight > el.clientHeight + 1)
+        .map((el) => el.outerHTML.slice(0, 120)));
+    expect(cut, 'Texte coupé').toEqual([]);
+    await expectAccessible(page, `${path} à 320 px`);
+  });
+}
+
+test('RGAA 3.2, 3.3 : le texte et le focus se détachent des décors de l\'arbre', async ({ page }) => {
+  await page.goto('/arbre/ines/');
+  for (const theme of THEMES) {
+    await useTheme(page, theme);
+    // axe ne sait pas mesurer un texte SVG posé sur un dessin.
+    const ratios = await page.evaluate(() => {
+      const css = getComputedStyle(document.documentElement);
+      const light = (name: string) => {
+        const hex = css.getPropertyValue(name).trim().replace(/^#(.)(.)(.)$/, '#$1$1$2$2$3$3');
+        const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+      };
+      const ratio = (a: string, b: string) => (Math.max(light(a), light(b)) + 0.05) / (Math.min(light(a), light(b)) + 0.05);
+      return {
+        text: ['--s1', '--s2', '--s3', '--h1', '--h2', '--card'].map((bg) => [bg, ratio('--ink', bg)] as const),
+        focus: ['--bg', '--card', '--soft'].map((bg) => [bg, ratio('--us', bg)] as const),
+      };
+    });
+    expect(ratios.text.filter(([, r]) => r < 4.5), `Texte de l'arbre, ${theme}`).toEqual([]);
+    expect(ratios.focus.filter(([, r]) => r < 3), `Contour du focus, ${theme}`).toEqual([]);
+  }
+});
