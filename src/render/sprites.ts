@@ -18,10 +18,8 @@ interface SpriteFile {
   omamoriBase: Grid;
   kodama: Record<string, Grid>;
   icons: Record<string, Grid>;
-  scene: { layers: [string, string][]; stone: [string, string][] };
+  scene: { layers: [string, string][]; grass: string };
   card: { layers: [string, string][] };
-  roots: Grid;
-  crown: Grid;
 }
 
 export const sprites = JSON.parse(readFileSync('data/sprites.json', 'utf8')) as SpriteFile;
@@ -94,9 +92,9 @@ const sky = (w: number, h: number, [a, b]: [number, number]) =>
 const GRASS = [28, 44, 96, 118, 214, 232, 300, 322].map((x) => `M${x - 3} 176h1v1h-1zM${x + 3} 176h1v1h-1zM${x - 2} 177h1v1h-1zM${x + 2} 177h1v1h-1z`).join('');
 
 function scene(): string {
-  // Ordre de la maquette : collines, sol, joints du plancher, nuages, puis lanterne de pierre et herbes.
+  // Ordre de la maquette : collines, sol, joints du plancher, nuages, puis herbes.
   const [far, near, joints, clouds] = sprites.scene.layers as [string, string][];
-  return `${sky(340, 204, [60, 121])}${layers([far!, near!])}<path style="fill:var(--fl)" d="M0 178h340v26h-340z"/><path style="fill:var(--fl2)" d="M0 178h340v1h-340z"/>${layers([joints!, clouds!])}${layers(sprites.scene.stone)}${layers([['#4d9e3f', GRASS]])}`;
+  return `${sky(340, 204, [60, 121])}${layers([far!, near!])}<path style="fill:var(--fl)" d="M0 178h340v26h-340z"/><path style="fill:var(--fl2)" d="M0 178h340v1h-340z"/>${layers([joints!, clouds!])}${layers([['#2e7a34', sprites.scene.grass], ['#4d9e3f', GRASS]])}`;
 }
 
 /** Insère un sprite. Sans `label`, il est décoratif (le texte voisin dit déjà tout). */

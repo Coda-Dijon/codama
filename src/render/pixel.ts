@@ -31,6 +31,21 @@ export class Canvas {
   }
 }
 
+/** Courbe lisse (Catmull-Rom) qui passe par tous les points, échantillonnée finement. */
+export function smooth(points: readonly (readonly [number, number])[], steps = 24): [number, number][] {
+  const at = (i: number) => points[Math.max(0, Math.min(points.length - 1, i))]!;
+  const curve: [number, number][] = [];
+  for (let i = 0; i < points.length - 1; i++) {
+    const [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+    for (let s = 0; s <= steps; s++) {
+      const t = s / steps;
+      const mix = (k: 0 | 1) => 0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t ** 3);
+      curve.push([mix(0), mix(1)]);
+    }
+  }
+  return curve;
+}
+
 /** Couleur fixe ou variable de thème (`var(--l1)`), qui exige un style. */
 export const paint = (color: string) => (color.startsWith('var(') ? `style="fill:${color}"` : `fill="${color}"`);
 

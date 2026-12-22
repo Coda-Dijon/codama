@@ -1250,24 +1250,7 @@
     "M88 26h34v3h-34zM92 23h24v3h-24zM224 18h42v3h-42zM228 15h32v3h-32zM18 66h26v3h-26zM22 63h16v3h-16z"
    ]
   ],
-  "stone": [
-   [
-    "#8d95a8",
-    "M66 144h3v1H66zM66 145h3v1H66zM64 146h7v1H64zM64 147h7v1H64zM64 148h7v1H64zM60 149h15v1H60zM60 150h15v1H60zM60 151h15v1H60zM61 160h13v1H61zM61 161h13v1H61zM61 162h13v1H61zM62 172h11v1H62zM62 173h11v1H62zM62 174h11v1H62z"
-   ],
-   [
-    "#c5cbd6",
-    "M63 152h9v1H63zM63 153h9v1H63zM63 154h2v1H63zM70 154h2v1H70zM63 155h2v1H63zM70 155h2v1H70zM63 156h2v1H63zM70 156h2v1H70zM63 157h2v1H63zM70 157h2v1H70zM63 158h2v1H63zM70 158h2v1H70zM63 159h9v1H63zM65 163h5v1H65zM65 164h5v1H65zM65 165h5v1H65zM65 166h5v1H65zM65 167h5v1H65zM65 168h5v1H65zM65 169h5v1H65zM65 170h5v1H65zM65 171h5v1H65z"
-   ],
-   [
-    "#ffd86b",
-    "M65 154h5v1H65zM65 155h5v1H65zM65 156h5v1H65zM65 157h5v1H65zM65 158h5v1H65z"
-   ],
-   [
-    "#2e7a34",
-    "M28 176h1v1H28zM44 176h1v1H44zM96 176h1v1H96zM118 176h1v1H118zM214 176h1v1H214zM232 176h1v1H232zM300 176h1v1H300zM322 176h1v1H322zM28 177h1v1H28zM44 177h1v1H44zM96 177h1v1H96zM118 177h1v1H118zM214 177h1v1H214zM232 177h1v1H232zM300 177h1v1H300zM322 177h1v1H322zM28 178h1v1H28zM44 178h1v1H44zM96 178h1v1H96zM118 178h1v1H118zM214 178h1v1H214zM232 178h1v1H232zM300 178h1v1H300zM322 178h1v1H322z"
-   ]
-  ]
+  "grass": "M28 176h1v1H28zM44 176h1v1H44zM96 176h1v1H96zM118 176h1v1H118zM214 176h1v1H214zM232 176h1v1H232zM300 176h1v1H300zM322 176h1v1H322zM28 177h1v1H28zM44 177h1v1H44zM96 177h1v1H96zM118 177h1v1H118zM214 177h1v1H214zM232 177h1v1H232zM300 177h1v1H300zM322 177h1v1H322zM28 178h1v1H28zM44 178h1v1H44zM96 178h1v1H96zM118 178h1v1H118zM214 178h1v1H214zM232 178h1v1H232zM300 178h1v1H300zM322 178h1v1H322z"
  },
  "card": {
   "layers": [
@@ -1279,58 +1262,6 @@
     "var(--h2)",
     "M0 40h4V54h-4zM4 38h4V54h-4zM8 36h4V54h-4zM12 37h4V54h-4zM16 39h4V54h-4zM20 42h4V54h-4zM24 44h4V54h-4zM28 47h4V54h-4zM32 48h4V54h-4zM36 48h4V54h-4zM40 47h4V54h-4zM44 46h4V54h-4zM48 46h4V54h-4zM52 47h4V54h-4zM56 48h4V54h-4z"
    ]
-  ]
- },
- "roots": {
-  "palette": {
-   "a": "#5e1f33",
-   "b": "#8a3a4c",
-   "c": "#b0596a"
-  },
-  "rows": [
-   ".........................bcbbbbabaaaaaa",
-   ".........................bcbbbbababaaaaa",
-   "........................bcbbbbbbbabaaaaaa",
-   ".......................bcbbbbbbbbbbaaaaaa",
-   "...................bbbbbcbbbbbbbbbbaaaaaaaaaaa",
-   "...........bbbbbbbbbbbbcbbbbbbbbbbbaaaaaaaaaaaaaaaaaaa",
-   "...bbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaa",
-   "..b....bbbb...bbbbbbbbcbbbbbbbbbbbbaaaaaaaaaaaaaaaa...aaaa....a",
-   "...........bbbbbbbbbbbbb.................aaaaaaaaaaaaa",
-   "...........bbbbbbb.............................aaaaaaa"
-  ]
- },
- "crown": {
-  "palette": {
-   "a": "#3f8f3a",
-   "b": "#8fd12f",
-   "c": "#d8f552"
-  },
-  "rows": [
-   ".........................bbbbb......bbbbb",
-   ".......................bbccbbbbb..bbccbbbbb",
-   ".....................bbcccbbbbbbbbcccbbbbbbbb",
-   ".....................bbbbbbbbbcbbbbbbbbbbcbbb",
-   ".....................bbbbbbbbbbbbbbbbbbbbbbbb",
-   "..................bbbbaaaaaaaaaaaaaaaaaaaaaabbb",
-   "................bbccbbbbaaaaaaa....aaaaaaaccbbbbb",
-   "..............bbcccbbbbbbbb...bbbbb...bbcccbbbbbbbb",
-   "..............bbbbbbbbbcbbb.bbccbbbbb.bbbbbbbbbcbbb",
-   "..............bbbbbbbbbbbbbbcccbbbbbbbbbbbbbbbbbbbb",
-   "..........bbbbbaaaaaaaaaaabbbbbbbbbcbbbaaaaaaaaaaabbbbb",
-   "........bbccbbbbbaaaaaaa..bbbbbbbbbbbbb..aaaaaaabbccbbbbb",
-   "......bbcccbbbbbbbb...bbbbbaaaaaaaaaaa.bbbbb..bbcccbbbbbbbb",
-   "......bbbbbbbbbcbbb.bbccbbbbbaaaaaaa.bbccbbbbbbbbbbbbbbcbbb",
-   "......bbbbbbbbbbbbbbcccbbbbbbbb....bbcccbbbbbbbbbbbbbbbbbbb",
-   ".....bbaaaaaaaaaaabbbbbbbbbcbbb....bbbbbbbbbcbbbaaaaaaaaaabb",
-   "...bbccbbaaaaaaa..bbbbbbbbbbbbb....bbbbbbbbbbbbb.aaaaaaacbbbbb",
-   ".bbcccbbbbbbbb..bbbaaaaaaaaaaa......aaaaaaaaaaabb..bbcccbbbbbbbb",
-   ".bbbbbbbbbcbbbbbccbbbaaaaaaa..........aaaaaaacbbbbbbbbbbbbbbcbbb",
-   ".bbbbbbbbbbbbbcccbbbbbbbb...............bbcccbbbbbbbbbbbbbbbbbbb",
-   "..aaaaaaaaaabbbbbbbbbcbbb...............bbbbbbbbbcbbbaaaaaaaaaa",
-   "....aaaaaaa.bbbbbbbbbbbbb...............bbbbbbbbbbbbb.aaaaaaa",
-   ".............aaaaaaaaaaa.................aaaaaaaaaaa",
-   "...............aaaaaaa.....................aaaaaaa"
   ]
  }
 }

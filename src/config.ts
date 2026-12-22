@@ -46,3 +46,6 @@ const issueUrl = (template: string, params: Record<string, string | undefined>) 
 /** Formulaire de déclaration d'un kata. */
 export const REQUEST_URL = issueUrl('kata.yml', {});
 export const hostUrl = (kata: Kata) => issueUrl('animer.yml', { title: `[Animer] ${kata.title}`, kata: kata.title });
+
+/** La page d'un kata sur le site. */
+export const kataUrl = (id: string) => `${BASE}katas/${id}/`;

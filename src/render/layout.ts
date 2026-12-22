@@ -25,7 +25,7 @@ export const THEMES = [
 /** Appliqué avant l'affichage, donc sans flash (UI-02). */
 const THEME_SCRIPT = `(function(){var t;try{t=localStorage.getItem('codama:theme')}catch(e){}if(['sakura','couchant','nuit'].indexOf(t)<0)t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'nuit':'couchant';document.documentElement.dataset.theme=t})()`;
 
-const ALT = "Codama, « C'est en pratiquant qu'on grandit » : de nuit, un grand arbre en pixel art, une branche par thématique de katas.";
+const ALT = "Codama, « C'est en pratiquant qu'on grandit » : de nuit, un grand bonsaï en pixel art, une branche par thématique de katas.";
 
 const FAVICON = `data:image/svg+xml,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 15' shape-rendering='crispEdges'><path fill='#4d9e3f' d='M2 1h2v1h-2zM5 1h2v1h-2zM8 1h2v1h-2zM1 2h9v1h-9zM2 3h8v1h-8zM3 4h5v1h-5zM5 5h1v1h-1z'/><path fill='#e6ff55' d='M3 6h6v1h-6zM2 7h8v1h-8zM1 8h10v5h-10z'/><path fill='#3a0c22' d='M3 9h1v2h-1zM8 9h1v2h-1zM5 11h2v1h-2zM3 14h1v1h-1zM8 14h1v1h-1z'/><path fill='#b9d62f' d='M1 13h10v1h-10z'/></svg>")}`;
 

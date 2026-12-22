@@ -1,8 +1,9 @@
-// Dessin des arbres : le grand arbre détaillé d'une personne et sa vignette dans la forêt.
+// Dessin des arbres, en bonsaïs : le grand arbre détaillé d'une personne et sa vignette dans la forêt.
 import { DEGREES } from '../badges.ts';
+import { kataUrl } from '../config.ts';
 import { esc, plural } from '../text.ts';
-import type { BranchState, Kata, Tree } from '../types.ts';
-import { Canvas } from './pixel.ts';
+import type { BranchState, Degree, GrowthKind, Kata, Tree } from '../types.ts';
+import { Canvas, smooth } from './pixel.ts';
 import { kodamaId, sprites } from './sprites.ts';
 
 const BARK = { o: '#8a3a4c', '+': '#b0596a', '#': '#5e1f33' };
@@ -11,173 +12,289 @@ const GREENS = [
   { g: '#b9cf3a', d: '#74902a', l: '#e9f27e' },
   { g: '#5fc08a', d: '#2b7d5c', l: '#b4ecc4' },
 ] as const;
-const BLOOM = { p: '#ff5c93', y: '#fff3a8' };
-const FRUIT = { z: '#52102a', R: '#e8301f', q: '#ffb3a1' };
+const LEAF = { ...GREENS[0], '-': '#6fb52a', '+': '#b4e44a' };
+const POT = { rim: '#284b84', body: '#3f6fb5', shine: '#5f8fd2' };
+const MOSS = { g: '#4d9e3f', l: '#8fd12f' };
 
-const PAD = ['....ggggg....', '..ggllggggg..', 'gglllgggggggg', 'ggggggggglggg', 'ggggggggggggg', '.ddddddddddd.', '...ddddddd...'];
-const BIG_FLOWER = ['.ppp.', 'ppypp', 'pyyyp', 'ppypp', '.ppp.'];
+const FLOWER = ['.ppp.', 'ppypp', 'pyyyp', 'ppypp', '.ppp.'];
 const SMALL_FLOWER = ['.p.', 'pyp', '.p.'];
+const BLOOM = { p: '#ff5c93', y: '#fff3a8' };
 const APPLE = ['..z..', '.RRR.', 'RqRRR', 'RRRRR', '.RRR.'];
+const FRUIT = { z: '#52102a', R: '#e8301f', q: '#ffb3a1' };
 const BUD = ['.l', 'sg', 's.'];
-const LANTERN = ['...r...', '...r...', '..KKK..', 'KwwwwwK', 'KwcccwK', 'KwcccwK', 'KwcccwK', 'KwwwwwK', 'KKKKKKK'];
-const LANTERN_COLORS = [{ w: '#a5612f', c: '#f1c98d' }, { w: '#d93a2b', c: '#fbe0ae' }, { w: '#f5b82e', c: '#fff0bd' }];
+const BUD_COLORS = { l: LEAF.l, g: LEAF.g, s: '#4d9e3f' };
+const SPROUT = ['.lg...lg.', 'lggg.lggg', '.dgg.ggd.', '...dsd...', '....s....', '....s....', '....s....', '....s....'];
+const SPROUT_COLORS = { ...LEAF, s: '#4d9e3f' };
+/** Plaque de degré, pendue à la branche par un cordon rouge : bois, laque rouge ou or. */
+const PLAQUE = ['...r...', '..KKK..', '.KwwwK.', 'KwcccwK', 'KwcccwK', 'KwwwwwK', 'KKKKKKK'];
+const PLAQUE_COLORS: Record<Exclude<Degree, 0>, { w: string; c: string }> = {
+  1: { w: '#a5612f', c: '#f1c98d' },
+  2: { w: '#d93a2b', c: '#fbe0ae' },
+  3: { w: '#f5b82e', c: '#fff0bd' },
+};
 
+/** Le tronc en S, de la terre du pot jusqu'à la cime. */
+const TRUNK = smooth([[166, 170], [150, 150], [158, 128], [184, 112], [188, 90], [164, 70], [162, 52], [172, 38]]);
+/** Terre du pot et cime, au repos. */
+const [SOIL, TOP] = [170, 38];
 /** Hauteur d'attache des 8 branches, de bas en haut, en alternant gauche et droite. */
-const SLOTS = [152, 146, 121, 116, 90, 84, 61, 55];
-const GROUND = 178;
-const LEAF = GREENS[0];
-const dot = (a: number, b: number, n: number) => (a * 7 + b * 13 + ((a * b) % 5)) % n === 0;
+const SLOTS = [146, 136, 118, 104, 86, 74, 58, 46];
+/** Nuages et étiquettes restent entre ces limites : au-delà, ce sont les noms des branches. */
+const [LEFT, RIGHT] = [48, 292];
+/** Place prise au-dessus d'une branche par son nuage, et dessous jusqu'à sa première rangée d'étiquettes. */
+const [ABOVE, BELOW] = [15, 5];
+const [TAG, ROW] = [6.4, 7];
 
-interface Twig {
+const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n));
+/** Tirage stable : le même pixel donne toujours la même réponse. */
+const speck = (a: number, b: number, n: number) => ((a * 73 + b * 151 + ((a * b) % 17)) % 101) % n === 0;
+
+/** Centre du tronc à une hauteur donnée, avant étirement. */
+const trunkX = (y: number) => TRUNK.reduce((best, p) => (Math.abs(p[1] - y) < Math.abs(best[1] - y) ? p : best))[0];
+/** Épaisseur du tronc : 17 px au pied, 4 px à la cime, moins pour un jeune arbre. */
+const trunkWidth = (y: number, vigour: number) => Math.max(2, Math.round((4 + (13 * (y - TOP)) / (SOIL - TOP)) * vigour));
+/** Le tronc forcit avec le nombre de branches ouvertes. */
+const vigourOf = (open: number) => Math.min(1, 0.45 + 0.1 * open);
+
+interface Tag {
   kata: string;
-  dx: number;
+  name: string;
+  x: number; // bord gauche
+  width: number;
+  row: number;
 }
 interface BranchPlan {
   state: BranchState;
-  slot: number;
   left: boolean;
+  root: number; // x de l'attache, au centre du tronc
+  edge: number; // x où le tronc est dépassé, de ce côté
   y: number;
-  twigs: Twig[];
+  clouds: { kata: string; x: number }[];
+  cloudWidth: number;
   buds: number[];
-  length: number;
-  rows: number; // rangées d'étiquettes
+  tip: number;
+  tags: Tag[];
 }
 
-const labelRows = (n: number) => (n <= 3 ? 1 : n <= 5 ? 2 : 3);
-
-/** Place rameaux et bourgeons le long d'une branche, en partant du tronc. */
-function plan(state: BranchState, slot: number, lift: number): BranchPlan {
-  const count = state.done.length;
-  const max = 105;
-  const step = count <= 3 ? 40 : Math.floor((max - 35) / (count - 1));
-  const twigs = state.done.map((kata, i) => ({ kata, dx: Math.min(35 + i * step, 115) }));
-  const last = twigs.at(-1)?.dx ?? 14;
-  const spots = [13, 21, 29, 37, 45, 53, 61].map((d) => last + d).filter((d) => d <= 118 && (count > 0 || d <= 75));
-  if (step >= 22) twigs.slice(0, -1).forEach((t) => spots.push(t.dx + 18, ...(step >= 40 ? [t.dx + 25] : [])));
-  const buds = spots.slice(0, state.todo.length);
-  return {
-    state, slot, twigs, buds,
-    left: slot % 2 === 0,
-    y: SLOTS[slot]! - lift,
-    length: Math.max(last, ...buds) + 6,
-    rows: labelRows(count),
-  };
-}
-
-const rise = (dx: number) => Math.round(dx * 0.16);
-/** Une colonne x de la branche, à dx pixels du tronc. */
-const columnX = (b: BranchPlan, dx: number) => (b.left ? 170 - dx : 170 + dx);
-
-function drawBranch(c: Canvas, b: BranchPlan) {
-  for (let dx = 0; dx <= b.length; dx++) {
-    const thick = dx < 30 ? 5 : dx < b.length - 14 ? 4 : 2;
-    const x = columnX(b, dx);
-    const top = b.y - rise(dx);
-    for (let j = 0; j < thick; j++) c.set(x, top + j, j === thick - 1 ? BARK['#'] : j === 0 && dot(dx, b.slot + 1, 11) ? BARK['+'] : BARK.o);
-  }
-}
-
-function drawTwig(c: Canvas, b: BranchPlan, twig: Twig, index: number, kind: 'leaf' | 'flower' | 'fruit') {
-  const x = columnX(b, twig.dx);
-  const foot = b.y - rise(twig.dx);
-  const dense = b.twigs.length > 3;
-  const lift = dense ? (index % 2 ? 17 : 11) : 0;
-  const stalk = dense ? lift - 5 : 8;
-  c.rect(x - 1, foot - stalk, 1, stalk + 1, BARK.o);
-  c.rect(x, foot - stalk, 1, stalk + 1, BARK['#']);
-  const palette = { ...LEAF, ...BLOOM, ...FRUIT };
-  if (dense) {
-    c.stamp(x - 7, foot - lift, PAD, palette);
-    if (kind === 'flower') c.stamp(x - 3, foot - lift + 1, BIG_FLOWER, palette);
-    if (kind === 'fruit') c.stamp(x - 3, foot - lift + 3, APPLE, palette);
-    return;
-  }
-  for (let i = 0; i < 6; i++) c.set(x + (b.left ? 3 + i : -4 - i), foot - 2 - i, BARK['#']);
-  if (kind === 'leaf') {
-    c.stamp(x - 13, foot - 13, PAD, palette);
-    c.stamp(x - 1, foot - 13, PAD, palette);
-    c.stamp(x - 7, foot - 18, PAD, palette);
-    return;
-  }
-  c.stamp(x - 14, foot - 14, PAD, palette);
-  c.stamp(x + 2, foot - 14, PAD, palette);
-  c.stamp(x - 10, foot - 19, PAD, palette);
-  c.stamp(x - 1, foot - 19, PAD, palette);
-  if (kind === 'flower') {
-    c.stamp(x - 6, foot - 16, BIG_FLOWER, palette);
-    c.stamp(x + 5, foot - 12, SMALL_FLOWER, palette);
-  } else {
-    c.stamp(x - 7, foot - 11, APPLE, palette);
-    c.stamp(x + 5, foot - 12, APPLE, palette);
-  }
-}
-
-function drawTrunk(c: Canvas, top: number, young: boolean) {
-  const [thin, thick] = young ? [3, 7] : [4, 11];
-  const end = young ? GROUND + 1 : 172;
-  for (let y = top; y < end; y++) {
-    const w = thin! + Math.round(((thick! - thin!) * (y - top)) / (GROUND - top));
-    const x0 = 171 - Math.floor(w / 2);
-    const shade = Math.max(1, Math.round(w * 0.38));
-    for (let i = 0; i < w; i++) {
-      const grain = i === 1 ? BARK['+'] : i >= w - shade || (w > 6 && i === 4 && y % 23 < 15) ? BARK['#'] : BARK.o;
-      c.set(x0 + i, y, grain);
+/** Étiquettes sous leur nuage : chacune prend la première rangée libre, quitte à s'écarter un peu du tronc. */
+function placeTags(clouds: BranchPlan['clouds'], names: Map<string, string>, left: boolean, min: number, max: number): Tag[] {
+  const tags: Tag[] = [];
+  const dense = clouds.length > 3;
+  for (const { kata, x } of clouds) {
+    const name = names.get(kata) ?? kata;
+    const width = dense ? name.length * 1.95 + 3 : name.length * 2.23 + 5.1;
+    const ideal = clamp(x - width / 2, min, max - width);
+    for (let row = 0; ; row++) {
+      // Les nuages vont du tronc vers le bout : seule la dernière étiquette de la rangée peut gêner.
+      const last = tags.findLast((t) => t.row === row);
+      const at = !last ? ideal : left ? Math.min(ideal, last.x - width - 2) : Math.max(ideal, last.x + last.width + 2);
+      if (Math.abs(at - ideal) > 9 || at < min || at + width > max) continue;
+      tags.push({ kata, name, x: at, width, row });
+      break;
     }
   }
-  if (young) [1, 2, 4, 7].forEach((e, j) => { c.rect(168 - e, GROUND - 2 + j, e, 1, BARK.o); c.rect(174, GROUND - 2 + j, e, 1, BARK['#']); });
-  else c.stamp(138, 172, sprites.roots.rows, sprites.roots.palette);
+  return tags;
+}
+const labelRows = (b: { tags: Tag[] }) => Math.max(1, ...b.tags.map((t) => t.row + 1));
+
+/** Place les nuages, les bourgeons et les étiquettes d'une branche, en partant du tronc. */
+function plan(state: BranchState, slot: number, vigour: number, names: Map<string, string>): BranchPlan {
+  const left = slot % 2 === 0;
+  const out = left ? -1 : 1;
+  const base = SLOTS[slot]!;
+  // Le tronc ondule : on part de son point le plus avancé, sur toute la hauteur du nuage et des étiquettes.
+  const sides: number[] = [];
+  for (let y = Math.max(TOP, base - ABOVE); y <= base + BELOW + 8; y++) sides.push(trunkX(y) + (out * trunkWidth(y, vigour)) / 2);
+  const edge = Math.round(left ? Math.min(...sides) : Math.max(...sides)) + out;
+
+  const count = state.done.length;
+  const cloudWidth = count > 3 ? 30 : count === 3 ? 34 : 40;
+  const tail = state.todo.length * 4 + 2;
+  const room = Math.abs((left ? LEFT : RIGHT) - edge) - tail;
+  const step = count > 1 ? Math.min(38, (room - cloudWidth) / (count - 1)) : 0;
+  const clouds = state.done.map((kata, i) => ({ kata, x: Math.round(edge + out * (cloudWidth / 2 + i * step)) }));
+  const foliage = count ? clouds.at(-1)!.x + out * (cloudWidth / 2 - 2) : edge;
+  const buds = state.todo.map((_, i) => (count ? foliage + out * (4 + i * 4) : edge + out * Math.round(8 + (i * 22) / Math.max(1, state.todo.length - 1))));
+  const tip = count ? foliage + out * (state.todo.length * 4 + 1) : edge + out * 32;
+  // Près du tronc, la place est à la plaque de degré.
+  const [min, max] = left ? [LEFT, edge - 9] : [edge + 9, RIGHT];
+  return { state, left, root: Math.round(trunkX(base)), edge, y: base, clouds, cloudWidth, buds, tip, tags: placeTags(clouds, names, left, min, max) };
+}
+
+/** Écarte les branches dont les étiquettes prennent plusieurs rangées : tout ce qui est au-dessus remonte. */
+function spread(plans: BranchPlan[]) {
+  let lift = 0;
+  plans.forEach((b, k) => {
+    const below = BELOW + labelRows(b) * ROW;
+    const under = plans[k - 2];
+    b.y = Math.min(SLOTS[k]! - lift, under ? under.y - ABOVE - below : 158 - below);
+    lift = SLOTS[k]! - b.y;
+  });
+  return lift;
+}
+
+/** La branche se relève un peu vers le bout. */
+const rise = (b: BranchPlan, x: number) => Math.round(2.4 * clamp((x - b.root) / (b.tip - b.root || 1), 0, 1) ** 2);
+
+function drawBranch(c: Canvas, b: BranchPlan, vigour: number) {
+  const length = Math.abs(b.tip - b.root);
+  const bare = !b.clouds.length;
+  for (let i = 0; i <= length; i++) {
+    const x = b.root + (b.left ? -i : i);
+    const thick = bare ? (i < length - 12 ? 2 : 1) : Math.max(2, Math.round((5 - (3 * i) / length) * Math.max(0.7, vigour)));
+    const top = b.y - rise(b, x);
+    for (let j = 0; j < thick; j++) c.set(x, top + j, j && j === thick - 1 ? BARK['#'] : j === 0 && speck(x, b.y, 9) ? BARK['+'] : BARK.o);
+  }
+}
+
+interface Pad {
+  x: number;
+  y: number; // le nuage est posé juste au-dessus
+  width: number;
+  height: number;
+}
+
+/** Un nuage de feuillage : des coussins bosselés réunis en une seule masse, éclairée en haut à gauche. */
+function drawCloud(c: Canvas, pads: Pad[]) {
+  const columns = new Map<number, [number, number]>();
+  const shine: [number, number][] = [];
+  for (const { x, y, width, height } of pads) {
+    const bumps = [[-0.52, 0.72, 0.48], [0.02, 1, 0.5], [0.55, 0.68, 0.45]] as const;
+    const half = width / 2;
+    for (let px = Math.ceil(x - half); px < x + half; px++) {
+      const u = (px + 0.5 - x) / half;
+      const dome = Math.max(0.3, ...bumps.map(([at, tall, wide]) => tall * Math.sqrt(Math.max(0, 1 - ((u - at) / wide) ** 2))));
+      const top = Math.round(y - height * dome);
+      const bottom = Math.round(y - 3 * Math.abs(u) ** 5);
+      const old = columns.get(px);
+      columns.set(px, old ? [Math.min(old[0], top), Math.max(old[1], bottom)] : [top, bottom]);
+    }
+    for (const [at, tall, wide] of bumps.slice(0, 2)) {
+      const cx = Math.round(x + (at - wide * 0.3) * half);
+      const cy = Math.round(y - height * tall * 0.86) + 1;
+      const w = Math.round(width * wide * 0.2);
+      for (let i = -w; i <= w; i++) shine.push([cx + i, cy], ...(Math.abs(i) < w - 1 ? ([[cx + i, cy + 1]] as [number, number][]) : []));
+    }
+  }
+  for (const [x, [top, bottom]] of columns) {
+    for (let y = top; y < bottom; y++) {
+      const dark = y >= bottom - 3 + (speck(x >> 1, bottom, 3) ? 1 : 0);
+      c.set(x, y, dark ? LEAF.d : speck(x, y, 23) ? LEAF['-'] : speck(x, y, 29) ? LEAF['+'] : LEAF.g);
+    }
+  }
+  for (const [x, y] of shine) {
+    const column = columns.get(x);
+    if (column && y > column[0] && y < column[1] - 3) c.set(x, y, LEAF.l);
+  }
+}
+
+function drawFoliage(c: Canvas, b: BranchPlan, katas: Tree['katas']) {
+  const foot = (x: number) => b.y - rise(b, x);
+  if (b.clouds.length) drawCloud(c, b.clouds.map(({ x }) => ({ x, y: foot(x) + 1, width: b.cloudWidth, height: 12 })));
+  for (const { kata, x } of b.clouds) {
+    if (katas[kata] === 'flower') {
+      c.stamp(x - 2, foot(x) - 11, FLOWER, BLOOM);
+      if (b.clouds.length < 4) c.stamp(x + 8, foot(x) - 7, SMALL_FLOWER, BLOOM);
+    }
+    if (katas[kata] === 'fruit') {
+      c.stamp(x - 2, foot(x) - 1, APPLE, FRUIT);
+      if (b.clouds.length < 4) c.stamp(x - 11, foot(x) - 2, APPLE, FRUIT);
+    }
+  }
+  b.buds.forEach((x) => c.stamp(x - (b.left ? 1 : 0), foot(x) - 3, BUD, BUD_COLORS, b.left));
+}
+
+function drawTrunk(c: Canvas, top: number, vigour: number, original: (y: number) => number) {
+  for (let y = top; y < SOIL + 2; y++) {
+    const at = original(y);
+    const w = trunkWidth(at, vigour);
+    const x0 = Math.round(trunkX(at) - w / 2);
+    const shade = Math.max(1, Math.round(w * 0.32));
+    for (let i = 0; i < w; i++) {
+      const vein = w > 7 && i === Math.floor(w * 0.45) && y % 19 < 9;
+      c.set(x0 + i, y, i >= w - shade || vein ? BARK['#'] : i >= 1 && i <= w * 0.18 + 0.5 ? BARK['+'] : BARK.o);
+    }
+  }
+}
+
+function drawPot(c: Canvas) {
+  for (let x = 131; x < 209; x++) {
+    const tall = 2 + Math.round(1.4 * Math.sin(x / 5) + Math.sin(x / 2.3));
+    if (tall > 0) c.rect(x, SOIL - tall, 1, tall, MOSS.g);
+    if (tall > 1 && x % 7 < 3) c.set(x, SOIL - tall, MOSS.l);
+  }
+  c.rect(126, 170, 88, 5, POT.rim);
+  c.rect(130, 175, 80, 12, POT.body);
+  c.rect(130, 175, 80, 2, POT.shine);
+  c.rect(136, 187, 8, 4, POT.rim);
+  c.rect(196, 187, 8, 4, POT.rim);
 }
 
 const text = (x: number, y: number, size: number, anchor: string, content: string, weight = 400) =>
-  `<text x="${x}" y="${y}" font-size="${size}" font-weight="${weight}" text-anchor="${anchor}">${esc(content)}</text>`;
+  `<text x="${+x.toFixed(1)}" y="${+y.toFixed(1)}" font-size="${size}" font-weight="${weight}" text-anchor="${anchor}">${esc(content)}</text>`;
+
+const DONE: Record<GrowthKind, string> = { leaf: 'pratiqué', flower: 'refait', fruit: 'animé' };
+
+/** Zones cliquables, transparentes : le nuage et l'étiquette d'un kata pratiqué, le bourgeon d'un kata à explorer. */
+function kataLinks(b: BranchPlan, tree: Tree, titles: Map<string, string>): string {
+  const zone = (x: number, y: number, width: number, height: number) =>
+    `<rect x="${x.toFixed(1)}" y="${y}" width="${width.toFixed(1)}" height="${height}"/>`;
+  const link = (kata: string, className: string, state: string, zones: string) =>
+    `<a href="${kataUrl(kata)}" class="${className}"><title>${esc(titles.get(kata) ?? kata)}, ${state}</title>${zones}</a>`;
+  const spacing = (xs: number[], max: number) => (xs.length > 1 ? Math.min(max, Math.abs(xs[1]! - xs[0]!)) : max);
+  const wide = spacing(b.clouds.map((p) => p.x), b.cloudWidth);
+  const done = b.clouds.map(({ kata, x }) => {
+    const tag = b.tags.find((t) => t.kata === kata)!;
+    return link(kata, 'done', DONE[tree.katas[kata]!], zone(x - wide / 2, b.y - rise(b, x) - 12, wide, 14) + zone(tag.x, b.y + BELOW + tag.row * ROW, tag.width, TAG));
+  });
+  const narrow = spacing(b.buds, 8);
+  const todo = b.buds.map((x, i) => link(b.state.todo[i]!, 'todo', 'à explorer', zone(x + 0.5 - narrow / 2, b.y - rise(b, x) - 7, narrow, 11)));
+  return [...done, ...todo].join('');
+}
 
 export function bigTree(tree: Tree, katas: Kata[], label: string): string {
-  const short = new Map(katas.map((k) => [k.id, k.short]));
-  // Une branche très fournie a plusieurs rangées d'étiquettes : tout ce qui est au-dessus d'elle remonte.
-  let lift = 0;
-  const plans = tree.branches.map((state, slot) => {
-    if (slot % 2 === 0) lift += (labelRows(Math.max(state.done.length, tree.branches[slot + 1]?.done.length ?? 0)) - 1) * 8;
-    return plan(state, slot, lift);
-  });
-  const open = plans.filter((p) => p.state.degree > 0);
-  const young = open.length < 3;
+  const names = new Map(katas.map((k) => [k.id, k.short]));
+  const titles = new Map(katas.map((k) => [k.id, k.title]));
+  const count = tree.branches.filter((b) => b.degree > 0).length;
+  const vigour = vigourOf(count);
+  const plans = tree.branches.map((state, slot) => plan(state, slot, vigour, names));
+  const lift = spread(plans);
+  const young = count < 3;
   // Un jeune arbre n'a que ses branches ouvertes ; les huit noms restent écrits de chaque côté.
-  const drawn = young ? open : plans;
+  const drawn = young ? plans.filter((b) => b.state.degree) : plans;
   const c = new Canvas();
 
-  if (open.length) {
-    const highest = Math.min(...drawn.map((p) => p.y));
-    const top = young ? Math.max(highest - 62, 36 - lift) : highest - 25;
-    drawTrunk(c, top, young);
-    drawn.forEach((b) => drawBranch(c, b));
-    drawn.forEach((b) => b.twigs.forEach((t, i) => drawTwig(c, b, t, i, tree.katas[t.kata]!)));
-    drawn.forEach((b) => {
-      b.buds.forEach((dx) => c.stamp(columnX(b, dx) + (b.left ? -1 : 0), b.y - rise(dx) - 3, BUD, { l: LEAF.l, g: LEAF.g, s: '#4d9e3f' }, !b.left));
-      if (b.state.degree) c.stamp(b.left ? 152 : 182, b.y + 1, LANTERN, { r: '#d93a2b', K: '#3a0c22', ...LANTERN_COLORS[b.state.degree - 1]! });
-    });
-    if (young) [[158, 5], [170, 5], [164, 0]].forEach(([x, y]) => c.stamp(x!, top - 9 + y!, PAD, LEAF));
-    else c.stamp(138, top - 14, sprites.crown.rows, sprites.crown.palette);
+  if (count) {
+    // Le tronc s'étire avec les branches : chacune garde son point d'attache sur la courbe.
+    const marks = [[SOIL, SOIL], ...plans.map((b, k) => [b.y, SLOTS[k]!]), [TOP - lift, TOP]] as [number, number][];
+    const original = (y: number) => {
+      const i = clamp(marks.findIndex(([at]) => at <= y), 1, marks.length - 1);
+      const [[y0, o0], [y1, o1]] = [marks[i - 1]!, marks[i]!];
+      return Math.min(SOIL, o0 + ((y - y0) * (o1 - o0)) / (y1 - y0));
+    };
+    const top = young ? Math.min(...drawn.map((b) => b.y)) - 14 : TOP - lift;
+    drawTrunk(c, top, vigour, original);
+    drawn.forEach((b) => drawBranch(c, b, vigour));
+    const crown = Math.round(trunkX(Math.max(TOP, original(top))));
+    drawCloud(c, [[-9, 3, 22, 8], [10, 3, 22, 8], [0, 0, 28, 11]].map(([x, y, width, height]) => ({ x: crown + x!, y: top + y!, width: width!, height: height! })));
+    drawn.forEach((b) => drawFoliage(c, b, tree.katas));
+    drawn.forEach((b) => b.state.degree && c.stamp(b.left ? b.edge - 7 : b.edge + 1, b.y + 3, PLAQUE, { r: '#d93a2b', K: '#3a0c22', ...PLAQUE_COLORS[b.state.degree] }));
   } else {
-    // La graine : un petit monticule, là où poussera le tronc.
-    [2, 4, 8, 12, 16, 18].forEach((w, j) => c.rect(171 - w / 2, GROUND - 5 + j, w, 1, j % 3 === 1 ? '#a5612f' : '#8a4d22'));
-    c.stamp(169, GROUND - 8, BUD, { l: LEAF.l, g: LEAF.g, s: '#4d9e3f' });
+    c.stamp(166, SOIL - 11, SPROUT, SPROUT_COLORS);
   }
+  drawPot(c);
   const kodama = sprites.kodama[kodamaId(tree.stage).slice('kodama-'.length)]!;
   kodama.rows.forEach((row, y) => [...row].forEach((ch, x) => ch !== '.' && c.rect(252 + x * 2, 158 + y * 2, 2, 2, kodama.palette[ch]!)));
 
   const cards: string[] = [];
   const words: string[] = [];
   for (const b of plans) {
-    if (drawn.includes(b))
-      b.twigs.forEach((t, i) => {
-        const name = short.get(t.kata) ?? t.kata;
-        const dense = b.rows > 1;
-        const w = dense ? name.length * 1.95 + 3 : name.length * 2.23 + 5.1;
-        const x = columnX(b, t.dx);
-        const y = b.y - rise(t.dx) + 5 + (i % b.rows) * 7;
-        cards.push(`<rect x="${(x - w / 2).toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="6.4"/>`);
-        words.push(text(x, y + 4.6, dense ? 3.4 : 3.9, 'middle', name, 600));
-      });
+    for (const t of b.tags) {
+      const y = b.y + BELOW + t.row * ROW;
+      const dense = b.tags.length > 3;
+      cards.push(`<rect x="${t.x.toFixed(1)}" y="${y}" width="${t.width.toFixed(1)}" height="${TAG}"/>`);
+      words.push(text(t.x + t.width / 2, y + 4.6, dense ? 3.4 : 3.9, 'middle', t.name, 600));
+    }
     const [x, anchor] = b.left ? [5, 'start'] : [335, 'end'];
     const y = b.y - 14;
     const total = b.state.done.length + b.state.todo.length;
@@ -185,41 +302,54 @@ export function bigTree(tree: Tree, katas: Kata[], label: string): string {
       `<g data-branch="${b.state.branch.id}">${text(x, y, 5.2, anchor, b.state.branch.title, 700)}${text(x, y + 5.2, 3.9, anchor, DEGREES[b.state.degree])}${text(x, y + 10, 3.9, anchor, `${b.state.done.length} sur ${total}`)}</g>`,
     );
   }
-  return `<svg class="tree" viewBox="0 ${-lift} 340 ${204 + lift}" role="img" aria-label="${esc(label)}"><use href="#bg-scene" width="340" height="204"/><g shape-rendering="crispEdges">${c.toSvg()}</g><g class="tags">${cards.join('')}</g><g class="words">${words.join('')}</g></svg>`;
+  // Au-dessus de la cime, la scène a déjà un peu de ciel : le cadre ne grandit que de ce qui manque.
+  const sky = Math.max(0, lift - 14);
+  return `<svg class="tree" viewBox="0 ${-sky} 340 ${204 + sky}" role="group" aria-label="${esc(label)}"><use href="#bg-scene" width="340" height="204"/><g shape-rendering="crispEdges">${c.toSvg()}</g><g aria-hidden="true"><g class="tags">${cards.join('')}</g><g class="words">${words.join('')}</g></g><g class="links">${count ? drawn.map((b) => kataLinks(b, tree, titles)).join('') : ''}</g></svg>`;
 }
 
-const SMALL_PAD = ['...ggg...', '.ggllggg.', 'gllgggggg', 'ggggggggg', '..ddddd..'];
-
-/** Vignette de la forêt : une branche par thématique ouverte, un ou plusieurs coussins de feuilles. */
+/** Vignette de la forêt : un bonsaï miniature, un nuage par branche ouverte, plus large avec ses katas. */
 export function smallTree(tree: Tree, seed: string): string {
   const c = new Canvas();
   const tint = GREENS[[...seed].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 997, 7) % GREENS.length]!;
   const open = tree.branches.filter((b) => b.degree > 0);
-  if (!open.length) {
-    [1, 3, 5, 7, 5, 3].forEach((w, j) => c.rect(30 - (w - 1) / 2, 50 + j, w, 1, j % 2 ? '#8a4d22' : '#a5612f'));
-  } else {
-    const top = 47 - 5 * (open.length - 1);
-    const bottom = 2 + Math.ceil(open.length / 3);
-    for (let y = top - 6; y < 56; y++) {
-      const w = Math.min(bottom, 2 + Math.floor((y - top + 6) / 14)) + (y >= 54 ? 2 : 0);
-      const x0 = 31 - Math.ceil(w / 2) - (y >= 54 ? 0 : 0);
-      for (let i = 0; i < w; i++) c.set(x0 + i, y, i === w - 1 ? BARK['#'] : BARK.o);
+  const bend = (y: number) => 30 + Math.round(3 * Math.sin((50 - y) / 6.5));
+  const cloud = (cx: number, y: number, width: number) => {
+    const x = Math.round(cx - width / 2);
+    c.rect(x + 3, y - 5, width - 7, 1, tint.g);
+    c.rect(x + 1, y - 4, width - 2, 1, tint.g);
+    c.rect(x, y - 3, width, 2, tint.g);
+    c.rect(x + 1, y - 1, width - 2, 1, tint.d);
+    c.rect(x + 3, y - 4, Math.max(2, Math.round(width / 4)), 1, tint.l);
+  };
+  if (open.length) {
+    const heights = open.map((_, i) => 44 - Math.round(i * 4.6));
+    const top = heights.at(-1)! - 4;
+    const foot = open.length > 5 ? 5 : open.length > 2 ? 4 : 3;
+    for (let y = top; y < 51; y++) {
+      const w = Math.max(2, Math.round(2 + ((foot - 2) * (y - top)) / (50 - top)));
+      for (let i = 0; i < w; i++) c.set(bend(y) - (w >> 1) + i, y, i === w - 1 ? BARK['#'] : BARK.o);
     }
+    cloud(bend(top), top + 1, 13);
     open.forEach((b, i) => {
-      const left = i % 2 === 0;
-      const y = 47 - 5 * i;
-      const side = (dx: number) => (left ? 29 - dx : 32 + dx);
-      for (let dx = 0; dx <= 9; dx++) c.set(side(dx), y - Math.ceil(dx / 2.4), BARK.o);
-      const kinds = b.done.map((k) => tree.katas[k]!);
-      const count = Math.min(3, b.done.length + (b.flowers ? 1 : 0));
-      const pads = [[0, 0], [4, 3], [9, 4]].slice(0, count).reverse();
-      const at = ([dx, dy]: number[]) => [left ? 11 - dx! : 40 + dx!, y - 10 - dy!] as const;
-      pads.forEach((p) => c.stamp(...at(p), SMALL_PAD, tint));
-      if (kinds.includes('flower')) c.stamp(at([count > 1 ? 4 : 0, count > 1 ? 3 : 0])[0] + 3, y - 10 - (count > 1 ? 2 : -1), SMALL_FLOWER, BLOOM);
-      if (kinds.includes('fruit')) c.rect(at([count > 2 ? 9 : 0, 0])[0] + 4, y - 10 - (count > 2 ? 2 : -2), 2, 2, FRUIT.R);
+      const out = i % 2 ? 1 : -1;
+      const y = heights[i]!;
+      const width = 9 + Math.min(4, b.done.length) * 2;
+      const cx = bend(y) + out * (4 + width / 2);
+      for (let dx = 0; dx < 6; dx++) c.set(bend(y) + out * dx, y, BARK.o);
+      cloud(cx, y, width);
+      const kinds: GrowthKind[] = b.done.map((k) => tree.katas[k]!);
+      if (kinds.includes('flower')) c.stamp(Math.round(cx) - 1, y - 5, SMALL_FLOWER, BLOOM);
+      if (kinds.includes('fruit')) c.rect(Math.round(cx + out * 4) - 1, y - 1, 2, 2, FRUIT.R);
     });
-    c.stamp(24, top - 13, PAD, tint);
+  } else {
+    c.stamp(28, 45, ['lg.lg', '.dsd.', '..s..', '..s..', '..s..'], { ...tint, s: MOSS.g });
   }
+  c.rect(23, 49, 15, 1, MOSS.g);
+  c.rect(21, 50, 19, 2, POT.rim);
+  c.rect(22, 52, 17, 4, POT.body);
+  c.rect(22, 52, 17, 1, POT.shine);
+  c.rect(24, 56, 3, 1, POT.rim);
+  c.rect(34, 56, 3, 1, POT.rim);
   return `<svg class="px card-tree" viewBox="0 0 60 64" aria-hidden="true"><use href="#bg-card" width="60" height="64"/><g shape-rendering="crispEdges">${c.toSvg()}</g><use href="#${kodamaId(tree.stage)}" x="43" y="48" width="9" height="11.25"/></svg>`;
 }
 

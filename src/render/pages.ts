@@ -1,5 +1,5 @@
 import { CHARMS, DEGREES } from '../badges.ts';
-import { BASE, hostUrl, KATAS_REPO_URL, REQUEST_URL } from '../config.ts';
+import { BASE, hostUrl, kataUrl, KATAS_REPO_URL, REQUEST_URL } from '../config.ts';
 import { milestones, treeOf } from '../rules.ts';
 import { esc, listFr, plural, shortDate } from '../text.ts';
 import type { Branch, BranchState, Card, Deck, Degree, EarnedBadge, Growth, GrowthKind, Kata, KataRequest, Person, Stage } from '../types.ts';
@@ -22,7 +22,6 @@ const kataOf = (ctx: SiteContext, id: string) => ctx.katas.find((k) => k.id === 
 const branchOf = (ctx: SiteContext, kata: Kata) => ctx.branches.find((b) => b.id === kata.branchId)!;
 const nameOf = (ctx: SiteContext, login: string) => ctx.people.find((p) => p.key === login.toLowerCase())?.name ?? login;
 export const personUrl = (p: Person, sub = '') => `${BASE}arbre/${p.key}/${sub}`;
-const kataUrl = (id: string) => `${BASE}katas/${id}/`;
 const kataLink = (kata: Kata) => `<a href="${kataUrl(kata.id)}">${esc(kata.title)}</a>`;
 const deckLink = (ctx: SiteContext, kataId: string, className = 'tap') => {
   const deck = ctx.decks.find((d) => d.kataId === kataId);
