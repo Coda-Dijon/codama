@@ -26,7 +26,7 @@ export const THEMES = [
 ];
 
 /** Appliqué avant l'affichage, donc sans flash (UI-02). */
-const THEME_SCRIPT = `(function(){var t;try{t=localStorage.getItem('codama:theme')}catch(e){}if(['sakura','couchant','nuit'].indexOf(t)<0)t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'nuit':'couchant';document.documentElement.dataset.theme=t})()`;
+const THEME_SCRIPT = `(function(){var t,s;try{t=localStorage.getItem('codama:theme');s=localStorage.getItem('codama:secret')}catch(e){}if(['sakura','couchant','nuit'].concat(s?'cartouche':[]).indexOf(t)<0)t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'nuit':'couchant';document.documentElement.dataset.theme=t})()`;
 
 const ALT = "Codama, « C'est en pratiquant qu'on grandit » : de nuit, un grand bonsaï en pixel art, une branche par thématique de katas.";
 
@@ -58,7 +58,7 @@ function header(o: PageOptions): string {
   return `<header class="top">
   <a class="logo" href="${BASE}">codama<span>_</span></a>
   <nav aria-label="Navigation principale">${link('foret', BASE, 'La forêt')}${mine('arbre', '', 'Mon arbre')}${mine('badges', 'badges/', 'Mes badges')}${mine('carnet', 'carnet/', 'Mon carnet')}${link('katas', `${BASE}katas/`, 'Les katas')}${link('flashcards', `${BASE}flashcards/`, 'Flashcards')}</nav>
-  <div class="themes" role="group" aria-label="Choisir un thème">${THEMES.map((t) => `<button type="button" data-theme-pick="${t.id}" aria-pressed="false"><i class="swatch ${t.id}" aria-hidden="true"></i>${t.name}</button>`).join('')}</div>
+  <label class="themes"><span>Thème</span><select aria-label="Thème" autocomplete="off">${THEMES.map((t) => `<option value="${t.id}"${t.id === 'couchant' ? ' selected' : ''}>${t.name}</option>`).join('')}</select></label>
 </header>`;
 }
 

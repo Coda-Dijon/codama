@@ -7,13 +7,9 @@
     try { if (value === undefined) return localStorage.getItem(key); localStorage.setItem(key, value); } catch (e) { return null; }
   }
 
-  function paintThemes() {
-    all('[data-theme-pick]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.themePick === root.dataset.theme)); });
-  }
-  all('[data-theme-pick]').forEach(function (b) {
-    b.addEventListener('click', function () { root.dataset.theme = b.dataset.themePick; store('codama:theme', b.dataset.themePick); paintThemes(); });
-  });
-  paintThemes();
+  var themes = document.querySelector('.themes select');
+  themes.value = root.dataset.theme;
+  themes.addEventListener('change', function () { root.dataset.theme = themes.value; store('codama:theme', themes.value); });
 
   // « Mon arbre » : le login retenu sur l'appareil, choisi explicitement (visiter un arbre ne le retient pas).
   var me = store('codama:me');
@@ -78,4 +74,33 @@
       all('.forest [data-promo]').forEach(function (li) { li.hidden = Boolean(b.dataset.promoPick) && li.dataset.promo !== b.dataset.promoPick; });
     });
   });
+
+  // Un vieux code dort ici. Le reste n'est chargé que si on le trouve, ou si la partie est en cours.
+  var CODE = 'arrowup arrowup arrowdown arrowdown arrowleft arrowright arrowleft arrowright b a', typed = [], taps = [], game;
+  function script(name, code) {
+    var s = document.createElement('script');
+    s.src = base + 'assets/jeu/' + name + '.js';
+    s.dataset.code = code || '';
+    s.onerror = function () { game = null; };
+    return document.head.appendChild(s);
+  }
+  function wake(code) {
+    // Safari n'autorise le son que s'il naît dans le geste lui-même, avant le chargement du script.
+    if (code) try { window.codamaSon = window.codamaSon || new AudioContext(); } catch (e) {}
+    if (window.codamaJeu) window.codamaJeu(); else game = game || script('jeu', code);
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.altKey || e.metaKey || e.key === 'Shift' || e.target.closest('input, textarea, select, [contenteditable]')) return;
+    typed = typed.concat(String(e.key).toLowerCase()).slice(-10);
+    if (typed.join(' ') === CODE) { typed = []; wake('1'); }
+  });
+  all('[data-kodama]').forEach(function (k) {
+    k.addEventListener('click', function () {
+      taps = taps.concat(Date.now()).slice(-8);
+      if (taps.length === 8 && taps[7] - taps[0] < 4000) { taps = []; wake('1'); }
+    });
+  });
+  if (/"pause":false/.test(store('codama:jeu'))) wake();
+  if (store('codama:secret')) script('cartouche');
+  console.log('Un vieux code dort ici. ↑ ↑ ↓ ↓ ← → ← → ? ?');
 })();

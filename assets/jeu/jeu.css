@@ -1,0 +1,40 @@
+/* Le grand cache-cache. Chargé par jeu.js, jamais avant. */
+.jeu-lieu{position:relative}
+[data-cachette]{position:absolute;top:0;right:12%;z-index:1;width:56px;height:0}
+[data-cachette=sql]{right:auto;left:62%}
+/* Moitié haute au-dessus du bord de la carte, moitié basse (vide) dans sa marge : aucun texte n'est couvert. */
+.jeu-cache{display:flex;align-items:flex-start;width:56px;height:44px;padding:0;border:0;background:none;transform:translateY(-26px)}
+.jeu-cache span{display:block;height:26px;overflow:hidden}
+.jeu-animal{display:block;width:56px;height:50.4px}
+.jeu-scene{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px}
+
+/* Collant : en fin de page, il se range sous le pied de page au lieu de le couvrir. */
+.jeu{position:sticky;bottom:0;z-index:3;width:fit-content;max-width:100%;margin-left:auto;padding:6px;background:var(--card);border:3px solid var(--act);display:flex;flex-direction:column}
+.jeu.ouvert{width:min(440px,100%);padding:6px 16px 16px;gap:10px}
+.jeu-tete{display:flex;justify-content:space-between}
+.jeu-son{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none}
+.jeu-son[hidden]{display:none}
+.jeu-son svg{width:24px;height:24px;fill:currentColor;shape-rendering:crispEdges}
+.jeu-pli{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 10px;border:0;background:none;font-weight:700}
+.ouvert .jeu-pli{padding:0}
+.jeu-pli::after{content:'';width:8px;height:8px;margin-top:4px;border:solid;border-width:3px 0 0 3px;transform:rotate(45deg)}
+.ouvert .jeu-pli::after{margin-top:-6px;transform:rotate(225deg)}
+.jeu code{font-family:ui-monospace,monospace}
+.jeu-boutons{display:flex;flex-wrap:wrap;gap:8px}
+.jeu-boutons button{flex:1 1 auto;padding:0 16px}
+
+/* Les animaux qui courent et la pluie de fleurs : par-dessus la page, sans jamais prendre un clic. */
+.jeu-ciel{position:fixed;inset:0;z-index:2;overflow:hidden;pointer-events:none}
+/* `visible` : le petit saut de la course sort du cadre du dessin, qui couperait la tête. */
+.jeu-ciel .jeu-animal{position:absolute;top:0;left:0;overflow:visible}
+/* Dans l'arbre, une unité vaut environ 3 px. */
+.jeu-danse{--pas:9px}
+.tree .jeu-danse{--pas:3px}
+@media (prefers-reduced-motion:no-preference){
+  .jeu-tremble{animation:jeu-tremble .12s linear 5}
+  .jeu-court use{animation:jeu-saute .18s ease-out infinite alternate}
+  .jeu-danse{animation:jeu-danse .4s ease-in-out 11 alternate}
+}
+@keyframes jeu-tremble{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@keyframes jeu-saute{to{transform:translateY(-4px)}}
+@keyframes jeu-danse{from{transform:translateX(calc(var(--pas)/-3))}50%{transform:translateY(calc(var(--pas)*-1))}to{transform:translateX(calc(var(--pas)/3))}}

@@ -109,9 +109,16 @@ test('Le filtre par promo et le thème se choisissent au clavier (RGAA 7.3)', as
   const promo = page.locator('[data-promo-pick]').nth(1);
   await promo.press('Enter');
   await expect(promo).toHaveAttribute('aria-pressed', 'true');
-  await page.getByRole('button', { name: 'Nuit' }).press('Enter');
+  const themes = page.getByRole('combobox', { name: 'Thème' });
+  await expect(themes).toHaveValue('couchant');
+  await themes.focus();
+  await page.keyboard.type('Nuit');
+  await expect(themes).toHaveValue('nuit');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'nuit');
   await expectAccessible(page, 'Forêt filtrée, de nuit');
+  await page.goto('/katas/');
+  await expect(themes).toHaveValue('nuit');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'nuit');
 });
 
 test('Badge de profil : le code se copie au clavier, et la copie est annoncée (RGAA 7.3, 7.5)', async ({ page, context }) => {

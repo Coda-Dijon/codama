@@ -2,7 +2,7 @@ import { AxeBuilder } from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
 import { globSync } from 'node:fs';
 
-export const THEMES = ['couchant', 'sakura', 'nuit'] as const;
+export const THEMES = ['couchant', 'sakura', 'nuit', 'cartouche'] as const;
 
 /** Toutes les pages construites : « katas/index.html » → « /katas/ ». */
 export const PAGES = globSync('**/*.html', { cwd: 'dist' })
@@ -17,7 +17,11 @@ export const TEMPLATES = ['/', '/moi/', '/katas/', '/flashcards/', '/regles/', '
 export const remember = (page: Page, values: Record<string, string>) =>
   page.addInitScript((v) => Object.entries(v).forEach(([k, x]) => localStorage.setItem(k, x)), values);
 
-export const useTheme = (page: Page, theme: string) => page.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
+/** Change de thème et attend la fin des fondus : au milieu, un bouton a des couleurs qui n'existent dans aucun thème. */
+export const useTheme = (page: Page, theme: string) => page.evaluate(async (t) => {
+  document.documentElement.dataset.theme = t;
+  await Promise.allSettled(document.getAnimations().filter((a) => a instanceof CSSTransition).map((a) => a.finished));
+}, theme);
 
 /** Passe les règles RGAA 4 et WCAG 2.1 A/AA d'axe, et cite les critères RGAA en cas d'échec. */
 export async function expectAccessible(page: Page, context: string) {

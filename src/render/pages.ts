@@ -3,6 +3,7 @@ import { BASE, hostUrl, kataUrl, KATAS_REPO_URL, REQUEST_URL } from '../config.t
 import { milestones, treeOf } from '../rules.ts';
 import { esc, listFr, plural, shortDate } from '../text.ts';
 import type { Branch, BranchState, Card, Deck, Degree, EarnedBadge, Growth, GrowthKind, Kata, KataRequest, Person, Stage } from '../types.ts';
+import { cachette } from './jeu.ts';
 import { md, mdInline } from './md.ts';
 import { profileMarkdown } from './profile-badge.ts';
 import { kodamaId, sprite } from './sprites.ts';
@@ -51,7 +52,7 @@ function how(ctx: SiteContext, g: Growth): string {
 
 /* ---------- La forêt ---------- */
 
-const declareCard = () => `<section class="card next">${sprite('kodama-pousse', 96)}<div class="stack"><h2>Tu viens de faire un kata ?</h2><p>Au midi ou en dehors, tout compte.</p><a class="btn" href="${esc(REQUEST_URL)}">Déclarer un kata</a></div></section>`;
+const declareCard = () => `<section class="card next"><span data-kodama>${sprite('kodama-pousse', 96)}</span><div class="stack"><h2>Tu viens de faire un kata ?</h2><p>Au midi ou en dehors, tout compte.</p><a class="btn" href="${esc(REQUEST_URL)}">Déclarer un kata</a></div></section>`;
 
 const STAGE: Record<Stage, string> = { graine: 'graine', pousse: 'pousse', arbuste: 'arbuste', arbre: 'arbre', 'grand-arbre': 'grand arbre' };
 
@@ -61,7 +62,7 @@ function together(ctx: SiteContext): string {
   const total = ctx.katas.length;
   const cells = ctx.katas.map((_, i) => `<path ${i < explored.size ? 'fill="#4d9e3f"' : 'style="fill:var(--l2)"'} d="M${i * 10} 0h8v12h-8z"/>`).join('');
   const rest = left.slice(0, 5).map((k) => k.title);
-  return `<section class="soft stack half"><h2 style="font-size:24px">Ensemble : ${plural(explored.size, 'kata exploré', 'katas explorés')} sur ${total}</h2>
+  return `<section class="soft stack half">${cachette('tdd')}<h2 style="font-size:24px">Ensemble : ${plural(explored.size, 'kata exploré', 'katas explorés')} sur ${total}</h2>
 <svg viewBox="0 0 ${total * 10 - 2} 12" aria-hidden="true" shape-rendering="crispEdges" style="display:block;width:100%">${cells}</svg>
 <p class="mut">${left.length ? `Il reste ${esc(listFr(left.length > 5 ? [...rest, `${left.length - 5} autres`] : rest))}.` : 'Tout le catalogue a été exploré. Place aux fleurs !'}</p></section>`;
 }
@@ -229,7 +230,7 @@ export function badgesPage(ctx: SiteContext, p: Person): string {
   return `${personBar(p)}
 <div class="between"><div class="stack" style="gap:10px"><h1>Tes badges</h1><p class="lead">${p.tree.emas.length} ema sur ${ctx.branches.length * 3}, ${charms} porte-bonheur sur ${CHARMS.length}. Les plaques passent du bois à la laque rouge, puis à l'or quand tu transmets.</p></div><a class="btn" href="${esc(REQUEST_URL)}">Demander un badge</a></div>
 <section class="stack"><h2>Les ema, une par degré de branche</h2><p class="mut">Découvrir : un kata. Pratiquer : trois katas, dont un refait un autre jour. Transmettre : animer un kata, une fois Pratiquer atteint.</p><div class="emas">${emas.join('')}</div></section>
-<section class="card stack" style="gap:20px"><h2>Les omamori, porte-bonheur du dojo</h2><div class="charms">${omamori.join('')}</div></section>
+<section class="card stack" style="gap:20px">${cachette('avance')}<h2>Les omamori, porte-bonheur du dojo</h2><div class="charms">${omamori.join('')}</div></section>
 <section class="soft stack" style="gap:20px"><h2>Cachés dans les katas</h2><div class="charms">${hidden.join('')}</div></section>
 ${profileCard(p)}`;
 }
@@ -247,7 +248,7 @@ export function notebookPage(ctx: SiteContext, p: Person): string {
   const entries = [...p.growth].reverse().map((g) => logEntry(ctx, p, g));
   const older = entries.slice(4);
   return `${personBar(p)}<h1>Regarde le chemin parcouru</h1>
-<section class="card stack" style="gap:8px"><h2 style="font-size:28px">${p.growth.length > 1 ? `Tes ${p.growth.length} katas pratiqués` : p.growth.length ? 'Ton premier kata' : 'Ton carnet est prêt'}</h2>
+<section class="card stack" style="gap:8px">${cachette('sql')}<h2 style="font-size:28px">${p.growth.length > 1 ? `Tes ${p.growth.length} katas pratiqués` : p.growth.length ? 'Ton premier kata' : 'Ton carnet est prêt'}</h2>
 ${entries.length ? `<ul class="log">${entries.slice(0, 4).join('')}</ul>` : `<p>Il se remplira dès que ton premier kata sera validé.</p>`}
 ${older.length ? `<details><summary class="btn2">Voir ${older.length > 1 ? `les ${older.length} katas précédents` : 'le kata précédent'}</summary><ul class="log" style="margin-top:8px">${older.join('')}</ul></details>` : ''}</section>`;
 }
@@ -257,7 +258,7 @@ ${older.length ? `<details><summary class="btn2">Voir ${older.length > 1 ? `les 
 export function katasPage(ctx: SiteContext): string {
   const block = (b: Branch) => {
     const katas = ctx.katas.filter((k) => k.branchId === b.id);
-    return `<section class="card" id="${b.id}"><div class="branch-head">${sprite(`motif-${b.motif}`, 72)}<div><h2>${esc(b.title)}</h2><span class="mut" style="font-size:15px" data-count="${b.id}">${plural(katas.length, 'kata')}</span></div></div>
+    return `<section class="card" id="${b.id}">${b.id === 'algorithmique' ? cachette(b.id) : ''}<div class="branch-head">${sprite(`motif-${b.motif}`, 72)}<div><h2>${esc(b.title)}</h2><span class="mut" style="font-size:15px" data-count="${b.id}">${plural(katas.length, 'kata')}</span></div></div>
 <ul class="katas">${katas.map((k) => `<li data-kata="${k.id}"><a class="name" href="${kataUrl(k.id)}">${sprite('icon-none', 34)}<span>${esc(k.title)}</span></a></li>`).join('')}</ul></section>`;
   };
   return `<div class="between"><h1>${ctx.katas.length} katas, ${ctx.branches.length} branches</h1><div class="legend" data-legend hidden style="padding:0"><span>${sprite('icon-leaf', 34)}Pratiqué</span><span>${sprite('icon-flower', 34)}Refait</span><span>${sprite('icon-fruit', 34)}Animé</span><span>${sprite('icon-none', 34)}À explorer</span></div></div>
@@ -273,22 +274,26 @@ const flashcard = (c: Card, kata?: Kata) => `<article data-card="${esc(c.id)}"><
 const NO_PRESSURE = `<p class="mut">Pour réviser, sans pression : elles ne font pas pousser l'arbre.</p>`;
 
 /** Le lecteur de cartes, animé par cartes.js. Sans JavaScript, toutes les cartes se lisent à la suite. */
-function cardReader(heading: string, cards: string): string {
+function cardReader(heading: string, cards: string, hiding = ''): string {
   return `<div class="stack tight" id="cartes">${heading}</div>
-<section class="card deck" data-run><span class="mut" style="font-size:15px;font-weight:600" aria-live="polite" data-position></span>${cards}
+${hiding && `<div>${hiding}`}<section class="card deck" data-run><span class="mut" style="font-size:15px;font-weight:600" aria-live="polite" data-position></span>${cards}
 <div class="bar" data-controls hidden><div><button type="button" class="btn2" data-prev>Précédente</button><button type="button" class="btn2" data-mix>Mélanger</button></div><button type="button" class="btn" data-reveal>Voir la réponse</button><div data-rate hidden><button type="button" class="btn2" data-value="review">À revoir</button><button type="button" class="btn" data-value="known">Je savais</button></div></div></section>
-<section class="card deck end" data-end hidden>${sprite('kodama-arbuste', 120)}<h3 tabindex="-1" data-score></h3><div class="row" style="gap:8px;justify-content:center"><button type="button" class="btn" data-redo>Revoir celles-là</button><button type="button" class="btn2" data-restart>Tout reprendre</button></div></section>
+<section class="card deck end" data-end hidden>${sprite('kodama-arbuste', 120)}<h3 tabindex="-1" data-score></h3><div class="row" style="gap:8px;justify-content:center"><button type="button" class="btn" data-redo>Revoir celles-là</button><button type="button" class="btn2" data-restart>Tout reprendre</button></div></section>${hiding && '</div>'}
 <p class="small mut">Tes réponses restent dans ce navigateur.</p>`;
 }
+
+/** Le kata des chasseurs. */
+const HUNT = 'refactoring-du-bouchonnois';
 
 export function kataPage(ctx: SiteContext, kata: Kata): string {
   const branch = branchOf(ctx, kata);
   const deck = ctx.decks.find((d) => d.kataId === kata.id);
+  const hiding = kata.id === HUNT ? cachette('refactoring') : '';
   return `<a class="tap" style="align-self:flex-start" href="${BASE}katas/#${branch.id}">Tous les katas</a>
 <section class="kata-head">${sprite(`motif-${branch.motif}`, 120)}<div class="stack"><div class="stack tight"><h1>${esc(kata.title)}</h1><span class="mut">Branche ${esc(branch.title)}</span></div>
 ${kata.description ? `<p class="lead">${esc(kata.description)}</p>` : ''}
 <div class="row" style="gap:12px"><a class="btn" href="${esc(kata.url)}">Lire l'énoncé</a><a class="btn2" href="${esc(REQUEST_URL)}">Déclarer ce kata</a></div></div></section>
-${deck ? cardReader(`<h2>Les cartes</h2>${NO_PRESSURE}`, deck.cards.map((c) => flashcard(c)).join('')) : `<section class="card stack tight"><h2>Les cartes</h2><p>Ce kata n'a pas encore de cartes pour réviser.</p></section>`}`;
+${deck ? cardReader(`<h2>Les cartes</h2>${NO_PRESSURE}`, deck.cards.map((c) => flashcard(c)).join(''), hiding) : `<section class="card stack tight">${hiding}<h2>Les cartes</h2><p>Ce kata n'a pas encore de cartes pour réviser.</p></section>`}`;
 }
 
 /**
@@ -304,16 +309,19 @@ export function flashcardsPage(ctx: SiteContext): string {
     .filter((t) => t.cards.length);
   const total = topics.reduce((n, t) => n + t.cards.length, 0);
   return `<div class="stack tight"><h1>Flashcards</h1><p class="lead">${plural(total, 'carte')}, rangées par thématique.</p></div>
-<section class="card stack" style="padding:20px;gap:14px" data-topics hidden><h2 style="font-size:24px">Choisis une thématique</h2><div class="picker" role="group" aria-label="Thématiques">${topics.map(({ branch: b, cards }, i) => `<button type="button" data-topic-pick="${b.id}" aria-pressed="${i === 0}">${sprite(`motif-${b.motif}`, 72)}<span>${esc(b.title)}</span><span class="small mut">${plural(cards.length, 'carte')}</span></button>`).join('')}</div></section>
+<section class="card stack" style="padding:20px;gap:14px" data-topics hidden>${cachette('basics')}<h2 style="font-size:24px">Choisis une thématique</h2><div class="picker" role="group" aria-label="Thématiques">${topics.map(({ branch: b, cards }, i) => `<button type="button" data-topic-pick="${b.id}" aria-pressed="${i === 0}">${sprite(`motif-${b.motif}`, 72)}<span>${esc(b.title)}</span><span class="small mut">${plural(cards.length, 'carte')}</span></button>`).join('')}</div></section>
 ${cardReader(NO_PRESSURE, topics.map(({ branch: b, cards }) => `<noscript data-topic-cards="${b.id}"><section class="topic" data-topic="${b.id}"><h2>${esc(b.title)}</h2>${cards.map(({ card, kata }) => flashcard(card, kata)).join('')}</section></noscript>`).join(''))}`;
 }
 
 /* ---------- Pages simples ---------- */
 
+/** Sans aucun arbre (ni carnet, ni badges) ou sans les chasseurs, leurs cachettes passent ici. */
+const homeless = (ctx: SiteContext) => [...(ctx.forest.length ? [] : ['sql', 'avance']), ...(ctx.katas.some((k) => k.id === HUNT) ? [] : ['refactoring'])];
+
 export const mePage = (ctx: SiteContext) => `<h1>Quel est ton arbre ?</h1><p class="lead">Ton choix est retenu sur cet appareil, et nulle part ailleurs.</p>
 ${ctx.forest.length ? `<ul class="people">${ctx.forest.map((p) => `<li><button type="button" data-me="${esc(p.key)}">${esc(p.name)} <span class="small" style="font-weight:400">${esc(p.participant.promo)}</span></button></li>`).join('')}</ul>` : ''}
-<section class="card stack" style="align-items:flex-start"><h2>Pas encore d'arbre ?</h2><p>Ta première déclaration validée plante ta graine. Il te faut seulement un compte GitHub.</p><a class="btn" href="${esc(REQUEST_URL)}">Déclarer mon premier kata</a></section>`;
+<section class="card stack" style="align-items:flex-start">${homeless(ctx).map(cachette).join('')}<h2>Pas encore d'arbre ?</h2><p>Ta première déclaration validée plante ta graine. Il te faut seulement un compte GitHub.</p><a class="btn" href="${esc(REQUEST_URL)}">Déclarer mon premier kata</a></section>`;
 
-export const rulesPage = (markdown: string) => `<article class="card prose">${md(markdown)}</article>`;
+export const rulesPage = (markdown: string) => `<article class="card prose">${cachette('baby-steps')}${md(markdown)}</article>`;
 
-export const notFoundPage = () => `<section class="card stack" style="align-items:center;text-align:center;padding:60px 24px">${sprite('kodama-graine', 120)}<h1>Ce sentier ne mène nulle part</h1><p>La page n'existe pas, ou plus.</p><a class="btn" href="${BASE}">Retour à la forêt</a></section>`;
+export const notFoundPage = () => `<section class="card stack" style="align-items:center;text-align:center;padding:60px 24px">${cachette('http')}${sprite('kodama-graine', 120)}<h1>Ce sentier ne mène nulle part</h1><p>La page n'existe pas, ou plus.</p><a class="btn" href="${BASE}">Retour à la forêt</a></section>`;

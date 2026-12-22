@@ -350,7 +350,7 @@ const short = (n: number) => +n.toFixed(2);
 
 /** L'animal, trop petit pour la grille de pixels de l'arbre : c'est le symbole de son motif, réduit. */
 const drawAnimal = ({ animal, y, state }: BranchPlan) =>
-  animal ? `<use href="#motif-${state.branch.motif}" x="${short(animal.x - animal.margin.x)}" y="${short(y + animal.y - animal.margin.y)}" width="${short(20 * ANIMAL)}" height="${short(18 * ANIMAL)}"/>` : '';
+  animal ? `<use href="#motif-${state.branch.motif}" data-animal="${state.branch.id}" x="${short(animal.x - animal.margin.x)}" y="${short(y + animal.y - animal.margin.y)}" width="${short(20 * ANIMAL)}" height="${short(18 * ANIMAL)}"/>` : '';
 
 /** À la souris, l'animal et la plaque ouvrent le détail de leur branche, comme son nom. */
 function branchZones(b: BranchPlan): string {
@@ -413,7 +413,7 @@ export function bigTree(tree: Tree, katas: Kata[], label: string): string {
   }
   // Au-dessus de la cime, la scène a déjà un peu de ciel : le cadre ne grandit que de ce qui manque.
   const sky = Math.max(0, lift - 14, ...drawn.map((b) => (b.animal ? Math.ceil(4 - b.y - b.animal.y) : 0)));
-  return `<svg class="tree" viewBox="0 ${-sky} 340 ${204 + sky}" role="group" aria-label="${esc(label)}"><use href="#bg-scene" width="340" height="204"/><g shape-rendering="crispEdges">${c.toSvg()}</g>${drawn.map(drawAnimal).join('')}<g aria-hidden="true"><g class="tags">${cards.join('')}</g><g class="words">${words.join('')}</g></g><g class="links">${count ? drawn.map((b) => kataLinks(b, tree, titles)).join('') : ''}</g></svg>`;
+  return `<svg class="tree" viewBox="0 ${-sky} 340 ${204 + sky}" role="group" aria-label="${esc(label)}"><use href="#bg-scene" width="340" height="204"/><g shape-rendering="crispEdges">${c.toSvg()}</g>${drawn.map(drawAnimal).join('')}<g aria-hidden="true"><g class="tags">${cards.join('')}</g><g class="words">${words.join('')}</g></g><g class="links">${count ? drawn.map((b) => kataLinks(b, tree, titles)).join('') : ''}</g><rect data-kodama="" x="252" y="158" width="24" height="30" fill="none" pointer-events="all"/></svg>`;
 }
 
 /** Vignette de la forêt : un bonsaï miniature, un nuage par branche ouverte, plus large avec ses katas. */

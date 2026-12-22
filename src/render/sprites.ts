@@ -110,15 +110,16 @@ const cached = (id: string) => {
   return cache.get(id)!;
 };
 
+export function symbol(id: string, name = id): string {
+  const { viewBox, body } = cached(id);
+  return `<symbol id="${name}" viewBox="${viewBox}" overflow="visible"><g shape-rendering="crispEdges">${body}</g></symbol>`;
+}
+
 /** Définitions des sprites utilisés dans la page, une fois chacun. */
 export function spriteSheet(html: string): string {
   const ids = [...new Set([...html.matchAll(/<use href="#([\w-]+)"/g)].map((m) => m[1]!))];
   if (!ids.length) return '';
-  const symbols = ids.map((id) => {
-    const { viewBox, body } = cached(id);
-    return `<symbol id="${id}" viewBox="${viewBox}" overflow="visible"><g shape-rendering="crispEdges">${body}</g></symbol>`;
-  });
-  return `<svg width="0" height="0" class="sheet" aria-hidden="true" focusable="false">${symbols.join('')}</svg>`;
+  return `<svg width="0" height="0" class="sheet" aria-hidden="true" focusable="false">${ids.map((id) => symbol(id)).join('')}</svg>`;
 }
 
 /** Le kodama n'a que quatre dessins : le grand arbre garde celui de l'arbre. */

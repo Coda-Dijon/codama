@@ -7,6 +7,7 @@ import { page, type PageOptions } from './render/layout.ts';
 import {
   badgesPage, flashcardsPage, forestPage, kataPage, katasPage, mePage, notebookPage, notFoundPage, rulesPage, treePage, type SiteContext,
 } from './render/pages.ts';
+import { animalsFile, cachettes } from './render/jeu.ts';
 import { profileBadge } from './render/profile-badge.ts';
 import { classifyIssues, computePeople, enroll } from './rules.ts';
 import { parisDay } from './text.ts';
@@ -37,6 +38,8 @@ const html = (o: PageOptions) => write(o.path.endsWith('.html') ? o.path : `${o.
 rmSync(OUT, { recursive: true, force: true });
 cpSync('assets', join(OUT, 'assets'), { recursive: true });
 write('.nojekyll', '');
+write('assets/jeu/animaux.svg', animalsFile(ctx.branches));
+write('assets/jeu/cachettes.json', JSON.stringify(cachettes));
 
 html({ path: '', title: 'La forêt', description: PITCH, nav: 'foret', body: forestPage(ctx) });
 html({ path: 'katas/', title: 'Les katas', description: `${ctx.katas.length} katas rangés en ${ctx.branches.length} branches.`, nav: 'katas', scripts: ['katas.js'], body: katasPage(ctx) });

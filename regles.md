@@ -54,7 +54,7 @@ Le site et le dépôt GitHub sont publics, sans connexion. Sont visibles de tous
 - ton arbre, tes badges et ton carnet ;
 - ton binôme, ta phrase, et le code ou les liens que tu donnes.
 
-Tes réponses aux flashcards, ton thème et le choix de ton arbre restent dans ton navigateur.
+Tes réponses aux flashcards, ton thème, le choix de ton arbre et tes petites découvertes restent dans ton navigateur.
 
 ## Retirer tes données
 
