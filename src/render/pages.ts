@@ -4,8 +4,9 @@ import { milestones, treeOf } from '../rules.ts';
 import { esc, listFr, plural, shortDate } from '../text.ts';
 import type { Branch, BranchState, Card, Deck, Degree, EarnedBadge, Growth, GrowthKind, Kata, KataRequest, Person, Stage } from '../types.ts';
 import { cachette } from './jeu.ts';
+import { THEMES } from './layout.ts';
 import { md, mdInline } from './md.ts';
-import { profileMarkdown } from './profile-badge.ts';
+import { badgeFile, profileMarkdown } from './profile-badge.ts';
 import { kodamaId, sprite } from './sprites.ts';
 import { bigTree, describeTree, smallTree } from './tree.ts';
 
@@ -200,10 +201,11 @@ ${nextCard(ctx, p)}</aside></div>`;
 function profileCard(p: Person): string {
   const login = esc(p.participant.login);
   return `<section class="card stack" id="profil-github"><h2>Ton arbre sur ton profil GitHub</h2>
-<div class="row" style="align-items:flex-start"><img src="${personUrl(p, 'badge.svg')}" width="340" height="104" alt="Aperçu du badge : ton stade, tes katas et tes branches" style="max-width:100%;height:auto">
+<div class="row" style="align-items:flex-start"><div class="stack" style="gap:14px"><img data-badge loading="lazy" src="${personUrl(p, badgeFile('couchant'))}" width="340" height="104" alt="Aperçu du badge : ton stade, tes katas et tes branches" style="max-width:100%;height:auto">
+<label class="liste" data-badge-pick hidden><span>Thème du badge</span><select autocomplete="off">${THEMES.map((t) => `<option value="${t.id}">${t.name}</option>`).join('')}</select></label></div>
 <div class="stack" style="flex:1 1 380px;min-width:0"><p>Ce badge suit ta progression tout seul, et mène à ton arbre.</p>
 <ol style="padding-left:24px"><li>Copie ce code.</li><li>Ouvre le README de ton dépôt <strong>${login}/${login}</strong>. Pas encore de dépôt à ton nom ? <a href="https://github.com/new?name=${encodeURIComponent(p.participant.login)}">Crée-le</a>, public et avec un README.</li><li>Colle le code et enregistre.</li></ol>
-<pre tabindex="0" role="region" aria-label="Code du badge"><code id="code-badge">${esc(profileMarkdown(p))}</code></pre>
+<pre tabindex="0" role="region" aria-label="Code du badge"><code id="code-badge">${esc(profileMarkdown(p, 'couchant'))}</code></pre>
 <div class="row" style="align-items:center;gap:12px"><button type="button" class="btn" data-copy="code-badge" hidden>Copier le code</button><span role="status" data-copied></span></div></div></div></section>`;
 }
 

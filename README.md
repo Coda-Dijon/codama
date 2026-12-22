@@ -66,7 +66,7 @@ Le site se reconstruit à chaque action, et chaque nuit.
 
 ### Le badge de profil GitHub
 
-Chaque personne a une image `/arbre/<login>/badge.svg` (stade, katas, branches), redessinée à chaque construction du site. Le code à coller est en bas de sa page « Mes badges ». GitHub garde les images en cache : une progression peut y apparaître avec un peu de retard.
+Chaque personne a une image `/arbre/<login>/badge.svg` (stade, katas, branches), redessinée à chaque construction du site. Le thème se choisit avec le nom du fichier : `badge.svg` (Nuit), `badge-couchant.svg` ou `badge-sakura.svg`. Le code à coller est en bas de sa page « Mes badges ». GitHub garde les images en cache : une progression peut y apparaître avec un peu de retard.
 
 ### Un kata
 

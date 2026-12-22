@@ -8,7 +8,7 @@ import {
   badgesPage, flashcardsPage, forestPage, kataPage, katasPage, mePage, notebookPage, notFoundPage, rulesPage, treePage, type SiteContext,
 } from './render/pages.ts';
 import { animalsFile, cachettes } from './render/jeu.ts';
-import { profileBadge } from './render/profile-badge.ts';
+import { BADGE_COLORS, badgeFile, profileBadge } from './render/profile-badge.ts';
 import { classifyIssues, computePeople, enroll } from './rules.ts';
 import { parisDay } from './text.ts';
 
@@ -56,7 +56,7 @@ for (const p of people) {
   html({ path, title: `L'arbre de ${p.name}`, description: `L'arbre de ${p.name} : ${p.tree.practices} kata(s) pratiqué(s).`, nav: 'arbre', person: p.key, body: treePage(ctx, p) });
   html({ path: `${path}badges/`, title: `Les badges de ${p.name}`, description: `Ema et omamori de ${p.name}.`, nav: 'badges', person: p.key, body: badgesPage(ctx, p) });
   html({ path: `${path}carnet/`, title: `Le carnet de ${p.name}`, description: `Le chemin parcouru par ${p.name}, kata après kata.`, nav: 'carnet', person: p.key, body: notebookPage(ctx, p) });
-  write(`${path}badge.svg`, profileBadge(p));
+  for (const theme of Object.keys(BADGE_COLORS)) write(`${path}${badgeFile(theme)}`, profileBadge(p, theme));
   // Lu par la page des katas, pour la personne retenue sur l'appareil.
   write(`${path}moi.json`, JSON.stringify({
     katas: p.tree.katas,

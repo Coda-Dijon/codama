@@ -109,7 +109,7 @@ test('Le filtre par promo et le thème se choisissent au clavier (RGAA 7.3)', as
   const promo = page.locator('[data-promo-pick]').nth(1);
   await promo.press('Enter');
   await expect(promo).toHaveAttribute('aria-pressed', 'true');
-  const themes = page.getByRole('combobox', { name: 'Thème' });
+  const themes = page.getByRole('combobox', { name: 'Thème', exact: true });
   await expect(themes).toHaveValue('couchant');
   await themes.focus();
   await page.keyboard.type('Nuit');
@@ -126,8 +126,25 @@ test('Badge de profil : le code se copie au clavier, et la copie est annoncée (
   await page.goto('/arbre/ines/badges/');
   await page.getByRole('button', { name: 'Copier le code' }).press('Enter');
   await expect(page.getByRole('status')).toHaveText('Copié.');
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^\[!\[.+\]\(https:.+\/arbre\/ines\/badge\.svg\)\]\(https:.+\/arbre\/ines\/\)$/);
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^\[!\[.+\]\(https:.+\/arbre\/ines\/badge-couchant\.svg\)\]\(https:.+\/arbre\/ines\/\)$/);
   await expectAccessible(page, 'Code copié');
+
+  // Le badge suit le thème du site, ou celui de sa propre liste ; « Copié. » ne vaut alors plus.
+  const pick = page.getByRole('combobox', { name: 'Thème du badge' });
+  const site = page.getByRole('combobox', { name: 'Thème', exact: true });
+  const image = page.getByRole('img', { name: /Aperçu du badge/ });
+  await expect(pick).toHaveValue('couchant');
+  await expect(pick.locator('option')).toHaveCount(3);
+  for (const [list, theme, file] of [[pick, 'nuit', 'badge.svg'], [pick, 'sakura', 'badge-sakura.svg'], [site, 'nuit', 'badge.svg']] as const) {
+    await list.selectOption(theme);
+    await expect(pick).toHaveValue(theme);
+    await expect(image).toHaveAttribute('src', new RegExp(`/arbre/ines/${file}$`));
+    await expect.poll(() => image.evaluate((n) => (n as HTMLImageElement).complete && (n as HTMLImageElement).naturalWidth)).toBe(340);
+    await expect(page.getByRole('status')).toHaveText('');
+    await page.getByRole('button', { name: 'Copier le code' }).press('Enter');
+    await expect(page.getByRole('status')).toHaveText('Copié.');
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(`/arbre/ines/${file})](`);
+  }
 });
 
 /* ---------- Ce qu'axe ne vérifie pas ---------- */

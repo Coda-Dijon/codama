@@ -185,7 +185,7 @@ for (const width of [1280, 320]) {
 
 /* ---------- La fête et le thème secret ---------- */
 
-const theme = (page: Page) => page.getByRole('combobox', { name: 'Thème' });
+const theme = (page: Page) => page.getByRole('combobox', { name: 'Thème', exact: true });
 
 /** Toute la partie, au clavier, de page en page. */
 async function playAll(page: Page, where = WHERE) {
@@ -250,6 +250,23 @@ test('Le thème secret ne marche que débloqué', async ({ page }) => {
   await page.goto('/regles/');
   await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'cartouche');
   await expect(theme(page).locator('option')).toHaveCount(3);
+});
+
+test('Débloqué, le thème secret sert aussi au badge de profil', async ({ page }) => {
+  const badge = page.getByRole('combobox', { name: 'Thème du badge' });
+  const image = page.getByRole('img', { name: /Aperçu du badge/ });
+  await remember(page, { 'codama:secret': '1', 'codama:theme': 'cartouche' });
+  await page.goto('/arbre/ines/badges/');
+  await expect(badge.locator('option')).toHaveCount(4);
+  await expect(badge).toHaveValue('cartouche');
+  await image.scrollIntoViewIfNeeded();
+  await expect.poll(() => image.evaluate((n) => (n as HTMLImageElement).naturalWidth)).toBe(340);
+  await expect(page.locator('#code-badge')).toContainText('/arbre/ines/badge-cartouche.svg)');
+  // Le site peut garder un autre thème.
+  await theme(page).selectOption('sakura');
+  await badge.selectOption('cartouche');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'sakura');
+  await expect(page.locator('#code-badge')).toContainText('/arbre/ines/badge-cartouche.svg)');
 });
 
 for (const path of TEMPLATES) {

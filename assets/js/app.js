@@ -68,6 +68,22 @@
     });
   });
 
+  // Le badge de profil prend le thème du site, ou celui choisi dans sa liste : l'aperçu et le code à copier suivent.
+  all('[data-badge-pick]').forEach(function (label) {
+    var pick = label.querySelector('select'), image = document.querySelector('[data-badge]'), code = document.getElementById('code-badge');
+    function paint(theme) {
+      var swap = function (text) { return text.replace(/badge[a-z-]*\.svg/, theme === 'nuit' ? 'badge.svg' : 'badge-' + theme + '.svg'); };
+      pick.value = theme;
+      image.src = swap(image.src);
+      code.textContent = swap(code.textContent);
+      document.querySelector('[data-copied]').textContent = '';
+    }
+    label.hidden = false;
+    paint(root.dataset.theme);
+    pick.addEventListener('change', function () { paint(pick.value); });
+    themes.addEventListener('change', function () { paint(themes.value); });
+  });
+
   all('[data-promo-pick]').forEach(function (b) {
     b.addEventListener('click', function () {
       all('[data-promo-pick]').forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });

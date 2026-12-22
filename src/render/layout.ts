@@ -58,7 +58,7 @@ function header(o: PageOptions): string {
   return `<header class="top">
   <a class="logo" href="${BASE}">codama<span>_</span></a>
   <nav aria-label="Navigation principale">${link('foret', BASE, 'La forêt')}${mine('arbre', '', 'Mon arbre')}${mine('badges', 'badges/', 'Mes badges')}${mine('carnet', 'carnet/', 'Mon carnet')}${link('katas', `${BASE}katas/`, 'Les katas')}${link('flashcards', `${BASE}flashcards/`, 'Flashcards')}</nav>
-  <label class="themes"><span>Thème</span><select aria-label="Thème" autocomplete="off">${THEMES.map((t) => `<option value="${t.id}"${t.id === 'couchant' ? ' selected' : ''}>${t.name}</option>`).join('')}</select></label>
+  <label class="liste themes"><span>Thème</span><select aria-label="Thème" autocomplete="off">${THEMES.map((t) => `<option value="${t.id}"${t.id === 'couchant' ? ' selected' : ''}>${t.name}</option>`).join('')}</select></label>
 </header>`;
 }
 
