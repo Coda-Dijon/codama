@@ -11,6 +11,7 @@ body:
     id: kata
     attributes:
       label: "Kata pratiqué"
+      description: "Il n'est pas dans la liste ? Choisis « Autre kata (hors catalogue) », tout en bas."
       options:
         - "Prime numbers"
         - "Pricing"
@@ -44,8 +45,33 @@ body:
         - "Pizzeria du Coin"
         - "Météo Express"
         - "Refactoring du Bouchonnois"
+        - "Autre kata (hors catalogue)"
     validations:
       required: true
+  - type: input
+    id: hors-catalogue
+    attributes:
+      label: "Nom du kata hors catalogue"
+      description: "Seulement si tu as choisi « Autre kata (hors catalogue) »."
+      placeholder: "Tennis Refactoring"
+    validations:
+      required: false
+  - type: dropdown
+    id: categorie
+    attributes:
+      label: "Catégorie du kata hors catalogue"
+      description: "La branche de l'arbre où il poussera. Seulement pour un kata hors catalogue."
+      options:
+        - "Baby Steps"
+        - "Basics"
+        - "T.D.D"
+        - "Algorithmique"
+        - "SQL"
+        - "HTTP"
+        - "Refactoring"
+        - "Avancé"
+    validations:
+      required: false
   - type: textarea
     id: groupe
     attributes:

@@ -29,6 +29,8 @@ export const LABELS = {
 /** Titres des champs des formulaires d'issue : ils reviennent tels quels dans le corps de l'issue. */
 export const FIELDS = {
   kata: 'Kata pratiqué',
+  outside: 'Nom du kata hors catalogue',
+  category: 'Catégorie du kata hors catalogue',
   part: 'Épisode ou étape',
   partners: 'Binôme',
   hosted: 'As-tu animé ce kata ?',
@@ -41,6 +43,9 @@ export const FIELDS = {
   hosts: 'Animé par',
   newcomers: 'Promo des nouvelles personnes',
 } as const;
+
+/** Choix de la liste des katas, pour un kata absent de coda-katas : son nom et sa catégorie suivent. */
+export const OTHER_KATA = 'Autre kata (hors catalogue)';
 
 const issueUrl = (template: string, params: Record<string, string | undefined>) => {
   const query = Object.entries(params)

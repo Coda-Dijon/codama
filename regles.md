@@ -4,6 +4,10 @@
 2. **Pratique.** 40 minutes sur un kata, souvent à deux. Il n'a pas besoin d'être terminé.
 3. **Déclare.** Remplis le formulaire GitHub. Le formateur valide, et ton arbre pousse. Il peut aussi déclarer un kata du midi pour tout le groupe : tu n'as alors rien à faire.
 
+Le lien vers ton code est obligatoire. Une fois ta déclaration validée, il s'affiche dans ton carnet.
+
+Ton kata n'est pas dans la liste ? Choisis « Autre kata (hors catalogue) », puis donne son nom et sa catégorie : il compte comme les autres.
+
 Il te faut seulement un compte GitHub. Ta première déclaration validée vaut inscription. Rien n'est noté : aucun lien avec une note ou un bulletin.
 
 ## Ce qui pousse

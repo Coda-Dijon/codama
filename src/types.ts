@@ -31,6 +31,8 @@ export interface Kata extends KataMeta {
   title: string;
   short: string;
   url: string;
+  /** Déclaré par quelqu'un, mais absent de coda-katas : il compte, sans page, cartes ni bourgeon. */
+  outside?: true;
 }
 
 export interface Participant {

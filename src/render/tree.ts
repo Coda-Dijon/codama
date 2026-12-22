@@ -316,7 +316,7 @@ const text = (x: number, y: number, size: number, anchor: string, content: strin
 const DONE: Record<GrowthKind, string> = { leaf: 'pratiqué', flower: 'refait', fruit: 'animé' };
 
 /** Zones cliquables, transparentes : le nuage et l'étiquette d'un kata pratiqué, le bourgeon d'un kata à explorer. */
-function kataLinks(b: BranchPlan, tree: Tree, titles: Map<string, string>): string {
+function kataLinks(b: BranchPlan, tree: Tree, titles: Map<string, string>, outside: Set<string>): string {
   const zone = (x: number, y: number, width: number, height: number) =>
     `<rect x="${x.toFixed(1)}" y="${y}" width="${width.toFixed(1)}" height="${height}"/>`;
   const link = (kata: string, className: string, state: string, zones: string) =>
@@ -324,6 +324,7 @@ function kataLinks(b: BranchPlan, tree: Tree, titles: Map<string, string>): stri
   const spacing = (xs: number[], max: number) => (xs.length > 1 ? Math.min(max, Math.abs(xs[1]! - xs[0]!)) : max);
   const wide = spacing(b.clouds.map((p) => p.x), b.cloudWidth);
   const done = b.clouds.map(({ kata, x }) => {
+    if (outside.has(kata)) return ''; // il n'a pas de page
     const tag = b.tags.find((t) => t.kata === kata)!;
     // Un animal assis garde son propre clic : la zone du nuage commence sous ses pattes.
     const bottom = b.y - rise(b, x) + 2;
@@ -359,6 +360,7 @@ const plaqueX = (b: BranchPlan) => (b.left ? b.edge - 7 : b.edge + 1);
 export function bigTree(tree: Tree, katas: Kata[], label: string): string {
   const names = new Map(katas.map((k) => [k.id, k.short]));
   const titles = new Map(katas.map((k) => [k.id, k.title]));
+  const outside = new Set(katas.filter((k) => k.outside).map((k) => k.id));
   const count = tree.branches.filter((b) => b.degree > 0).length;
   const vigour = vigourOf(count);
   const plans = tree.branches.map((state, slot) => plan(state, slot, vigour, names, tree.katas));
@@ -408,7 +410,7 @@ export function bigTree(tree: Tree, katas: Kata[], label: string): string {
   }
   // Au-dessus de la cime, la scène a déjà un peu de ciel : le cadre ne grandit que de ce qui manque.
   const sky = Math.max(0, lift - 14, ...drawn.map((b) => (b.animal ? Math.ceil(4 - b.y - b.animal.y) : 0)));
-  return `<svg class="tree" viewBox="0 ${-sky} 340 ${204 + sky}" role="group" aria-label="${esc(label)}"><use href="#bg-scene" width="340" height="204"/><g shape-rendering="crispEdges">${c.toSvg()}</g>${drawn.map(drawAnimal).join('')}<g aria-hidden="true"><g class="tags">${cards.join('')}</g><g class="words">${words.join('')}</g></g><g class="links">${count ? drawn.map((b) => kataLinks(b, tree, titles)).join('') : ''}</g><rect data-kodama="" x="252" y="158" width="24" height="30" fill="none" pointer-events="all"/></svg>`;
+  return `<svg class="tree" viewBox="0 ${-sky} 340 ${204 + sky}" role="group" aria-label="${esc(label)}"><use href="#bg-scene" width="340" height="204"/><g shape-rendering="crispEdges">${c.toSvg()}</g>${drawn.map(drawAnimal).join('')}<g aria-hidden="true"><g class="tags">${cards.join('')}</g><g class="words">${words.join('')}</g></g><g class="links">${count ? drawn.map((b) => kataLinks(b, tree, titles, outside)).join('') : ''}</g><rect data-kodama="" x="252" y="158" width="24" height="30" fill="none" pointer-events="all"/></svg>`;
 }
 
 /** Vignette de la forêt : le kodama de la personne, à son stade. */

@@ -6,11 +6,12 @@ labels: ["⏳ en attente"]
 body:
   - type: markdown
     attributes:
-      value: "👀 **Cette déclaration est publique** : ton login, ton arbre, tes badges, ton binôme et ta phrase sont visibles de tous. [Ce qui est public, et comment le retirer](https://coda-dijon.github.io/codama/regles/#ce-qui-est-public)."
+      value: "👀 **Cette déclaration est publique** : ton login, ton arbre, tes badges, ton binôme, ta phrase et le lien vers ton code sont visibles de tous. [Ce qui est public, et comment le retirer](https://coda-dijon.github.io/codama/regles/#ce-qui-est-public)."
   - type: dropdown
     id: kata
     attributes:
       label: "Kata pratiqué"
+      description: "Il n'est pas dans la liste ? Choisis « Autre kata (hors catalogue) », tout en bas."
       options:
         - "Prime numbers"
         - "Pricing"
@@ -44,8 +45,33 @@ body:
         - "Pizzeria du Coin"
         - "Météo Express"
         - "Refactoring du Bouchonnois"
+        - "Autre kata (hors catalogue)"
     validations:
       required: true
+  - type: input
+    id: hors-catalogue
+    attributes:
+      label: "Nom du kata hors catalogue"
+      description: "Seulement si tu as choisi « Autre kata (hors catalogue) »."
+      placeholder: "Tennis Refactoring"
+    validations:
+      required: false
+  - type: dropdown
+    id: categorie
+    attributes:
+      label: "Catégorie du kata hors catalogue"
+      description: "La branche de l'arbre où il poussera. Seulement pour un kata hors catalogue."
+      options:
+        - "Baby Steps"
+        - "Basics"
+        - "T.D.D"
+        - "Algorithmique"
+        - "SQL"
+        - "HTTP"
+        - "Refactoring"
+        - "Avancé"
+    validations:
+      required: false
   - type: input
     id: binome
     attributes:
@@ -82,9 +108,10 @@ body:
     id: code
     attributes:
       label: "Lien vers ton code"
+      description: "Un dépôt ou un gist public. Une fois ta déclaration validée, le lien s'affiche dans ton carnet."
       placeholder: "https://github.com/mon-login/mon-kata"
     validations:
-      required: false
+      required: true
   - type: dropdown
     id: promo
     attributes:

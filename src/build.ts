@@ -16,12 +16,13 @@ const OUT = 'dist';
 const PITCH = 'Un arbre par personne, qui pousse à chaque kata du midi à Coda. Rien n\'est noté, et aucune feuille ne tombe.';
 
 const data = await loadReferenceData();
-const { requests, warnings } = classifyIssues(await fetchIssues(), data);
-const people = computePeople(enroll(data.participants, requests), requests, data.branches, data.katas);
+const { requests, warnings, outside } = classifyIssues(await fetchIssues(), data);
+const people = computePeople(enroll(data.participants, requests), requests, data.branches, [...data.katas, ...outside]);
 const ecoindex = await fetchEcoindex();
 const today = process.env.TODAY ?? parisDay(new Date());
 const ctx: SiteContext = {
   ...data,
+  outside,
   people,
   forest: people.filter((p) => p.participant.active),
   today,
@@ -60,14 +61,14 @@ for (const p of people) {
   // Lu par la page des katas, pour la personne retenue sur l'appareil.
   write(`${path}moi.json`, JSON.stringify({
     katas: p.tree.katas,
-    branches: Object.fromEntries(p.tree.branches.map((b) => [b.branch.id, { degree: b.degree, done: b.done.length }])),
+    branches: Object.fromEntries(p.tree.branches.map((b) => [b.branch.id, { degree: b.degree, done: b.done.filter((id) => ctx.katas.some((k) => k.id === id)).length }])),
   }));
 }
 
 // Données brutes, publiques elles aussi (FO-06). Les phrases restent sur les pages.
 write('data.json', JSON.stringify({
   builtAt: new Date().toISOString(),
-  katas: ctx.katas.map(({ id, branchId, title, url }) => ({ id, branchId, title, url })),
+  katas: [...ctx.katas, ...ctx.outside].map(({ id, branchId, title, url, outside }) => ({ id, branchId, title, url: url || undefined, outside })),
   people: ctx.forest.map((p) => ({
     login: p.participant.login,
     promo: p.participant.promo,

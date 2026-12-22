@@ -1,6 +1,7 @@
 // Données factices de la démo et des tests, inspirées des maquettes (npm run gen:fixtures).
 import { writeFileSync } from 'node:fs';
-import { FIELDS, LABELS } from '../src/config.ts';
+import { FIELDS, LABELS, OTHER_KATA } from '../src/config.ts';
+import { slugify } from '../src/text.ts';
 
 type Fields = Partial<Record<keyof typeof FIELDS, string>>;
 interface Fake { login: string; date: string; f: Fields; labels?: string[]; open?: boolean }
@@ -28,7 +29,7 @@ const days = [
 const d = days.map((s) => s.date);
 
 const list: Fake[] = [];
-const add = (login: string, date: string, kata: string, f: Fields = {}, more: Partial<Fake> = {}) => list.push({ login, date, f: { kata, ...f }, ...more });
+const add = (login: string, date: string, kata: string, f: Fields = {}, more: Partial<Fake> = {}) => list.push({ login, date, f: { kata, ...(date >= '2026' && { code: `https://github.com/${login}/${slugify(f.outside ?? kata)}` }), ...f }, ...more });
 
 // Camille : les 13 katas de la maquette.
 add('camille', d[0]!, KATAS.pricing, { partners: 'hugo', learned: 'Un arrondi, ça se teste.' });
@@ -65,6 +66,9 @@ rich('ancien', [KATAS.pricing, KATAS.sages, KATAS.zombies], 0);
 add('jade', '2026-05-21', KATAS.buzz, { hosted: 'Oui' });
 add('ines', '2026-05-28', KATAS.goat, { hosted: 'Oui' });
 add('aya', '2026-06-04', KATAS.avengers, { hosted: 'Oui' });
+// Des katas hors catalogue, dont un refait.
+for (const date of ['2026-11-26', '2027-01-13']) add('sacha', date, OTHER_KATA, { outside: 'Tennis Refactoring', category: 'Refactoring' });
+add('ines', '2026-06-11', OTHER_KATA, { outside: 'Mob programming sur le code du BDE', category: 'Baby Steps' });
 // Une nouvelle personne : sa première demande attend.
 add('nouvelle-tete', d[12]!, KATAS.buzz, { promo: 'B1' }, { open: true, labels: [LABELS.pending, LABELS.first] });
 

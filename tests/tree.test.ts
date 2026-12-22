@@ -1,13 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { fetchIssues } from '../src/github.ts';
+import { OTHER_KATA } from '../src/config.ts';
 import { bigTree } from '../src/render/tree.ts';
 import { classifyIssues, computePeople, enroll, milestones, treeOf } from '../src/rules.ts';
 import type { Growth, Tree } from '../src/types.ts';
 import { data, issue, play } from './helpers.ts';
 
-const { requests } = classifyIssues(await fetchIssues(), data);
-const people = computePeople(enroll(data.participants, requests), requests, data.branches, data.katas);
-const grown = (growth: Growth[]) => treeOf(growth, data.branches, data.katas);
+const { requests, outside } = classifyIssues(await fetchIssues(), data);
+/** Une branche pleine de katas hors catalogue, aux noms longs. */
+const crowd = play(Array.from({ length: 8 }, (_, i) => issue(`2026-03-${10 + i}`, { kata: OTHER_KATA, outside: `Un kata vraiment très long ${i}`.slice(i), category: 'SQL', hosted: i % 3 ? 'Non' : 'Oui' })));
+const katas = [...data.katas, ...outside, ...crowd.outside];
+const people = computePeople(enroll(data.participants, requests), requests, data.branches, katas);
+const grown = (growth: Growth[]) => treeOf(growth, data.branches, katas);
 
 /** Tout le catalogue pratiqué, un kata par jour, un sur quatre animé. */
 const full = play(data.katas.map((k, i) => issue(new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10), { kata: k.title, hosted: i % 4 ? 'Non' : 'Oui' }))).alice;
@@ -15,10 +19,11 @@ const full = play(data.katas.map((k, i) => issue(new Date(Date.UTC(2026, 0, 1 + 
 const trees: [string, Tree][] = [
   ...people.flatMap((p) => [0, ...milestones(p.growth.length)].map((n): [string, Tree] => [`${p.key}, ${n} katas`, grown(p.growth.slice(0, n))])),
   // Chaque branche passe ici par tous ses remplissages.
+  ...crowd.alice.growth.map((_, i): [string, Tree] => [`hors catalogue, ${i + 1} katas`, grown(crowd.alice.growth.slice(0, i + 1))]),
   ...full.growth.map((_, i): [string, Tree] => [`catalogue, ${i + 1} katas`, grown(full.growth.slice(0, i + 1))]),
 ];
 
-const draw = (tree: Tree) => bigTree(tree, data.katas, 'Arbre');
+const draw = (tree: Tree) => bigTree(tree, katas, 'Arbre');
 const tagsOf = (svg: string) =>
   [...svg.match(/<g class="tags">(.*?)<\/g>/)![1]!.matchAll(/<rect x="([-\d.]+)" y="([-\d.]+)" width="([\d.]+)" height="([\d.]+)"/g)]
     .map((m) => m.slice(1).map(Number) as [number, number, number, number]);
@@ -32,7 +37,7 @@ describe.each(trees)('%s', (_, tree) => {
   it('chaque kata pratiqué a exactement une étiquette', () => {
     const outside = svg.match(/<g class="words">(.*)<\/g>/)![1]!.replace(/<g data-branch.*?<\/g>/g, '');
     const names = [...outside.matchAll(/<text[^>]*>(.*?)<\/text>/g)].map((m) => m[1]!.replace(/&#39;/g, "'"));
-    expect(names.sort()).toEqual(Object.keys(tree.katas).map((id) => data.katas.find((k) => k.id === id)!.short).sort());
+    expect(names.sort()).toEqual(Object.keys(tree.katas).map((id) => katas.find((k) => k.id === id)!.short).sort());
     expect(tags).toHaveLength(names.length);
   });
   it('les étiquettes restent entre x = 48 et x = 292, et ne se chevauchent pas', () => {
@@ -43,7 +48,7 @@ describe.each(trees)('%s', (_, tree) => {
   it('chaque kata pratiqué, et chaque bourgeon dessiné, mène une seule fois à sa page', () => {
     const drawn = tree.branches.filter((b) => b.degree || tree.branches.filter((o) => o.degree).length >= 3);
     const links = [...svg.matchAll(/<a href="[^"]*?katas\/([^/"]+)\/"/g)].map((m) => m[1]!);
-    expect(links.sort()).toEqual(drawn.flatMap((b) => [...b.done, ...b.todo]).sort());
+    expect(links.sort()).toEqual(drawn.flatMap((b) => [...b.done, ...b.todo]).filter((id) => !id.startsWith('autre-')).sort());
   });
   it('les 8 branches sont nommées', () =>
     expect([...svg.matchAll(/data-branch="([^"]+)"/g)].map((m) => m[1])).toEqual(data.branches.map((b) => b.id)));

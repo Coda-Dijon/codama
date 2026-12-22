@@ -1,6 +1,7 @@
 import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
-import { LABELS, PROMOS } from '../src/config.ts';
+import { FIELDS, LABELS, OTHER_KATA, PROMOS } from '../src/config.ts';
+import { issue, play } from './helpers.ts';
 
 const triage = createRequire(import.meta.url)('../scripts/triage.cjs');
 
@@ -67,6 +68,19 @@ describe('triage', () => {
   });
   it('mêmes promos que le site', async () => {
     for (const promo of PROMOS) expect((await run({ action: 'labeled', label: LABELS.validated, role: 'admin', promo })).saved![0]!.promo).toBe(promo);
+  });
+});
+
+describe('kata hors catalogue', () => {
+  const body = (name: string, category: string) => `### Kata pratiqué\n\n${OTHER_KATA}\n\n### ${FIELDS.outside}\n\n${name}\n\n### ${FIELDS.category}\n\n${category}`;
+  it('son nom devient le titre', async () =>
+    expect((await run({ action: 'opened', known: ['alice'], body: body('Tennis', 'Refactoring') })).log).toEqual(['titre Tennis']));
+  it.each([['_No response_', 'SQL'], ['Tennis', '_No response_'], ['Tennis', 'Pirate'], ['???', 'SQL']])('incomplet (%s, %s) : signalé, et pas validable', async (name, category) => {
+    expect((await run({ action: 'opened', known: ['alice'], title: OTHER_KATA, body: body(name, category) })).log).toEqual(['comment ⚠️']);
+    const { log, saved } = await run({ action: 'labeled', label: LABELS.validated, role: 'admin', body: body(name, category) });
+    expect(log).toEqual([`-${LABELS.validated}`, 'comment ⚠️']);
+    expect(saved).toBeUndefined();
+    expect(play([issue('2026-09-10', { kata: OTHER_KATA, outside: name, category })]).warnings).toHaveLength(1);
   });
 });
 

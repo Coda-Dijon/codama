@@ -15,7 +15,7 @@ export const issue = (date: string, f: F, over: Partial<Issue> = {}): Issue => (
 });
 /** Issues → personne, avec les vraies règles. */
 export function play(issues: Issue[], participants: Participant[] = []) {
-  const { requests, warnings } = classifyIssues(issues, data);
-  const people = computePeople(enroll(participants, requests), requests, data.branches, data.katas);
-  return { people, warnings, alice: people.find((p) => p.key === 'alice')!, kinds: people.find((p) => p.key === 'alice')?.growth.map((g) => g.kind) };
+  const { requests, warnings, outside } = classifyIssues(issues, data);
+  const people = computePeople(enroll(participants, requests), requests, data.branches, [...data.katas, ...outside]);
+  return { people, outside, warnings, alice: people.find((p) => p.key === 'alice')!, kinds: people.find((p) => p.key === 'alice')?.growth.map((g) => g.kind) };
 }

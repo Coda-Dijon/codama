@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { flashcardsPage, katasPage } from '../src/render/pages.ts';
 import { data } from './helpers.ts';
 
-const ctx = { ...data, people: [], forest: [], today: '2027-01-14' };
+const ctx = { ...data, outside: [], people: [], forest: [], today: '2027-01-14' };
 
 it('la page Flashcards range chaque carte une seule fois, sous la thématique de son kata', () => {
   const found = flashcardsPage(ctx).split('data-topic="').slice(1).flatMap((part) => {

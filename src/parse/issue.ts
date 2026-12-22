@@ -1,6 +1,6 @@
-import { FIELDS, LABELS, PROMOS } from '../config.ts';
+import { FIELDS, LABELS, OTHER_KATA, PROMOS } from '../config.ts';
 import { parisDay, slugify } from '../text.ts';
-import type { Issue, Kata, KataRequest } from '../types.ts';
+import type { Branch, Issue, Kata, KataRequest } from '../types.ts';
 
 const FIELD_NAMES = new Set<string>(Object.values(FIELDS));
 
@@ -27,18 +27,43 @@ export const isKataRequest = (body: string | null | undefined) => (body ?? '').i
 
 const oneLine = (s: string | undefined) => s?.replace(/\s+/g, ' ').trim() || undefined;
 const httpUrl = (s: string | undefined) => {
-  const url = s?.match(/https?:\/\/[^\s)>\]]+/)?.[0];
+  const bare = s?.trim().match(/^[\w-]+(\.[\w-]+)+\/\S+$/)?.[0]; // « github.com/moi/mon-kata »
+  const url = s?.match(/https?:\/\/[^\s)>\]]+/)?.[0] ?? (bare && `https://${bare}`);
   return url && URL.canParse(url) ? url : undefined;
 };
 
 export interface ParseContext {
   katas: Kata[];
+  branches: Branch[];
 }
 
 export interface ParsedIssue {
   /** Une demande, ou une par personne pour une déclaration de groupe. */
   requests: KataRequest[];
   warning?: string;
+  /** Le kata déclaré, s'il n'est pas au catalogue. */
+  outside?: Kata;
+}
+
+const NAME_MAX = 60;
+const SHORT_MAX = 15; // la place d'une étiquette sur l'arbre
+const cut = (s: string, max: number) => (s.length > max ? `${s.slice(0, max - 1).trimEnd()}…` : s);
+
+/** Le kata d'une déclaration : au catalogue, ou décrit par son nom et sa catégorie. Un texte dit ce qui manque. */
+function readKata(f: Record<string, string>, { katas, branches }: ParseContext): Kata | string {
+  const label = oneLine(f[FIELDS.kata]) ?? '';
+  const listed = katas.find((k) => k.title === label || k.id === label || k.aliases?.includes(label));
+  if (listed) return listed;
+  if (label !== OTHER_KATA) return `kata inconnu (${label || 'illisible'})`;
+  const name = oneLine(f[FIELDS.outside]) ?? '';
+  const slug = slugify(name);
+  if (!slug) return 'kata hors catalogue sans nom lisible';
+  // Il y est en fait, ou il y est entré depuis.
+  const known = katas.find((k) => [k.id, k.title, ...(k.aliases ?? [])].some((n) => slugify(n) === slug));
+  if (known) return known;
+  const branch = branches.find((b) => b.title === oneLine(f[FIELDS.category]));
+  if (!branch) return 'kata hors catalogue sans catégorie';
+  return { id: `autre-${branch.id}-${slug}`, branchId: branch.id, title: cut(name, NAME_MAX), short: cut(name, SHORT_MAX), url: '', outside: true };
 }
 
 const LOGIN = /^[a-z\d][a-z\d-]{0,38}$/;
@@ -53,11 +78,11 @@ export function readDay(s: string, last: string): string | undefined {
 }
 
 /** Transforme une issue du formulaire en demandes ; explique dans `warning` ce qui n'a pas été compris. */
-export function parseIssue(issue: Issue, { katas }: ParseContext): ParsedIssue {
+export function parseIssue(issue: Issue, context: ParseContext): ParsedIssue {
   const f = sections(issue.body);
-  const label = oneLine(f[FIELDS.kata]) ?? '';
-  const kata = katas.find((k) => k.title === label || k.id === label || k.aliases?.includes(label));
-  if (!kata) return { requests: [], warning: `Issue #${issue.number} ignorée : kata inconnu (${label || 'illisible'})` };
+  const kata = readKata(f, context);
+  if (typeof kata === 'string') return { requests: [], warning: `Issue #${issue.number} ignorée : ${kata}` };
+  const outside = kata.outside && { outside: kata };
 
   const part = oneLine(f[FIELDS.part]);
   const promo = oneLine(f[FIELDS.promo]);
@@ -79,7 +104,7 @@ export function parseIssue(issue: Issue, { katas }: ParseContext): ParsedIssue {
       issue.state === 'closed' ? 'validated' : issue.labels.includes(LABELS.toReview) ? 'to-review' : 'pending',
     issueUrl: issue.url,
   };
-  if (!issue.labels.includes(LABELS.group)) return { requests: [request] };
+  if (!issue.labels.includes(LABELS.group)) return { requests: [request], ...outside };
 
   const hosts = readLogins(f[FIELDS.hosts]);
   const people = [...new Set([...readLogins(f[FIELDS.group]), ...hosts])];
@@ -87,6 +112,7 @@ export function parseIssue(issue: Issue, { katas }: ParseContext): ParsedIssue {
   if (!people.length || !day) return { requests: [], warning: `Issue #${issue.number} ignorée : ${day ? 'aucune personne lisible' : 'date illisible'} dans la déclaration de groupe` };
   const newcomers = oneLine(f[FIELDS.newcomers]);
   return {
+    ...outside,
     requests: people.map((login) => ({ ...request, login, date: day, partners: [], learned: undefined, codeUrl: undefined, promo: PROMOS.find((p) => p === newcomers), hosted: hosts.includes(login) })),
   };
 }

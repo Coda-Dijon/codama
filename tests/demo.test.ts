@@ -3,8 +3,8 @@ import { fetchIssues } from '../src/github.ts';
 import { classifyIssues, computePeople, enroll } from '../src/rules.ts';
 import { data } from './helpers.ts';
 
-const { requests, warnings } = classifyIssues(await fetchIssues(), data);
-const people = computePeople(enroll(data.participants, requests), requests, data.branches, data.katas);
+const { requests, warnings, outside } = classifyIssues(await fetchIssues(), data);
+const people = computePeople(enroll(data.participants, requests), requests, data.branches, [...data.katas, ...outside]);
 const camille = people.find((p) => p.key === 'camille')!;
 
 it('catalogue : 32 katas, 8 branches', () => expect([data.katas.length, data.branches.length]).toEqual([32, 8]));

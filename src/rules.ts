@@ -3,17 +3,19 @@ import { LABELS } from './config.ts';
 import { parseIssue, type ParseContext } from './parse/issue.ts';
 import type { Branch, BranchState, Degree, EarnedBadge, Growth, GrowthKind, Issue, Kata, KataRequest, Participant, Person, Stage, Tree } from './types.ts';
 
-/** Issues → demandes. Seule une issue fermée portant ✅ compte ; retirer ✅ suffit donc à annuler (SE-06). */
+/** Issues → demandes, et katas déclarés hors catalogue. Seule une issue fermée portant ✅ compte ; retirer ✅ suffit donc à annuler (SE-06). */
 export function classifyIssues(issues: Issue[], context: ParseContext) {
   const requests: KataRequest[] = [];
   const warnings: string[] = [];
+  const outside = new Map<string, Kata>();
   for (const issue of issues) {
     if (issue.state === 'closed' && !issue.labels.includes(LABELS.validated)) continue;
-    const { requests: found, warning } = parseIssue(issue, context);
+    const { requests: found, warning, outside: kata } = parseIssue(issue, context);
     if (warning) warnings.push(warning);
+    if (kata && !outside.has(kata.id)) outside.set(kata.id, kata);
     requests.push(...found);
   }
-  return { requests, warnings };
+  return { requests, warnings, outside: [...outside.values()] };
 }
 
 /** Première demande validée = inscription, même si le bot n'a pas pu mettre la liste à jour (IN-01). */
@@ -86,7 +88,7 @@ export function treeOf(growth: Growth[], branches: Branch[], katas: Kata[]): Tre
     for (let d = s.degree + 1; d <= degree; d++) emas.push({ id: `${g.branchId}-${d}`, date: g.date });
     s.degree = degree;
   }
-  for (const s of states) s.todo = katas.filter((k) => k.branchId === s.branch.id && !s.done.includes(k.id)).map((k) => k.id);
+  for (const s of states) s.todo = katas.filter((k) => !k.outside && k.branchId === s.branch.id && !s.done.includes(k.id)).map((k) => k.id);
   return { stage: stageOf(growth.length, states.map((s) => s.degree)), practices: growth.length, katas: status, branches: states, emas };
 }
 

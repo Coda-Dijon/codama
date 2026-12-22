@@ -83,7 +83,9 @@ Ajouter un kata au README de coda-katas suffit : il apparaît au build suivant. 
 
 Chaque kata a sa page, `/katas/<kata>/` : sa description et ses flashcards. La description (une ou deux phrases, sans dévoiler la solution) s'écrit dans `data/katas.json` ; le build signale celles qui manquent.
 
-`data/katas.json` complète aussi, sans obligation : nom court sur l'arbre, langages, épisodes, badge caché. Si un kata change de titre, garder l'ancien dans `"aliases": ["Ancien titre"]`, sinon ses anciennes déclarations ne sont plus reconnues.
+`data/katas.json` complète aussi, sans obligation : nom court sur l'arbre, langages, épisodes, badge caché. Un kata absent du catalogue se déclare quand même : « Autre kata (hors catalogue) », avec son nom et sa catégorie. Il pousse sur la branche choisie, sans page ni flashcards. S'il manque le nom ou la catégorie, le bot le dit et refuse ✅. Si ce kata entre ensuite dans coda-katas sous le même nom, ses déclarations le suivent.
+
+Si un kata change de titre, garder l'ancien dans `"aliases": ["Ancien titre"]`, sinon ses anciennes déclarations ne sont plus reconnues.
 
 ### Des flashcards
 

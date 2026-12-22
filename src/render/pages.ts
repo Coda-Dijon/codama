@@ -13,6 +13,8 @@ import { bigTree, describeTree, kodamaCard } from './tree.ts';
 export interface SiteContext {
   branches: Branch[];
   katas: Kata[];
+  /** Katas déclarés hors catalogue. */
+  outside: Kata[];
   decks: Deck[];
   people: Person[];
   /** Personnes actives : celles de la forêt. */
@@ -20,11 +22,11 @@ export interface SiteContext {
   today: string;
 }
 
-const kataOf = (ctx: SiteContext, id: string) => ctx.katas.find((k) => k.id === id)!;
+const kataOf = (ctx: SiteContext, id: string) => (ctx.katas.find((k) => k.id === id) ?? ctx.outside.find((k) => k.id === id))!;
 const branchOf = (ctx: SiteContext, kata: Kata) => ctx.branches.find((b) => b.id === kata.branchId)!;
 const nameOf = (ctx: SiteContext, login: string) => ctx.people.find((p) => p.key === login.toLowerCase())?.name ?? login;
 export const personUrl = (p: Person, sub = '') => `${BASE}arbre/${p.key}/${sub}`;
-const kataLink = (kata: Kata) => `<a href="${kataUrl(kata.id)}">${esc(kata.title)}</a>`;
+const kataLink = (kata: Kata) => kata.outside ? esc(kata.title) : `<a href="${kataUrl(kata.id)}">${esc(kata.title)}</a>`;
 const deckLink = (ctx: SiteContext, kataId: string, className = 'tap') => {
   const deck = ctx.decks.find((d) => d.kataId === kataId);
   return deck ? `<a class="${className}" href="${kataUrl(kataId)}#cartes">Réviser les ${deck.cards.length} cartes</a>` : '';
@@ -42,9 +44,11 @@ const icon = (kind: GrowthKind, width: number) => sprite(ICON[kind][0], width, I
 
 /** « refait en PHP, avec Zoé » */
 function how(ctx: SiteContext, g: Growth): string {
-  if (g.kind === 'fruit') return 'animé';
+  const outside = kataOf(ctx, g.kataId).outside && 'hors catalogue';
+  if (g.kind === 'fruit') return [outside, 'animé'].filter(Boolean).join(', ');
   const verb = g.kind === 'flower' ? 'refait' : '';
   return [
+    outside,
     g.part,
     verb,
     g.partners.length ? `avec ${listFr(g.partners.map((p) => nameOf(ctx, p)))}` : 'seul·e',
@@ -61,9 +65,10 @@ function together(ctx: SiteContext): string {
   const explored = new Set(ctx.people.flatMap((p) => Object.keys(p.tree.katas)));
   const left = ctx.katas.filter((k) => !explored.has(k.id));
   const total = ctx.katas.length;
-  const cells = ctx.katas.map((_, i) => `<path ${i < explored.size ? 'fill="#4d9e3f"' : 'style="fill:var(--l2)"'} d="M${i * 10} 0h8v12h-8z"/>`).join('');
+  const count = total - left.length;
+  const cells = ctx.katas.map((_, i) => `<path ${i < count ? 'fill="#4d9e3f"' : 'style="fill:var(--l2)"'} d="M${i * 10} 0h8v12h-8z"/>`).join('');
   const rest = left.slice(0, 5).map((k) => k.title);
-  return `<section class="soft stack half">${cachette('tdd')}<h2 style="font-size:24px">Ensemble : ${plural(explored.size, 'kata exploré', 'katas explorés')} sur ${total}</h2>
+  return `<section class="soft stack half">${cachette('tdd')}<h2 style="font-size:24px">Ensemble : ${plural(count, 'kata exploré', 'katas explorés')} sur ${total}</h2>
 <svg viewBox="0 0 ${total * 10 - 2} 12" aria-hidden="true" shape-rendering="crispEdges" style="display:block;width:100%">${cells}</svg>
 <p class="mut">${left.length ? `Il reste ${esc(listFr(left.length > 5 ? [...rest, `${left.length - 5} autres`] : rest))}.` : 'Tout le catalogue a été exploré. Place aux fleurs !'}</p></section>`;
 }
@@ -138,7 +143,7 @@ function branchDetail(ctx: SiteContext, p: Person, b: BranchState, shown: boolea
     const kata = kataOf(ctx, id);
     return `${kataLink(kata)}${deck ? ` (${deckLink(ctx, id, '').replace('Réviser les', 'les')})` : ''}`;
   });
-  const hostable = b.degree >= 1 ? kataOf(ctx, b.done.at(-1)!) : undefined;
+  const hostable = b.degree >= 1 ? kataOf(ctx, b.done.findLast((id) => !kataOf(ctx, id).outside) ?? b.todo[0]!) : undefined;
   return `<div id="branche-${b.branch.id}" data-panel="branche" class="stack"${shown ? '' : ' hidden'}><div class="stack tight"><h2>${esc(b.branch.title)}, ${DEGREES[b.degree].toLowerCase()}</h2><p class="mut">${toNextDegree(b)}</p></div>
 <ul class="lines">${done.join('')}${todo.length ? `<li><span class="small mut">Encore en bourgeon</span><span>${todo.join(', ')}</span></li>` : ''}</ul>
 ${hostable ? `<a class="tap" href="${esc(hostUrl(hostable))}">Proposer d'animer un kata de cette branche</a>` : ''}</div>`;
@@ -175,11 +180,12 @@ const personBar = (p: Person) => `<div class="row" style="gap:4px 24px" data-vis
 
 export function treePage(ctx: SiteContext, p: Person): string {
   const steps = milestones(p.growth.length);
+  const katas = [...ctx.katas, ...ctx.outside];
   const frames = (steps.length ? steps : [0]).map((n, i, all) => {
     const now = i === all.length - 1;
     const label = now ? "Aujourd'hui" : n === 1 ? '1er kata' : `${n} katas`;
-    const tree = treeOf(p.growth.slice(0, n), ctx.branches, ctx.katas);
-    return { id: `pousse-${n}`, label, now, svg: bigTree(tree, ctx.katas, describeTree(p.name, tree, label.toLowerCase())) };
+    const tree = treeOf(p.growth.slice(0, n), ctx.branches, katas);
+    return { id: `pousse-${n}`, label, now, svg: bigTree(tree, katas, describeTree(p.name, tree, label.toLowerCase())) };
   });
   const shown = Math.max(0, p.tree.branches.findIndex((b) => b.branch.id === p.growth.at(-1)?.branchId));
   const at = STAGE_ORDER.indexOf(p.tree.stage);
@@ -239,11 +245,16 @@ ${profileCard(p)}`;
 
 /* ---------- Mon carnet ---------- */
 
+/** « https://www.github.com/moi/mon-kata/ » → « github.com/moi/mon-kata » : le lien dit où il mène. */
+function codeLink(url: string, label = 'Voir le code'): string {
+  const where = url.replace(/^https?:\/\/(www\.)?/, '').replace(/(\.git)?\/?$/, '');
+  return `<a href="${esc(url)}">${label} : ${esc(where.length > 60 ? `${where.slice(0, 59)}…` : where)}</a>`;
+}
+
 function logEntry(ctx: SiteContext, p: Person, g: Growth): string {
   const before = g.previous ? p.growth[g.previous - 1] : undefined;
-  const links = [before?.codeUrl && `<a href="${esc(before.codeUrl)}">le code d'avant</a>`, g.codeUrl && `<a href="${esc(g.codeUrl)}">le code d'après</a>`].filter(Boolean);
-  return `<li>${icon(g.kind, 42)}<div><span class="kata-name">${kataLink(kataOf(ctx, g.kataId))}</span><span class="small mut">${shortDate(g.date)}, ${esc(how(ctx, g))}</span>${g.learned ? `<span>${quote(g.learned)}</span>` : ''}
-${before && g.kind === 'flower' ? `<p class="before"><b>Avant</b>, ${shortDate(before.date)}, ${esc(how(ctx, before))}${before.learned ? ` : ${quote(before.learned)}` : ''}${links.length ? ` Compare ${links.join(' et ')}.` : ''}</p>` : g.codeUrl ? `<a href="${esc(g.codeUrl)}">Voir le code</a>` : ''}</div></li>`;
+  return `<li>${icon(g.kind, 42)}<div><span class="kata-name">${kataLink(kataOf(ctx, g.kataId))}</span><span class="small mut">${shortDate(g.date)}, ${esc(how(ctx, g))}</span>${g.learned ? `<span>${quote(g.learned)}</span>` : ''}${g.codeUrl ? codeLink(g.codeUrl) : ''}
+${before && g.kind === 'flower' ? `<p class="before"><b>Avant</b>, ${shortDate(before.date)}, ${esc(how(ctx, before))}${before.learned ? ` : ${quote(before.learned)}` : ''}${before.codeUrl ? `<br>${codeLink(before.codeUrl, "Voir le code d'avant")}` : ''}</p>` : ''}</div></li>`;
 }
 
 export function notebookPage(ctx: SiteContext, p: Person): string {
@@ -265,7 +276,7 @@ export function katasPage(ctx: SiteContext): string {
   };
   return `<div class="between"><h1>${ctx.katas.length} katas, ${ctx.branches.length} branches</h1><div class="legend" data-legend hidden style="padding:0"><span>${sprite('icon-leaf', 34)}Pratiqué</span><span>${sprite('icon-flower', 34)}Refait</span><span>${sprite('icon-fruit', 34)}Animé</span><span>${sprite('icon-none', 34)}À explorer</span></div></div>
 <div class="columns">${ctx.branches.map(block).join('')}</div>
-<p class="mut">Le catalogue vit dans <a href="${KATAS_REPO_URL}">coda-katas</a> : les énoncés et les bases de code y sont.</p>`;
+<p class="mut">Le catalogue vit dans <a href="${KATAS_REPO_URL}">coda-katas</a> : les énoncés et les bases de code y sont. Ton kata n'y est pas ? <a href="${esc(REQUEST_URL)}">Déclare-le quand même</a>, avec son nom et sa catégorie.</p>`;
 }
 
 /* ---------- Un kata, et les flashcards ---------- */

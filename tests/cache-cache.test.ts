@@ -5,10 +5,10 @@ import { badgesPage, flashcardsPage, forestPage, kataPage, katasPage, mePage, no
 import { classifyIssues, computePeople, enroll } from '../src/rules.ts';
 import { data } from './helpers.ts';
 
-const { requests } = classifyIssues(await fetchIssues(), data);
-const people = computePeople(enroll(data.participants, requests), requests, data.branches, data.katas);
-const demo = { ...data, people, forest: people.filter((p) => p.participant.active), today: '2027-01-14' };
-const empty = { ...data, people: [], forest: [], today: '2027-01-14' };
+const { requests, outside } = classifyIssues(await fetchIssues(), data);
+const people = computePeople(enroll(data.participants, requests), requests, data.branches, [...data.katas, ...outside]);
+const demo = { ...data, outside, people, forest: people.filter((p) => p.participant.active), today: '2027-01-14' };
+const empty = { ...data, outside, people: [], forest: [], today: '2027-01-14' };
 const ids = data.branches.map((b) => b.id).sort();
 const spots = (...pages: string[]) => pages.flatMap((html) => [...html.matchAll(/data-cachette="([^"]+)"/g)].map((m) => m[1]!)).sort();
 const shared = (ctx: typeof demo) => [

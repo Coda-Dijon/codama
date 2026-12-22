@@ -3,6 +3,8 @@
 const LABELS = { pending: '⏳ en attente', validated: '✅ validé', toReview: '🔁 à revoir', first: '🌱 première demande', hidden: '🔮 badge caché', group: '👥 groupe' };
 const TRAINER_ROLES = ['admin', 'maintain', 'write', 'triage'];
 const PROMOS = ['B1', 'B2', 'B3', 'M1', 'M2'];
+const OTHER_KATA = 'Autre kata (hors catalogue)';
+const CATEGORIES = require('../data/branches.json').map((b) => b.title);
 const FILE = 'data/participants.json';
 
 /** Même présentation que le fichier d'origine : une personne par ligne, pour des diffs lisibles. */
@@ -32,6 +34,17 @@ function readGroup(body, createdAt) {
   if (!/^\d{4}-\d\d-\d\d$/.test(day) || Number.isNaN(date.getTime()) || !date.toISOString().startsWith(day)) problems.push('date illisible, écris-la comme 14/01/2027');
   else if (day > last) problems.push("la date est après l'ouverture de cette issue");
   return { people, day, problems };
+}
+
+/** Kata déclaré → son nom, et ce qui manque s'il est hors catalogue. Même lecture que src/parse/issue.ts. */
+function readKata(body) {
+  const label = body.match(/### Kata pratiqué\s+([^\r\n]+)/)?.[1].trim();
+  if (label !== OTHER_KATA) return { name: label, problems: [] };
+  const name = field(body, 'Nom du kata hors catalogue').replace(/\s+/g, ' ');
+  const problems = [];
+  if (!/[a-z0-9]/i.test(name.normalize('NFD'))) problems.push('écris le nom du kata hors catalogue');
+  if (!CATEGORIES.includes(field(body, 'Catégorie du kata hors catalogue'))) problems.push('choisis la catégorie du kata hors catalogue');
+  return { name: problems.length ? label : name.slice(0, 60), problems };
 }
 
 module.exports = async ({ github, context, core, wait = (ms) => new Promise((r) => setTimeout(r, ms)) }) => {
@@ -70,6 +83,9 @@ module.exports = async ({ github, context, core, wait = (ms) => new Promise((r) 
   const isGroup = hasGroup && (labels().includes(LABELS.group) || (await isTrainer(author)));
   const group = isGroup ? readGroup(issue.body, issue.created_at) : undefined;
 
+  const kata = readKata(issue.body);
+  const problems = [...kata.problems, ...(group?.problems ?? [])];
+
   /** IN-02 : la première demande validée inscrit la personne, ou toutes celles du groupe. Rend le nombre de graines plantées. Réessaie si une autre validation vient d'écrire le fichier. */
   const enroll = async () => {
     for (let attempt = 1; ; attempt++) {
@@ -94,8 +110,7 @@ module.exports = async ({ github, context, core, wait = (ms) => new Promise((r) 
 
   // Le titre de l'issue est le nom du kata : GitHub ne sait pas le reprendre d'un champ du formulaire.
   if (context.eventName === 'issues' && ['opened', 'edited'].includes(context.payload.action)) {
-    const kata = issue.body.match(/### Kata pratiqué\s+([^\r\n]+)/)?.[1].trim();
-    const title = kata && (group ? `${kata}, en groupe` : kata);
+    const title = kata.name && (group ? `${kata.name}, en groupe` : kata.name);
     if (title && title !== issue.title) await github.rest.issues.update({ owner, repo, issue_number: number, title });
     if (group && !labels().includes(LABELS.group)) await addLabel(LABELS.group);
   }
@@ -115,11 +130,12 @@ module.exports = async ({ github, context, core, wait = (ms) => new Promise((r) 
         `👥 Kata du ${group.day.split('-').reverse().join('/')}, ${group.people.length} personne(s) : ${names(group.people)}.`,
         fresh.length && `🌱 À inscrire en ${PROMOS.includes(promo) ? promo : '« Autre », faute de promo'} : ${names(fresh)}.`,
         lost.length && `🔎 Aucun compte GitHub à ce nom, vérifie l'orthographe : ${names(lost)}.`,
-        group.problems.length ? `⚠️ À corriger dans l'issue avant de valider : ${group.problems.join(' ; ')}.` : 'Tout est bon ? Pose ✅ et tous leurs arbres poussent.',
+        problems.length ? `⚠️ À corriger dans l'issue avant de valider : ${problems.join(' ; ')}.` : 'Tout est bon ? Pose ✅ et tous leurs arbres poussent.',
       ].filter(Boolean).join('\n\n'));
       return;
     }
     if (hasGroup) await comment('👥 Ce formulaire est réservé au formateur : cette déclaration ne compte que pour toi.');
+    if (problems.length) await comment(`⚠️ Il manque une information : ${problems.join(' ; ')}. Modifie ta déclaration, puis le formateur pourra la valider.`);
     if (!isKnown(list)) {
       await addLabel(LABELS.first);
       await comment(`🌱 Bienvenue @${author} ! C'est ta première demande : dès que le formateur la valide, ta graine est plantée et tu rejoins la forêt.`);
@@ -139,9 +155,9 @@ module.exports = async ({ github, context, core, wait = (ms) => new Promise((r) 
     }
     // SE-05 : valider.
     if (label === LABELS.validated) {
-      if (group?.problems.length) {
+      if (problems.length) {
         await removeLabel(label);
-        await comment(`⚠️ Pas encore : ${group.problems.join(' ; ')}. Modifie l'issue, puis repose ✅.`);
+        await comment(`⚠️ Pas encore : ${problems.join(' ; ')}. Modifie l'issue, puis repose ✅.`);
         return;
       }
       if (group && !labels().includes(LABELS.group)) await addLabel(LABELS.group);
@@ -178,3 +194,4 @@ module.exports = async ({ github, context, core, wait = (ms) => new Promise((r) 
   }
 };
 module.exports.readGroup = readGroup;
+module.exports.readKata = readKata;

@@ -2,7 +2,7 @@
 //   npm run gen:issue-form      → écrit les fichiers
 //   npm run check:issue-form    → échoue si un fichier n'est pas à jour (CI)
 import { readFileSync, writeFileSync } from 'node:fs';
-import { FIELDS, LABELS, PROMOS, SITE_URL } from './config.ts';
+import { FIELDS, LABELS, OTHER_KATA, PROMOS, SITE_URL } from './config.ts';
 import { readCatalogue } from './data.ts';
 import { parseCatalogue } from './parse/catalogue.ts';
 import type { Branch, KataMeta } from './types.ts';
@@ -33,20 +33,27 @@ body:
 `;
 const notice = `  - type: markdown
     attributes:
-      value: ${q(`👀 **Cette déclaration est publique** : ton login, ton arbre, tes badges, ton binôme et ta phrase sont visibles de tous. [Ce qui est public, et comment le retirer](${SITE_URL}regles/#ce-qui-est-public).`)}
+      value: ${q(`👀 **Cette déclaration est publique** : ton login, ton arbre, tes badges, ton binôme, ta phrase et le lien vers ton code sont visibles de tous. [Ce qui est public, et comment le retirer](${SITE_URL}regles/#ce-qui-est-public).`)}
 `;
+
+/** Le kata, dans la liste ou hors catalogue. GitHub ne sait pas rendre un champ obligatoire selon un autre : le bot vérifie. */
+const kataFields = [
+  field('dropdown', 'kata', FIELDS.kata, { description: q(`Il n'est pas dans la liste ? Choisis « ${OTHER_KATA} », tout en bas.`), options: options([...katas.map((k) => k.title), OTHER_KATA]) }, true),
+  field('input', 'hors-catalogue', FIELDS.outside, { description: q(`Seulement si tu as choisi « ${OTHER_KATA} ».`), placeholder: q('Tennis Refactoring') }),
+  field('dropdown', 'categorie', FIELDS.category, { description: q('La branche de l\'arbre où il poussera. Seulement pour un kata hors catalogue.'), options: options(branches.map((b) => b.title)) }),
+];
 
 const forms: Record<string, string> = {
   'kata.yml':
     head('Déclarer un kata', 'Un kata pratiqué, au midi ou en dehors. Moins d\'une minute.', 'Kata', [LABELS.pending]) +
     [
       notice,
-      field('dropdown', 'kata', FIELDS.kata, { options: options(katas.map((k) => k.title)) }, true),
+      ...kataFields,
       field('input', 'binome', FIELDS.partners, { description: q('Login GitHub de la ou des personnes avec qui tu as travaillé, sans @. Vide si tu étais seul·e.'), placeholder: q('zoe-dupont') }),
       field('input', 'episode', FIELDS.part, { description: q('Pour les katas à épisodes ou à étapes.'), placeholder: q('Épisode 3') }),
       field('dropdown', 'anime', FIELDS.hosted, { description: q('Seulement si tu l\'as présenté aux autres : il donne un fruit.'), options: options(['Oui']) }),
       field('input', 'appris', FIELDS.learned, { description: q('Une phrase, facultative et publique.') }),
-      field('input', 'code', FIELDS.code, { placeholder: q('https://github.com/mon-login/mon-kata') }),
+      field('input', 'code', FIELDS.code, { description: q('Un dépôt ou un gist public. Une fois ta déclaration validée, le lien s\'affiche dans ton carnet.'), placeholder: q('https://github.com/mon-login/mon-kata') }, true),
       field('dropdown', 'promo', FIELDS.promo, { description: q('Seulement si c\'est ta première déclaration : elle vaut inscription.'), options: options(PROMOS) }),
     ].join(''),
   'groupe.yml':
@@ -56,7 +63,7 @@ const forms: Record<string, string> = {
     attributes:
       value: ${q('👀 **Cette déclaration est publique**, et inscrit les nouvelles personnes. Préviens-les d\'abord : leur login, leur promo et leurs katas seront visibles de tous. Envoie, relis le résumé du bot, puis pose ✅.')}
 `,
-      field('dropdown', 'kata', FIELDS.kata, { options: options(katas.map((k) => k.title)) }, true),
+      ...kataFields,
       field('textarea', 'groupe', FIELDS.group, { description: q('Un login GitHub par ligne, sans @.'), placeholder: q('zoe-dupont\nmalo-martin') }, true),
       field('input', 'date', FIELDS.day, { description: q('Vide : aujourd\'hui.'), placeholder: q('14/01/2027') }),
       field('input', 'episode', FIELDS.part, { description: q('Pour les katas à épisodes ou à étapes.'), placeholder: q('Épisode 3') }),

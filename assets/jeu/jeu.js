@@ -74,6 +74,7 @@
     panel.text.hidden = panel.buttons.hidden = !open;
     music();
   }
+  var saying;
   /** Dit un message, `code` compris, et propose des boutons. Le message arrive après la zone, sinon il n'est pas annoncé. */
   function say(message, buttons) {
     openPanel();
@@ -81,7 +82,8 @@
     panel.buttons.replaceChildren.apply(panel.buttons, buttons);
     var text = panel.text;
     text.textContent = '';
-    setTimeout(function () {
+    clearTimeout(saying);
+    saying = setTimeout(function () {
       text.replaceChildren.apply(text, message.split('`').map(function (part, i) { return i % 2 ? el('code', '', part) : part; }));
     }, 50);
   }
@@ -103,6 +105,7 @@
   }
   function remind() { say('Ils sont bien cachés. ' + score(), controls()); }
   function giveHint() {
+    clearTimeout(saying); // un message en route n'efface pas l'indice
     var left = animals.filter(function (a) { return !isFound(a.branche); });
     panel.text.textContent = left[hint++ % left.length].indice;
   }
