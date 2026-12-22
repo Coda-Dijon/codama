@@ -4,8 +4,9 @@ import { loadReferenceData } from './data.ts';
 import { fetchIssues } from './github.ts';
 import { page, type PageOptions } from './render/layout.ts';
 import {
-  badgesPage, deckPage, forestPage, katasPage, mePage, notebookPage, notFoundPage, rulesPage, treePage, type SiteContext,
+  badgesPage, forestPage, kataPage, katasPage, mePage, notebookPage, notFoundPage, rulesPage, treePage, type SiteContext,
 } from './render/pages.ts';
+import { profileBadge } from './render/profile-badge.ts';
 import { classifyIssues, computePeople, enroll } from './rules.ts';
 import { parisDay } from './text.ts';
 
@@ -40,14 +41,16 @@ html({ path: 'katas/', title: 'Les katas', description: `${ctx.katas.length} kat
 html({ path: 'moi/', title: 'Mon arbre', description: 'Retrouve ton arbre depuis cet appareil.', nav: 'none', body: mePage(ctx) });
 html({ path: 'regles/', title: 'Comment jouer', description: 'Ce qui pousse, les degrés, les badges, ce qui est public et comment le retirer.', nav: 'none', body: rulesPage(readFileSync('regles.md', 'utf8')) });
 html({ path: '404.html', title: 'Page introuvable', description: 'Page introuvable', nav: 'none', body: notFoundPage() });
-for (const deck of ctx.decks) {
-  html({ path: `cartes/${deck.kataId}/`, title: `${deck.title}, les cartes`, description: `${deck.cards.length} cartes pour réviser avant et après le kata.`, nav: 'katas', scripts: ['cartes.js'], body: deckPage(ctx, deck) });
+for (const kata of ctx.katas) {
+  const deck = ctx.decks.some((d) => d.kataId === kata.id);
+  html({ path: `katas/${kata.id}/`, title: kata.title, description: kata.description ?? `Le kata ${kata.title}.`, nav: 'katas', scripts: deck ? ['cartes.js'] : [], body: kataPage(ctx, kata) });
 }
 for (const p of people) {
   const path = `arbre/${p.key}/`;
   html({ path, title: `L'arbre de ${p.name}`, description: `L'arbre de ${p.name} : ${p.tree.practices} kata(s) pratiqué(s).`, nav: 'arbre', person: p.key, body: treePage(ctx, p) });
   html({ path: `${path}badges/`, title: `Les badges de ${p.name}`, description: `Ema et omamori de ${p.name}.`, nav: 'badges', person: p.key, body: badgesPage(ctx, p) });
   html({ path: `${path}carnet/`, title: `Le carnet de ${p.name}`, description: `Le chemin parcouru par ${p.name}, kata après kata.`, nav: 'carnet', person: p.key, body: notebookPage(ctx, p) });
+  write(`${path}badge.svg`, profileBadge(p));
   // Lu par la page des katas, pour la personne retenue sur l'appareil.
   write(`${path}moi.json`, JSON.stringify({
     katas: p.tree.katas,
@@ -69,6 +72,8 @@ write('data.json', JSON.stringify({
 }));
 
 [...data.warnings, ...warnings].forEach((w) => console.warn(`⚠️  ${w}`));
+const silent = ctx.katas.filter((k) => !k.description);
+if (silent.length) console.warn(`⚠️  Sans description dans data/katas.json : ${silent.map((k) => k.id).join(', ')}`);
 const without = ctx.katas.filter((k) => !ctx.decks.some((d) => d.kataId === k.id));
 if (without.length) console.log(`🃏 Sans flashcards (${without.length}) : ${without.map((k) => k.id).join(', ')}`);
 console.log(`✅ Site généré dans ${OUT}/ : ${people.length} arbres, ${requests.filter((r) => r.status === 'validated').length} demandes validées, ${requests.filter((r) => r.status !== 'validated').length} ouvertes, le ${today}.`);

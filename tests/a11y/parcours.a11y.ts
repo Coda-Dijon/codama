@@ -4,14 +4,14 @@ import { expectAccessible, remember, TEMPLATES, THEMES, useTheme } from './helpe
 /* ---------- États qui n'apparaissent qu'après une action ---------- */
 
 test('Cartes : tout se fait au clavier, et le focus suit (RGAA 7.3, 12.8)', async ({ page }) => {
-  await page.goto('/cartes/gilded-rose/');
+  await page.goto('/katas/gilded-rose/');
   await page.getByRole('button', { name: 'Voir la réponse' }).focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('button', { name: 'Je savais' })).toBeFocused();
   await expectAccessible(page, 'Réponse affichée');
 
   await page.keyboard.press('Enter');
-  await expect(page.locator('[data-card]:visible h2')).toBeFocused();
+  await expect(page.locator('[data-card]:visible h3')).toBeFocused();
   await expect(page.locator('[data-position]')).toHaveText(/^Carte 2 sur/);
 
   const score = page.locator('[data-score]');
@@ -56,6 +56,15 @@ test('Le filtre par promo et le thème se choisissent au clavier (RGAA 7.3)', as
   await page.getByRole('button', { name: 'Nuit' }).press('Enter');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'nuit');
   await expectAccessible(page, 'Forêt filtrée, de nuit');
+});
+
+test('Badge de profil : le code se copie au clavier, et la copie est annoncée (RGAA 7.3, 7.5)', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/arbre/ines/badges/');
+  await page.getByRole('button', { name: 'Copier le code' }).press('Enter');
+  await expect(page.getByRole('status')).toHaveText('Copié.');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^\[!\[.+\]\(https:.+\/arbre\/ines\/badge\.svg\)\]\(https:.+\/arbre\/ines\/\)$/);
+  await expectAccessible(page, 'Code copié');
 });
 
 /* ---------- Ce qu'axe ne vérifie pas ---------- */

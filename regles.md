@@ -42,6 +42,10 @@ Ta demande passe « à revoir ». Lis son retour sur GitHub, corrige, puis répo
 
 Dès qu'une branche est ouverte, tu peux proposer d'animer l'un de ses katas, depuis le détail de la branche sur ta page.
 
+## Montrer ton arbre sur GitHub
+
+En bas de ta page « Mes badges », copie le code du badge et colle-le dans le README de ton profil GitHub. Il suit ta progression et mène à ton arbre.
+
 ## Ce qui est public
 
 Le site et le dépôt GitHub sont publics, sans connexion. Sont visibles de tous :
@@ -58,7 +62,7 @@ Demande-le au formateur, de vive voix ou par message, sans avoir à te justifier
 
 1. ton entrée dans la liste des participant·es ;
 2. toutes tes issues, supprimées définitivement ;
-3. ta page, tes badges et ton carnet, qui disparaissent à la mise à jour suivante du site ;
+3. ta page, tes badges, ton carnet et l'image du badge pour ton profil, qui disparaissent à la mise à jour suivante du site ;
 4. ton login dans les déclarations où tu étais binôme.
 
 L'historique Git du dépôt peut garder une trace de ton login dans l'ancienne liste. Dis-le au formateur si tu veux qu'elle soit effacée aussi.

@@ -31,7 +31,7 @@
     flip(false);
     $('[data-position]').textContent = 'Carte ' + (index + 1) + ' sur ' + list.length + (read(list[index]) === 'review' ? ', à revoir la dernière fois' : '');
     $('[data-prev]').disabled = index === 0;
-    if (focus) list[index].querySelector('h2').focus();
+    if (focus) list[index].querySelector('h3').focus();
   }
   function start(cardsToShow, focus) { list = cardsToShow; review = []; show(0, focus); }
   var deck = function () { return cards.filter(function (c) { return c.dataset.section === section; }); };

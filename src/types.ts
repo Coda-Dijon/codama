@@ -15,6 +15,8 @@ export interface HiddenBadge {
 
 /** Métadonnées facultatives d'un kata (data/katas.json). */
 export interface KataMeta {
+  /** Une ou deux phrases pour donner envie, sans dévoiler la solution. */
+  description?: string;
   short?: string;
   languages?: string[];
   parts?: string[];

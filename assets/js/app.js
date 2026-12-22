@@ -60,6 +60,18 @@
   if (current) current.parentNode.scrollLeft = current.offsetLeft - current.parentNode.offsetLeft - 16;
   all('.scroll').forEach(function (el) { el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2; });
 
+  // Copier un code. Sans presse-papiers, le bouton reste caché : le texte se sélectionne à la main.
+  if (navigator.clipboard) all('[data-copy]').forEach(function (b) {
+    var status = b.parentNode.querySelector('[data-copied]');
+    b.hidden = false;
+    b.addEventListener('click', function () {
+      navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent).then(
+        function () { status.textContent = 'Copié.'; },
+        function () { status.textContent = 'La copie a échoué. Sélectionne le code à la main.'; }
+      );
+    });
+  });
+
   all('[data-promo-pick]').forEach(function (b) {
     b.addEventListener('click', function () {
       all('[data-promo-pick]').forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });

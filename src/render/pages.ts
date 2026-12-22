@@ -4,6 +4,7 @@ import { milestones, treeOf } from '../rules.ts';
 import { esc, listFr, plural, shortDate } from '../text.ts';
 import type { Branch, BranchState, Card, Deck, Degree, EarnedBadge, Growth, GrowthKind, Kata, KataRequest, Person, Stage } from '../types.ts';
 import { md, mdInline } from './md.ts';
+import { profileMarkdown } from './profile-badge.ts';
 import { kodamaId, sprite } from './sprites.ts';
 import { bigTree, describeTree, smallTree } from './tree.ts';
 
@@ -21,10 +22,11 @@ const kataOf = (ctx: SiteContext, id: string) => ctx.katas.find((k) => k.id === 
 const branchOf = (ctx: SiteContext, kata: Kata) => ctx.branches.find((b) => b.id === kata.branchId)!;
 const nameOf = (ctx: SiteContext, login: string) => ctx.people.find((p) => p.key === login.toLowerCase())?.name ?? login;
 export const personUrl = (p: Person, sub = '') => `${BASE}arbre/${p.key}/${sub}`;
-const deckUrl = (id: string) => `${BASE}cartes/${id}/`;
+const kataUrl = (id: string) => `${BASE}katas/${id}/`;
+const kataLink = (kata: Kata) => `<a href="${kataUrl(kata.id)}">${esc(kata.title)}</a>`;
 const deckLink = (ctx: SiteContext, kataId: string, className = 'tap') => {
   const deck = ctx.decks.find((d) => d.kataId === kataId);
-  return deck ? `<a class="${className}" href="${deckUrl(kataId)}">Réviser les ${deck.cards.length} cartes</a>` : '';
+  return deck ? `<a class="${className}" href="${kataUrl(kataId)}#cartes">Réviser les ${deck.cards.length} cartes</a>` : '';
 };
 const quote = (s: string) => `« ${esc(s)} »`;
 
@@ -128,12 +130,12 @@ export function toNextDegree(b: BranchState): string {
 function branchDetail(ctx: SiteContext, p: Person, b: BranchState, shown: boolean): string {
   const done = b.done.map((id) => {
     const entries = p.growth.filter((g) => g.kataId === id);
-    return `<li><span class="kata-name">${esc(kataOf(ctx, id).title)}</span>${entries.map((g) => `<div class="entry">${icon(g.kind, 34)}<div><span class="small mut">${shortDate(g.date)}, ${esc(how(ctx, g))}</span>${g.learned ? `<span>${quote(g.learned)}</span>` : ''}</div></div>`).join('')}${deckLink(ctx, id)}</li>`;
+    return `<li><span class="kata-name">${kataLink(kataOf(ctx, id))}</span>${entries.map((g) => `<div class="entry">${icon(g.kind, 34)}<div><span class="small mut">${shortDate(g.date)}, ${esc(how(ctx, g))}</span>${g.learned ? `<span>${quote(g.learned)}</span>` : ''}</div></div>`).join('')}${deckLink(ctx, id)}</li>`;
   });
   const todo = b.todo.map((id) => {
     const deck = ctx.decks.some((d) => d.kataId === id);
     const kata = kataOf(ctx, id);
-    return `<a href="${esc(kata.url)}">${esc(kata.title)}</a>${deck ? ` (${deckLink(ctx, id, '').replace('Réviser les', 'les')})` : ''}`;
+    return `${kataLink(kata)}${deck ? ` (${deckLink(ctx, id, '').replace('Réviser les', 'les')})` : ''}`;
   });
   const hostable = b.degree >= 1 ? kataOf(ctx, b.done.at(-1)!) : undefined;
   return `<div id="branche-${b.branch.id}" data-panel="branche" class="stack"${shown ? '' : ' hidden'}><div class="stack tight"><h2>${esc(b.branch.title)}, ${DEGREES[b.degree].toLowerCase()}</h2><p class="mut">${toNextDegree(b)}</p></div>
@@ -160,7 +162,7 @@ function nextCard(ctx: SiteContext, p: Person): string {
   const closed = p.tree.branches.find((b) => !b.degree);
   const target = close ?? closed;
   const kata = target && kataOf(ctx, target.todo[0] ?? target.done[0]!);
-  return `<section class="card stack"><h2>Prochaine pousse</h2>${target ? `<p class="mut">${close ? `Ta branche ${esc(target.branch.title)} est la plus proche du degré suivant.` : `Et si tu ouvrais la branche ${esc(target.branch.title)} ?`} Par exemple avec <a href="${esc(kata!.url)}">${esc(kata!.title)}</a>.</p>` : ''}${button}</section>`;
+  return `<section class="card stack"><h2>Prochaine pousse</h2>${target ? `<p class="mut">${close ? `Ta branche ${esc(target.branch.title)} est la plus proche du degré suivant.` : `Et si tu ouvrais la branche ${esc(target.branch.title)} ?`} Par exemple avec ${kataLink(kata!)}.</p>` : ''}${button}</section>`;
 }
 
 const STAGE_STEPS: [Stage, string][] = [['graine', 'Graine'], ['pousse', 'Pousse'], ['arbuste', 'Arbuste'], ['arbre', 'Arbre']];
@@ -188,11 +190,22 @@ ${frames.length > 1 ? `<div class="seg big" role="group" aria-label="Remonter le
 <section class="card stack" style="padding:20px;gap:14px"><h2 style="font-size:24px">Choisis une branche pour voir son détail</h2><div class="picker" role="group" aria-label="Branches">${p.tree.branches.map((b, i) => `<button type="button" data-show="branche-${b.branch.id}" data-group="branche" aria-pressed="${i === shown}">${ema(b.branch, b.degree, 96)}<span>${esc(b.branch.title)}</span></button>`).join('')}</div></section>
 <div class="row" style="align-items:flex-start"><section class="card detail" aria-live="polite">${p.tree.branches.map((b, i) => branchDetail(ctx, p, b, i === shown)).join('')}</section>
 <aside class="side">${requestsCard(ctx, p.requests)}
-<section class="soft stack"><h2>Ton kodama grandit avec toi</h2><ol class="plain stages">${STAGE_STEPS.map(([s, label], i) => `<li${i > at ? ' class="later"' : ''}>${sprite(kodamaId(s), 60)}<span>${label}</span></li>`).join('')}</ol></section>
+<section class="soft stack"><h2>Ton kodama grandit avec toi</h2><ol class="plain stages">${STAGE_STEPS.map(([s, label], i) => `<li${i > at ? ' class="later"' : ''}>${sprite(kodamaId(s), 60)}<span>${label}</span></li>`).join('')}</ol><a class="tap" href="${personUrl(p, 'badges/#profil-github')}">L'afficher sur ton profil GitHub</a></section>
 ${nextCard(ctx, p)}</aside></div>`;
 }
 
 /* ---------- Mes badges ---------- */
+
+/** Le badge du profil GitHub : aperçu, Markdown à copier et marche à suivre. */
+function profileCard(p: Person): string {
+  const login = esc(p.participant.login);
+  return `<section class="card stack" id="profil-github"><h2>Ton arbre sur ton profil GitHub</h2>
+<div class="row" style="align-items:flex-start"><img src="${personUrl(p, 'badge.svg')}" width="340" height="104" alt="Aperçu du badge : ton stade, tes katas et tes branches" style="max-width:100%;height:auto">
+<div class="stack" style="flex:1 1 380px;min-width:0"><p>Ce badge suit ta progression tout seul, et mène à ton arbre.</p>
+<ol style="padding-left:24px"><li>Copie ce code.</li><li>Ouvre le README de ton dépôt <strong>${login}/${login}</strong>. Pas encore de dépôt à ton nom ? <a href="https://github.com/new?name=${encodeURIComponent(p.participant.login)}">Crée-le</a>, public et avec un README.</li><li>Colle le code et enregistre.</li></ol>
+<pre tabindex="0" role="region" aria-label="Code du badge"><code id="code-badge">${esc(profileMarkdown(p))}</code></pre>
+<div class="row" style="align-items:center;gap:12px"><button type="button" class="btn" data-copy="code-badge" hidden>Copier le code</button><span role="status" data-copied></span></div></div></div></section>`;
+}
 
 const when = (b: EarnedBadge) => `<small>${shortDate(b.date)}</small>`;
 
@@ -218,7 +231,8 @@ export function badgesPage(ctx: SiteContext, p: Person): string {
 <div class="between"><div class="stack" style="gap:10px"><h1>Tes badges</h1><p class="lead">${p.tree.emas.length} ema sur ${ctx.branches.length * 3}, ${charms} porte-bonheur sur ${CHARMS.length}. Les plaques passent du bois à la laque rouge, puis à l'or quand tu transmets.</p></div><a class="btn" href="${esc(REQUEST_URL)}">Demander un badge</a></div>
 <section class="stack"><h2>Les ema, une par degré de branche</h2><p class="mut">Découvrir : un kata. Pratiquer : trois katas, dont un refait un autre jour. Transmettre : animer un kata, une fois Pratiquer atteint.</p><div class="emas">${emas.join('')}</div></section>
 <section class="card stack" style="gap:20px"><h2>Les omamori, porte-bonheur du dojo</h2><div class="charms">${omamori.join('')}</div></section>
-<section class="soft stack" style="gap:20px"><h2>Cachés dans les katas</h2><div class="charms">${hidden.join('')}</div></section>`;
+<section class="soft stack" style="gap:20px"><h2>Cachés dans les katas</h2><div class="charms">${hidden.join('')}</div></section>
+${profileCard(p)}`;
 }
 
 /* ---------- Mon carnet ---------- */
@@ -226,7 +240,7 @@ export function badgesPage(ctx: SiteContext, p: Person): string {
 function logEntry(ctx: SiteContext, p: Person, g: Growth): string {
   const before = g.previous ? p.growth[g.previous - 1] : undefined;
   const links = [before?.codeUrl && `<a href="${esc(before.codeUrl)}">le code d'avant</a>`, g.codeUrl && `<a href="${esc(g.codeUrl)}">le code d'après</a>`].filter(Boolean);
-  return `<li>${icon(g.kind, 42)}<div><span class="kata-name">${esc(kataOf(ctx, g.kataId).title)}</span><span class="small mut">${shortDate(g.date)}, ${esc(how(ctx, g))}</span>${g.learned ? `<span>${quote(g.learned)}</span>` : ''}
+  return `<li>${icon(g.kind, 42)}<div><span class="kata-name">${kataLink(kataOf(ctx, g.kataId))}</span><span class="small mut">${shortDate(g.date)}, ${esc(how(ctx, g))}</span>${g.learned ? `<span>${quote(g.learned)}</span>` : ''}
 ${before && g.kind === 'flower' ? `<p class="before"><b>Avant</b>, ${shortDate(before.date)}, ${esc(how(ctx, before))}${before.learned ? ` : ${quote(before.learned)}` : ''}${links.length ? ` Compare ${links.join(' et ')}.` : ''}</p>` : g.codeUrl ? `<a href="${esc(g.codeUrl)}">Voir le code</a>` : ''}</div></li>`;
 }
 
@@ -245,24 +259,33 @@ export function katasPage(ctx: SiteContext): string {
   const block = (b: Branch) => {
     const katas = ctx.katas.filter((k) => k.branchId === b.id);
     return `<section class="card" id="${b.id}"><div class="branch-head">${sprite(`motif-${b.motif}`, 72)}<div><h2>${esc(b.title)}</h2><span class="mut" style="font-size:15px" data-count="${b.id}">${plural(katas.length, 'kata')}</span></div></div>
-<ul class="katas">${katas.map((k) => `<li data-kata="${k.id}"><a class="name" href="${esc(k.url)}">${sprite('icon-none', 34)}<span>${esc(k.title)}</span></a>${deckLink(ctx, k.id, 'tap cards')}</li>`).join('')}</ul></section>`;
+<ul class="katas">${katas.map((k) => `<li data-kata="${k.id}"><a class="name" href="${kataUrl(k.id)}">${sprite('icon-none', 34)}<span>${esc(k.title)}</span></a>${deckLink(ctx, k.id, 'tap cards')}</li>`).join('')}</ul></section>`;
   };
   return `<div class="between"><h1>${ctx.katas.length} katas, ${ctx.branches.length} branches</h1><div class="legend" data-legend hidden style="padding:0"><span>${sprite('icon-leaf', 34)}Pratiqué</span><span>${sprite('icon-flower', 34)}Refait</span><span>${sprite('icon-fruit', 34)}Animé</span><span>${sprite('icon-none', 34)}À explorer</span></div></div>
 <div class="columns">${ctx.branches.map(block).join('')}</div>
 <p class="mut">Le catalogue vit dans <a href="${KATAS_REPO_URL}">coda-katas</a> : les énoncés et les bases de code y sont.</p>`;
 }
 
-/* ---------- Flashcards ---------- */
+/* ---------- Un kata : sa description et ses flashcards ---------- */
 
-export function deckPage(ctx: SiteContext, deck: Deck): string {
-  const kata = kataOf(ctx, deck.kataId);
-  const card = (c: Card) => `<article data-card="${esc(c.id)}" data-section="${c.section}"><h2 tabindex="-1">${mdInline(c.question)}</h2><div class="answer" data-answer>${md(c.answerMd)}${c.tip ? `<p class="tip"><strong>Astuce.</strong> ${mdInline(c.tip)}</p>` : ''}</div></article>`;
-  return `<div class="between" style="align-items:center"><div style="display:flex;align-items:center;gap:20px">${sprite(`motif-${branchOf(ctx, kata).motif}`, 92)}<div class="stack tight"><h1 style="font-size:clamp(28px,5vw,42px)">${esc(kata.title)}, les cartes</h1><p class="lead">Pour réviser, sans pression : elles ne font pas pousser l'arbre.</p></div></div>
+function deckSection(deck: Deck): string {
+  const card = (c: Card) => `<article data-card="${esc(c.id)}" data-section="${c.section}"><h3 tabindex="-1">${mdInline(c.question)}</h3><div class="answer" data-answer>${md(c.answerMd)}${c.tip ? `<p class="tip"><strong>Astuce.</strong> ${mdInline(c.tip)}</p>` : ''}</div></article>`;
+  return `<div class="between" id="cartes"><div class="stack tight"><h2>Les cartes</h2><p class="mut">Pour réviser, sans pression : elles ne font pas pousser l'arbre.</p></div>
 <div class="seg big" role="group" aria-label="Paquet"><button type="button" data-deck="avant" aria-pressed="true">Avant le kata</button><button type="button" data-deck="apres" aria-pressed="false">Après le kata</button></div></div>
 <section class="card deck" data-run><span class="mut" style="font-size:15px;font-weight:600" aria-live="polite" data-position></span>${deck.cards.map(card).join('')}
 <div class="bar" data-controls hidden><div><button type="button" class="btn2" data-prev>Précédente</button><button type="button" class="btn2" data-mix>Mélanger</button></div><button type="button" class="btn" data-reveal>Voir la réponse</button><div data-rate hidden><button type="button" class="btn2" data-value="review">À revoir</button><button type="button" class="btn" data-value="known">Je savais</button></div></div></section>
-<section class="card deck end" data-end hidden>${sprite('kodama-arbuste', 120)}<h2 tabindex="-1" data-score></h2><div class="row" style="gap:8px;justify-content:center"><button type="button" class="btn" data-redo>Revoir celles-là</button><button type="button" class="btn2" data-restart>Tout reprendre</button></div></section>
-<p class="small mut">Tes réponses restent dans ce navigateur. <a href="${esc(kata.url)}">Lire l'énoncé du kata</a></p>`;
+<section class="card deck end" data-end hidden>${sprite('kodama-arbuste', 120)}<h3 tabindex="-1" data-score></h3><div class="row" style="gap:8px;justify-content:center"><button type="button" class="btn" data-redo>Revoir celles-là</button><button type="button" class="btn2" data-restart>Tout reprendre</button></div></section>
+<p class="small mut">Tes réponses restent dans ce navigateur.</p>`;
+}
+
+export function kataPage(ctx: SiteContext, kata: Kata): string {
+  const branch = branchOf(ctx, kata);
+  const deck = ctx.decks.find((d) => d.kataId === kata.id);
+  return `<a class="tap" style="align-self:flex-start" href="${BASE}katas/#${branch.id}">Tous les katas</a>
+<section class="kata-head">${sprite(`motif-${branch.motif}`, 120)}<div class="stack"><div class="stack tight"><h1>${esc(kata.title)}</h1><span class="mut">Branche ${esc(branch.title)}</span></div>
+${kata.description ? `<p class="lead">${esc(kata.description)}</p>` : ''}
+<div class="row" style="gap:12px"><a class="btn" href="${esc(kata.url)}">Lire l'énoncé</a><a class="btn2" href="${esc(REQUEST_URL)}">Déclarer ce kata</a></div></div></section>
+${deck ? deckSection(deck) : `<section class="card stack tight"><h2>Les cartes</h2><p>Ce kata n'a pas encore de cartes pour réviser.</p></section>`}`;
 }
 
 /* ---------- Pages simples ---------- */

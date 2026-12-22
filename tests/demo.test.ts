@@ -16,3 +16,5 @@ it("retrouve l'arbre de Camille de la maquette", () => {
   expect(camille.charms.map((c) => c.id)).toEqual(['passeur']);
   expect(camille.requests.map((r) => r.status)).toEqual(['to-review', 'pending']);
 });
+it('chaque kata a une description succincte', () =>
+  expect(data.katas.filter((k) => !k.description || k.description.length > 200).map((k) => k.id)).toEqual([]));

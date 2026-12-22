@@ -1,6 +1,6 @@
 # 🌳 Codama, le dojo des kodama
 
-[![Codama : un grand arbre en pixel art dont chaque branche est une thématique de katas. Une feuille pour un premier kata, une fleur pour un kata refait, un fruit pour un kata animé, et des badges.](.github/cover.png)](https://coda-dijon.github.io/codama/)
+[![Codama, « C'est en pratiquant qu'on grandit » : de nuit, un grand arbre en pixel art dont chaque branche est une thématique de katas. Une feuille pour un premier kata, une fleur pour un kata refait, un fruit pour un kata animé, et des badges.](.github/cover.png)](https://coda-dijon.github.io/codama/)
 
 Un arbre par personne, qui pousse à chaque kata du midi à Coda. Rien n'est noté, et aucune feuille ne tombe.
 
@@ -55,11 +55,17 @@ Donner le rôle **Triage** (ou plus) aux personnes qui valident, et à elles seu
 
 Le site se reconstruit à chaque action, et chaque nuit.
 
+### Le badge de profil GitHub
+
+Chaque personne a une image `/arbre/<login>/badge.svg` (stade, katas, branches), redessinée à chaque construction du site. Le code à coller est en bas de sa page « Mes badges ». GitHub garde les images en cache : une progression peut y apparaître avec un peu de retard.
+
 ### Un kata
 
 Ajouter un kata au README de coda-katas suffit : il apparaît au build suivant. Puis lancer `npm run gen:issue-form` et commiter, pour qu'il soit dans le formulaire (la CI le rappelle).
 
-`data/katas.json` complète, sans obligation : nom court sur l'arbre, langages, épisodes, badge caché. Si un kata change de titre, garder l'ancien dans `"aliases": ["Ancien titre"]`, sinon ses anciennes déclarations ne sont plus reconnues.
+Chaque kata a sa page, `/katas/<kata>/` : sa description et ses flashcards. La description (une ou deux phrases, sans dévoiler la solution) s'écrit dans `data/katas.json` ; le build signale celles qui manquent.
+
+`data/katas.json` complète aussi, sans obligation : nom court sur l'arbre, langages, épisodes, badge caché. Si un kata change de titre, garder l'ancien dans `"aliases": ["Ancien titre"]`, sinon ses anciennes déclarations ne sont plus reconnues.
 
 ### Des flashcards
 
