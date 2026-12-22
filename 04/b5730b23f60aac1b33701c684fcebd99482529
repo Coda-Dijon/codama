@@ -1,0 +1,125 @@
+.claude/skills/flashcards/SKILL.md
+  s_44cfeaab4cbe36::t_b18b5380b708e6 1-38
+.github/ISSUE_TEMPLATE/animer.yml
+  s_44cfeaab4cbe36::t_a88f6ca8c0c6b4 1-59
+.github/ISSUE_TEMPLATE/config.yml
+  s_44cfeaab4cbe36::t_539873c758dd7c 1
+.github/ISSUE_TEMPLATE/kata.yml
+  s_44cfeaab4cbe36::t_db191ff4021cd3 1-113
+.github/ISSUE_TEMPLATE/miroir.yml
+  s_44cfeaab4cbe36::t_f3f3ed6e7533ac 1-93
+.github/workflows/ci.yml
+  s_44cfeaab4cbe36::t_46c0c090c08d6a 1-28
+.github/workflows/site.yml
+  s_44cfeaab4cbe36::t_6119f01ea36f64 1-77
+.gitignore
+  s_44cfeaab4cbe36::t_b3d5357e77b18b 1-4
+README.md
+  s_44cfeaab4cbe36::t_2c681406fde875 1-92
+assets/codama.css
+  s_44cfeaab4cbe36::t_1f86941137ac7d 1-214
+assets/fonts/OFL-jetbrains-mono.txt
+  s_44cfeaab4cbe36::t_822d5cbbf32ee8 1-93
+assets/fonts/OFL-lexend.txt
+  s_44cfeaab4cbe36::t_5bb40f3240d5f6 1-93
+assets/js/app.js
+  s_44cfeaab4cbe36::t_225457a080956e 1-69
+assets/js/cartes.js
+  s_44cfeaab4cbe36::t_14d7b58d4d3079 1-71
+assets/js/declarer.js
+  s_44cfeaab4cbe36::t_e76323671ea22b 1-125
+assets/js/katas.js
+  s_44cfeaab4cbe36::t_606977e46567e1 1-28
+data/branches.json
+  s_44cfeaab4cbe36::t_206d6b1816e2c3 1-10
+data/flashcards/gilded-rose.md
+  s_44cfeaab4cbe36::t_38ba81e7eaffb1 1-48
+data/katas.json
+  s_44cfeaab4cbe36::t_590a616cd41b2d 1-32
+data/participants.json
+  s_44cfeaab4cbe36::t_83ae7a6670c1cc 1
+data/sessions.json
+  s_44cfeaab4cbe36::t_997531dc156a16 1
+data/sprites.json
+  s_44cfeaab4cbe36::t_42e5af3e0016ba 1-1336
+package-lock.json
+  s_44cfeaab4cbe36::t_2eb6850ccccad5 1-2012
+package.json
+  s_44cfeaab4cbe36::t_280c765c5929c6 1-33
+regles.md
+  s_44cfeaab4cbe36::t_33758bfcc1b3b1 1-64
+scripts/gen-fixtures.ts
+  s_44cfeaab4cbe36::t_4bdefd1afe4536 1-96
+scripts/setup-labels.sh
+  s_44cfeaab4cbe36::t_3845886e23d9f6 1-13
+scripts/triage.cjs
+  s_44cfeaab4cbe36::t_ff97326c186e2a 1-114
+src/badges.ts
+  s_44cfeaab4cbe36::t_09ce4ad3321278 1-23
+src/build.ts
+  s_44cfeaab4cbe36::t_04ed1e642749a0 1-78
+src/config.ts
+  s_44cfeaab4cbe36::t_22d6addf7f3fa6 1-58
+src/gen-issue-form.ts
+  s_44cfeaab4cbe36::t_e1f02d21b191c6 1-103
+src/parse/catalogue.ts
+  s_44cfeaab4cbe36::t_7ce05a6b32c27c 1-61
+src/parse/flashcards.ts
+  s_44cfeaab4cbe36::t_0ed31ad4e91ccf 1-71
+src/parse/issue.ts
+  s_44cfeaab4cbe36::t_8db94a8afb0320 1-96
+src/render/layout.ts
+  s_44cfeaab4cbe36::t_e9039b79b39f83 1-106
+src/render/md.ts
+  s_44cfeaab4cbe36::t_400c5ae9b22785 1-31
+src/render/pages.ts
+  s_44cfeaab4cbe36::t_a24a60abb155ca 1-397
+src/render/pixel.ts
+  s_44cfeaab4cbe36::t_9906e7c432e083 1-54
+src/render/sprites.ts
+  s_44cfeaab4cbe36::t_afdf463a58d287 1-127
+src/render/tree.ts
+  s_44cfeaab4cbe36::t_c1de47731b0b79 1-228
+src/rules.ts
+  s_44cfeaab4cbe36::t_212cb51430438a 1-169
+src/text.ts
+  s_44cfeaab4cbe36::t_d8c15ab8509b3b 1-25
+src/types.ts
+  s_44cfeaab4cbe36::t_1ea95fd90f2d51 1-163
+tests/demo.test.ts
+  s_44cfeaab4cbe36::t_94da7d98439e4b 1-18
+tests/fixtures/issues.json
+  s_44cfeaab4cbe36::t_88359e48b60bd9 1-128
+tests/fixtures/participants.json
+  s_44cfeaab4cbe36::t_78fa9b37d78522 1-15
+tests/fixtures/sessions.json
+  s_44cfeaab4cbe36::t_4acf7197d50ad9 1-19
+tests/helpers.ts
+  s_44cfeaab4cbe36::t_327bdd04260060 1-21
+tests/parse.test.ts
+  s_44cfeaab4cbe36::t_37b7317c949bb4 1-36
+tests/rules.test.ts
+  s_44cfeaab4cbe36::t_c171d99b09f4be 1-72
+tests/triage.test.ts
+  s_44cfeaab4cbe36::t_34ee1d20443044 1-65
+tsconfig.json
+  s_44cfeaab4cbe36::t_9a75e9d6b49ba4 1-15
+vitest.config.ts
+  s_44cfeaab4cbe36::t_768982484b9522 1-4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "04b5730b23f60aac1b33701c684fcebd99482529",
+  "prompts": {},
+  "sessions": {
+    "s_44cfeaab4cbe36": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6e9656cd-c98e-4668-8c7f-f6045bb8049b",
+        "model": "unknown"
+      },
+      "human_author": "Yoan Thirion <yoan.thirion@gmail.com>"
+    }
+  }
+}
