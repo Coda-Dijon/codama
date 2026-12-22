@@ -1,5 +1,5 @@
 import { BASE, KATAS_REPO_URL, REPO_URL, SITE_URL, SOCIAL_IMAGE } from '../config.ts';
-import { ecoindexUrl, type Grade } from '../ecoindex.ts';
+import { type Ecoindex, readResult } from '../ecoindex.ts';
 import { esc } from '../text.ts';
 import { spriteSheet } from './sprites.ts';
 
@@ -15,8 +15,8 @@ export interface PageOptions {
   /** Personne à qui appartient la page : la navigation « Mon… » y reste tant qu'aucun arbre n'est retenu. */
   person?: string;
   scripts?: string[];
-  /** Note EcoIndex de l'accueil, affichée en pied de page. */
-  ecoindex?: Grade;
+  /** Dernière mesure EcoIndex de l'accueil, affichée en pied de page. */
+  ecoindex?: Ecoindex;
 }
 
 export const THEMES = [
@@ -63,8 +63,8 @@ function header(o: PageOptions): string {
 }
 
 /** Le badge EcoIndex, sans script ni image : la note est lue à la construction du site. */
-const ecoBadge = (grade?: Grade) =>
-  `<a class="eco" href="${esc(ecoindexUrl)}"><span>Ecoindex<b aria-hidden="true">${grade ?? '?'}</b></span><span class="sr">${grade ? `, note ${grade} pour la page d'accueil` : ', page d\'accueil non mesurée'}</span></a>`;
+const ecoBadge = ({ grade, url }: Ecoindex = readResult(null)) =>
+  `<a class="eco" href="${esc(url)}"><span>Ecoindex<b aria-hidden="true">${grade ?? '?'}</b></span><span class="sr">${grade ? `, note ${grade} pour la page d'accueil` : ', page d\'accueil non mesurée'}</span></a>`;
 
 /** Espaces insécables du français, dans le texte seulement (ni balises, ni code, ni scripts). */
 export const typography = (html: string) =>
