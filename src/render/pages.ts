@@ -291,7 +291,10 @@ ${kata.description ? `<p class="lead">${esc(kata.description)}</p>` : ''}
 ${deck ? cardReader(`<h2>Les cartes</h2>${NO_PRESSURE}`, deck.cards.map((c) => flashcard(c)).join('')) : `<section class="card stack tight"><h2>Les cartes</h2><p>Ce kata n'a pas encore de cartes pour réviser.</p></section>`}`;
 }
 
-/** Toutes les cartes, une thématique à la fois (les branches de l'arbre). */
+/**
+ * Toutes les cartes, une thématique à la fois (les branches de l'arbre). Dans <noscript>, elles ne pèsent rien pour le
+ * navigateur tant que cartes.js n'ouvre pas leur thématique, et se lisent toutes sans JavaScript.
+ */
 export function flashcardsPage(ctx: SiteContext): string {
   const topics = ctx.branches
     .map((branch) => ({
@@ -302,7 +305,7 @@ export function flashcardsPage(ctx: SiteContext): string {
   const total = topics.reduce((n, t) => n + t.cards.length, 0);
   return `<div class="stack tight"><h1>Flashcards</h1><p class="lead">${plural(total, 'carte')}, rangées par thématique.</p></div>
 <section class="card stack" style="padding:20px;gap:14px" data-topics hidden><h2 style="font-size:24px">Choisis une thématique</h2><div class="picker" role="group" aria-label="Thématiques">${topics.map(({ branch: b, cards }, i) => `<button type="button" data-topic-pick="${b.id}" aria-pressed="${i === 0}">${sprite(`motif-${b.motif}`, 72)}<span>${esc(b.title)}</span><span class="small mut">${plural(cards.length, 'carte')}</span></button>`).join('')}</div></section>
-${cardReader(NO_PRESSURE, topics.map(({ branch: b, cards }) => `<section class="topic" data-topic="${b.id}"><h2>${esc(b.title)}</h2>${cards.map(({ card, kata }) => flashcard(card, kata)).join('')}</section>`).join(''))}`;
+${cardReader(NO_PRESSURE, topics.map(({ branch: b, cards }) => `<noscript data-topic-cards="${b.id}"><section class="topic" data-topic="${b.id}"><h2>${esc(b.title)}</h2>${cards.map(({ card, kata }) => flashcard(card, kata)).join('')}</section></noscript>`).join(''))}`;
 }
 
 /* ---------- Pages simples ---------- */

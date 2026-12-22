@@ -1,5 +1,5 @@
-@font-face{font-family:Lexend;font-weight:100 900;font-display:swap;src:url(fonts/lexend.woff2) format('woff2')}
-@font-face{font-family:'JetBrains Mono';font-weight:100 800;font-display:swap;src:url(fonts/jetbrains-mono.woff2) format('woff2')}
+@font-face{font-family:Lexend;font-weight:400 700;font-display:swap;src:url(fonts/lexend.woff2) format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-weight:400 700;font-display:swap;src:url(fonts/jetbrains-mono.woff2) format('woff2')}
 
 /* Trois thèmes : Soleil couchant (défaut), Sakura, Nuit au dojo */
 :root,[data-theme=couchant]{--bg:#ffc48f;--soft:#ffab73;--mut:#6b2c22;--s1:#ffd9a0;--s2:#ffe3b8;--s3:#fff0d2;--h1:#f79a77;--h2:#dd6f63;--fl:#b9713a;--fl2:#7d4420;--l1:#f6dcc6;--l2:#e6bf9f;--l3:#d3a07c;--l4:#c08a66;--l5:#9c6545;--link:#8a2318;--us:#b8371f;--act:#3a0c22;--onact:#fff;--ink:#3a0c22;--card:#fff;--hover:#3a0c22;--strip:#e3a766;--disc:#fbeee2;--code:#fff1e2}
@@ -51,6 +51,10 @@ main{display:flex;flex-direction:column;gap:28px}
 .swatch.nuit{background:#1b2547;border-color:#8ea2e6}
 footer{display:flex;flex-wrap:wrap;gap:0 24px;font-size:14px}
 footer a{display:inline-flex;align-items:center;min-height:44px}
+.eco{gap:10px;color:var(--ink);text-decoration:none}
+.eco:hover{color:var(--ink);text-decoration:underline}
+.eco span:first-child{display:flex;align-items:center;gap:10px;height:32px;padding:0 5px 0 14px;border-radius:16px;background:var(--card);font-size:13px}
+.eco b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;color:#000;font-size:12px}
 
 /* Briques communes */
 .card{background:var(--card);padding:24px;min-width:0}

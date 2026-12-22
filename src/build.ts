@@ -1,6 +1,7 @@
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { loadReferenceData } from './data.ts';
+import { fetchGrade } from './ecoindex.ts';
 import { fetchIssues } from './github.ts';
 import { page, type PageOptions } from './render/layout.ts';
 import {
@@ -16,6 +17,7 @@ const PITCH = 'Un arbre par personne, qui pousse à chaque kata du midi à Coda.
 const data = await loadReferenceData();
 const { requests, warnings } = classifyIssues(await fetchIssues(), data);
 const people = computePeople(enroll(data.participants, requests), requests, data.branches, data.katas);
+const ecoindex = await fetchGrade();
 const today = process.env.TODAY ?? parisDay(new Date());
 const ctx: SiteContext = {
   ...data,
@@ -30,7 +32,7 @@ function write(path: string, content: string) {
   writeFileSync(file, content);
 }
 /** Écrit une page : « katas/ » → dist/katas/index.html. */
-const html = (o: PageOptions) => write(o.path.endsWith('.html') ? o.path : `${o.path}index.html`, page(o));
+const html = (o: PageOptions) => write(o.path.endsWith('.html') ? o.path : `${o.path}index.html`, page({ ...o, ecoindex }));
 
 rmSync(OUT, { recursive: true, force: true });
 cpSync('assets', join(OUT, 'assets'), { recursive: true });

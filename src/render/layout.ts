@@ -1,4 +1,5 @@
 import { BASE, KATAS_REPO_URL, REPO_URL, SITE_URL, SOCIAL_IMAGE } from '../config.ts';
+import { ecoindexUrl, type Grade } from '../ecoindex.ts';
 import { esc } from '../text.ts';
 import { spriteSheet } from './sprites.ts';
 
@@ -14,6 +15,8 @@ export interface PageOptions {
   /** Personne à qui appartient la page : la navigation « Mon… » y reste tant qu'aucun arbre n'est retenu. */
   person?: string;
   scripts?: string[];
+  /** Note EcoIndex de l'accueil, affichée en pied de page. */
+  ecoindex?: Grade;
 }
 
 export const THEMES = [
@@ -59,6 +62,13 @@ function header(o: PageOptions): string {
 </header>`;
 }
 
+/** Couleurs officielles d'EcoIndex ; la lettre est noire pour rester lisible sur chacune. */
+const GRADES: Record<Grade, string> = { A: '#349a47', B: '#51b84b', C: '#cadb2a', D: '#f6eb15', E: '#fecd06', F: '#f99839', G: '#ed2124' };
+
+/** Le badge EcoIndex, sans script ni image : la note est lue à la construction du site. */
+const ecoBadge = (grade?: Grade) =>
+  `<a class="eco" href="${esc(ecoindexUrl)}"><span>Ecoindex<b style="background:${grade ? GRADES[grade] : '#c4c4c4'}" aria-hidden="true">${grade ?? '?'}</b></span><span class="sr">${grade ? `, note ${grade} pour la page d'accueil` : ', page d\'accueil non mesurée'}</span></a>`;
+
 /** Espaces insécables du français, dans le texte seulement (ni balises, ni code, ni scripts). */
 export const typography = (html: string) =>
   html
@@ -71,7 +81,7 @@ export function page(o: PageOptions): string {
 <main id="contenu">
 ${o.body}
 </main>
-<footer><a href="${BASE}regles/">Comment jouer</a><a href="${BASE}regles/#ce-qui-est-public">Ce qui est public</a><a href="${KATAS_REPO_URL}">coda-katas</a><a href="${REPO_URL}">Code du site</a></footer>`);
+<footer><a href="${BASE}regles/">Comment jouer</a><a href="${BASE}regles/#ce-qui-est-public">Ce qui est public</a><a href="${KATAS_REPO_URL}">coda-katas</a><a href="${REPO_URL}">Code du site</a>${ecoBadge(o.ecoindex)}</footer>`);
   return `<!doctype html>
 <html lang="fr" data-theme="couchant">
 <head>

@@ -29,6 +29,15 @@ npm run test:a11y                 # accessibilité, dans un vrai navigateur
 
 La CI le lance à chaque push. **Des tests verts ne valent pas une déclaration de conformité** : une partie des critères RGAA se juge à la main (pertinence des alternatives, lecteur d'écran, etc.).
 
+## Écoconception (RGESN)
+
+- **Rien ne vient d'ailleurs** : ni traceur, ni police ou script tiers. Le badge EcoIndex du pied de page est du HTML ; sa note, celle de la dernière mesure de l'accueil, est lue à la construction du site.
+- **Peu à charger** : polices réduites aux graisses utilisées (400 à 700), dessins tracés par leur contour, cartes de révision ouvertes une thématique à la fois.
+- **Peu à reconstruire** : un commentaire qui ne dit pas « corrigé », le README ou les tests ne relancent pas la mise en ligne.
+- **Un budget par page**, vérifié par `npm run test:a11y` (`tests/a11y/sobriete.a11y.ts`) : 7 requêtes, 75 Ko compressés, 600 éléments.
+
+Pour mettre la note à jour, mesurer l'adresse du site sur [ecoindex.fr](https://www.ecoindex.fr) : elle apparaît à la construction suivante, au plus tard la nuit d'après. Tant qu'il n'y a pas de mesure, le badge affiche « ? ».
+
 ## Mise en ligne (une seule fois)
 
 1. Créer le dépôt **public** `Coda-Dijon/codama` et y pousser ce dossier sur `main`. Un autre nom fonctionne aussi : lancer alors `GITHUB_REPOSITORY=owner/nom npm run gen:issue-form` et commiter.
