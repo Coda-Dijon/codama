@@ -52,3 +52,59 @@ describe.each(trees)('%s', (_, tree) => {
     expect(smallTree(tree, 'alice')).toBe(smallTree(tree, 'alice'));
   });
 });
+
+/* ---------- Les animaux ---------- */
+
+type Box = [x: number, y: number, width: number, height: number];
+const overlap = (a: Box, b: Box) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
+/** Zones cliquables des animaux, par branche : elles épousent leur dessin. */
+const animalsOf = (svg: string) =>
+  [...svg.matchAll(/<g data-branch="([^"]+)">(.*?)<\/g>/g)].flatMap(([, id, body]) =>
+    [...body!.matchAll(/<rect class="animal" x="([-\d.]+)" y="([-\d.]+)" width="([\d.]+)" height="([\d.]+)"/g)].map((m) => ({ id: id!, box: m.slice(1).map(Number) as Box })));
+/** Textes des branches (largeur estimée, par excès), affichés de chaque côté. */
+const namesOf = (svg: string) =>
+  [...svg.matchAll(/<g data-branch="[^"]+">(.*?)<\/g>/g)].flatMap(([, body]) =>
+    [...body!.matchAll(/<text x="([-\d.]+)" y="([-\d.]+)" font-size="([\d.]+)"[^>]*text-anchor="(\w+)">(.*?)<\/text>/g)].map(([, x, y, size, anchor, name]): Box => {
+      const width = name!.length * +size! * 0.62;
+      return [anchor === 'end' ? +x! - width : +x!, +y! - +size!, width, +size! * 1.2];
+    }));
+/** Rectangles peints d'une couleur : celles des fleurs et des fruits ne servent qu'à eux. */
+const rects = (svg: string, color: string) =>
+  [...(svg.match(new RegExp(`<path fill="${color}" d="([^"]*)"`))?.[1] ?? '').matchAll(/M(-?\d+) (-?\d+)h(\d+)v(\d+)/g)].map((m) => m.slice(1).map(Number) as Box);
+const motifsOf = (svg: string) => [...svg.matchAll(/<use href="#motif-([^"]+)"/g)].map((m) => m[1]!);
+const withMotif = (tree: Tree, motif: string, only?: string): Tree =>
+  ({ ...tree, branches: tree.branches.map((b) => (only && b.branch.id !== only ? b : { ...b, branch: { ...b.branch, motif } })) });
+
+describe.each(trees)('animaux : %s', (_, tree) => {
+  const svg = draw(tree);
+  const animals = animalsOf(svg);
+  const boxes = animals.map((a) => a.box);
+
+  it('un animal par branche ouverte, aucun ailleurs', () =>
+    expect(animals.map((a) => a.id)).toEqual(tree.branches.filter((b) => b.degree).map((b) => b.branch.id)));
+  it('ils restent entre x = 48 et x = 292, et dans le cadre', () => {
+    const top = Number(svg.match(/viewBox="0 (-?\d+)/)![1]);
+    expect(boxes.filter(([x, y, w]) => x < 48 || x + w > 292 || y < top + 2)).toEqual([]);
+  });
+  it('ils ne couvrent ni étiquette, ni nom de branche, ni plaque, ni autre animal', () => {
+    const plaques = [...svg.matchAll(/<rect class="plaque" x="([-\d]+)" y="([-\d]+)"/g)].map((m): Box => [+m[1]!, +m[2]!, 7, 7]);
+    expect(plaques).toHaveLength(boxes.length);
+    const obstacles = [...tagsOf(svg), ...namesOf(svg), ...plaques];
+    expect(boxes.flatMap((a, i) => [...obstacles, ...boxes.slice(i + 1)].filter((b) => overlap(a, b)).map((b) => [a, b]))).toEqual([]);
+  });
+  it('ils ne couvrent ni fleur ni fruit', () => {
+    const parts = [...rects(svg, '#ff5c93'), ...rects(svg, '#e8301f')];
+    expect(parts.length > 0).toBe(Object.values(tree.katas).some((k) => k !== 'leaf'));
+    expect(boxes.flatMap((a) => parts.filter((b) => overlap(a, b)))).toEqual([]);
+  });
+  it('chaque animal est le motif de sa branche', () =>
+    expect(motifsOf(svg)).toEqual(tree.branches.filter((b) => b.degree).map((b) => b.branch.motif)));
+});
+
+it('changer le motif d\'une branche change son animal, et lui seul', () => {
+  const before = draw(full.tree);
+  const after = draw(withMotif(full.tree, 'grenouille', 'sql'));
+  const motifs = data.branches.map((b) => b.motif);
+  expect(motifsOf(before)).toEqual(motifs);
+  expect(motifsOf(after)).toEqual(data.branches.map((b) => (b.id === 'sql' ? 'grenouille' : b.motif)));
+});

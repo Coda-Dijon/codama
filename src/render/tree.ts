@@ -4,7 +4,7 @@ import { kataUrl } from '../config.ts';
 import { esc, plural } from '../text.ts';
 import type { BranchState, Degree, GrowthKind, Kata, Tree } from '../types.ts';
 import { Canvas, smooth } from './pixel.ts';
-import { kodamaId, sprites } from './sprites.ts';
+import { type Grid, kodamaId, sprites } from './sprites.ts';
 
 const BARK = { o: '#8a3a4c', '+': '#b0596a', '#': '#5e1f33' };
 const GREENS = [
@@ -41,9 +41,15 @@ const [SOIL, TOP] = [170, 38];
 const SLOTS = [146, 136, 118, 104, 86, 74, 58, 46];
 /** Nuages et étiquettes restent entre ces limites : au-delà, ce sont les noms des branches. */
 const [LEFT, RIGHT] = [48, 292];
-/** Place prise au-dessus d'une branche par son nuage, et dessous jusqu'à sa première rangée d'étiquettes. */
+/** Place prise, au moins, au-dessus d'une branche par son nuage, et dessous jusqu'à sa première rangée d'étiquettes. */
 const [ABOVE, BELOW] = [15, 5];
 const [TAG, ROW] = [6.4, 7];
+/** Taille des animaux sur l'arbre, par rapport à leur motif de 20 × 18 px. */
+const ANIMAL = 2 / 3;
+/** L'animal mord un peu sur le dernier nuage, et la branche dépasse un peu sous lui. */
+const [BITE, BEYOND] = [2, 2];
+/** Hauteur d'un nuage au-dessus du bois. */
+const CLOUD = 12;
 
 const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n));
 /** Tirage stable : le même pixel donne toujours la même réponse. */
@@ -71,9 +77,38 @@ interface BranchPlan {
   y: number;
   clouds: { kata: string; x: number }[];
   cloudWidth: number;
-  buds: number[];
+  buds: Spot[];
+  flowers: Spot[];
+  /** Bord gauche et haut du dessin de l'animal, sans les marges vides de son motif. Aucun sur une branche à ouvrir. */
+  animal?: Spot & Animal;
   tip: number;
   tags: Tag[];
+}
+/** Un point du dessin ; `y` se compte depuis la hauteur de la branche, qui n'est connue qu'après `spread`. */
+interface Spot {
+  x: number;
+  y: number;
+}
+interface Animal {
+  margin: Spot; // marges vides du motif, à gauche et en haut
+  width: number;
+  height: number;
+  paws: number[]; // colonnes de la dernière ligne
+}
+
+/** Les mesures d'un motif sur l'arbre, sans ses marges vides : sa largeur et le bas de ses pattes varient d'un animal à l'autre. */
+function animalOf({ rows }: Grid): Animal {
+  const columns = (row: string) => [...row].flatMap((ch, x) => (ch === '.' ? [] : [x]));
+  const filled = rows.flatMap((row, y) => (columns(row).length ? [y] : []));
+  const xs = rows.flatMap(columns);
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), filled[0]!, filled.at(-1)!];
+  return {
+    // Dans `rows`, le motif commence à la colonne 4.
+    margin: { x: (x0 - 4) * ANIMAL, y: y0 * ANIMAL },
+    width: (x1 - x0 + 1) * ANIMAL,
+    height: (y1 - y0 + 1) * ANIMAL,
+    paws: columns(rows[y1]!).map((x) => (x + 0.5 - x0) * ANIMAL),
+  };
 }
 
 /** Étiquettes sous leur nuage : chacune prend la première rangée libre, quitte à s'écarter un peu du tronc. */
@@ -97,8 +132,8 @@ function placeTags(clouds: BranchPlan['clouds'], names: Map<string, string>, lef
 }
 const labelRows = (b: { tags: Tag[] }) => Math.max(1, ...b.tags.map((t) => t.row + 1));
 
-/** Place les nuages, les bourgeons et les étiquettes d'une branche, en partant du tronc. */
-function plan(state: BranchState, slot: number, vigour: number, names: Map<string, string>): BranchPlan {
+/** Place les nuages, l'animal, les bourgeons et les étiquettes d'une branche, en partant du tronc. */
+function plan(state: BranchState, slot: number, vigour: number, names: Map<string, string>, katas: Tree['katas']): BranchPlan {
   const left = slot % 2 === 0;
   const out = left ? -1 : 1;
   const base = SLOTS[slot]!;
@@ -109,17 +144,54 @@ function plan(state: BranchState, slot: number, vigour: number, names: Map<strin
 
   const count = state.done.length;
   const cloudWidth = count > 3 ? 30 : count === 3 ? 34 : 40;
-  const tail = state.todo.length * 4 + 2;
+  const animal = count ? animalOf(sprites.motifs[state.branch.motif]!) : undefined;
+  // Au-delà de 3 katas, la largeur manque : l'animal s'assoit sur le dernier nuage au lieu de se poser au bout.
+  const seated = count > 3;
+  const tail = animal && !seated ? Math.ceil(animal.width) - BITE + BEYOND : 2;
   const room = Math.abs((left ? LEFT : RIGHT) - edge) - tail;
   const step = count > 1 ? Math.min(38, (room - cloudWidth) / (count - 1)) : 0;
   const clouds = state.done.map((kata, i) => ({ kata, x: Math.round(edge + out * (cloudWidth / 2 + i * step)) }));
-  const foliage = count ? clouds.at(-1)!.x + out * (cloudWidth / 2 - 2) : edge;
-  const buds = state.todo.map((_, i) => (count ? foliage + out * (4 + i * 4) : edge + out * Math.round(8 + (i * 22) / Math.max(1, state.todo.length - 1))));
-  const tip = count ? foliage + out * (state.todo.length * 4 + 1) : edge + out * 32;
+  const root = Math.round(trunkX(base));
+  const end = count ? clouds.at(-1)!.x + out * (cloudWidth / 2) : edge;
+  const tip = !animal ? edge + out * 32 : end + out * (seated ? 1 : tail);
   // Près du tronc, la place est à la plaque de degré.
   const [min, max] = left ? [LEFT, edge - 9] : [edge + 9, RIGHT];
-  return { state, left, root: Math.round(trunkX(base)), edge, y: base, clouds, cloudWidth, buds, tip, tags: placeTags(clouds, names, left, min, max) };
+  const b: BranchPlan = { state, left, root, edge, y: base, clouds, cloudWidth, buds: [], flowers: [], tip, tags: placeTags(clouds, names, left, min, max) };
+  if (!animal) {
+    b.buds = state.todo.map((_, i) => {
+      const x = edge + out * Math.round(8 + (i * 22) / Math.max(1, state.todo.length - 1));
+      return { x, y: -rise(b, x) - 3 };
+    });
+    return b;
+  }
+
+  // Le bord intérieur de l'animal : à cheval sur la fin du nuage, ou assis sur sa dernière bosse.
+  const inner = seated ? end - out * Math.max(animal.width + 1, cloudWidth * 0.23 + animal.width / 2) : end - out * BITE;
+  const x = left ? inner - animal.width : inner;
+  const crest = silhouette(padsOf(b, 0));
+  const ground = (px: number) => (seated ? crest.get(px)?.[0] ?? -rise(b, px) : -rise(b, px));
+  // Toutes les pattes touchent : on descend jusqu'à la plus basse des surfaces qu'elles couvrent.
+  const y = Math.max(...animal.paws.map((p) => ground(Math.floor(x + p)))) - animal.height;
+  b.animal = { ...animal, x, y };
+
+  // Une fleur sous un animal assis s'ouvre juste sous ses pattes.
+  const hidden = (at: number) => seated && at + 3 > x && at - 2 < x + animal.width;
+  b.flowers = clouds.filter((c) => katas[c.kata] === 'flower').map((c) => ({ x: c.x, y: Math.max(-rise(b, c.x) - 11, hidden(c.x) ? Math.ceil(y + animal.height) : -Infinity) }));
+
+  // Les bourgeons se partagent la crête, du tronc jusqu'à l'animal : ni sur une fleur, ni dans un creux entre deux nuages.
+  const span = Math.abs(inner - edge) - 4;
+  for (const i of state.todo.keys()) {
+    const ideal = Math.round(edge + out * (2 + ((i + 0.5) * span) / state.todo.length));
+    const near = [...crest.keys()].filter((px) => Math.abs(px - ideal) < 10 && (inner - px) * out > 2).sort((p, q) => Math.abs(p - ideal) - Math.abs(q - ideal) || p - q);
+    const free = near.filter((px) => !b.flowers.some((f) => Math.abs(f.x - px) < 4) && !b.buds.some((o) => Math.abs(o.x - px) < 4));
+    const at = free.find((px) => crest.get(px)![0] <= -7) ?? free[0] ?? ideal;
+    b.buds.push({ x: at, y: (crest.get(at)?.[0] ?? 0) - 3 });
+  }
+  return b;
 }
+
+/** Hauteur réelle d'une branche : son nuage, ses bourgeons, et surtout son animal. */
+const above = (b: BranchPlan) => Math.max(ABOVE, ...b.buds.map((p) => 1 - p.y), b.animal ? Math.ceil(1 - b.animal.y) : 0);
 
 /** Écarte les branches dont les étiquettes prennent plusieurs rangées : tout ce qui est au-dessus remonte. */
 function spread(plans: BranchPlan[]) {
@@ -127,14 +199,14 @@ function spread(plans: BranchPlan[]) {
   plans.forEach((b, k) => {
     const below = BELOW + labelRows(b) * ROW;
     const under = plans[k - 2];
-    b.y = Math.min(SLOTS[k]! - lift, under ? under.y - ABOVE - below : 158 - below);
+    b.y = Math.min(SLOTS[k]! - lift, under ? under.y - above(under) - below : 158 - below);
     lift = SLOTS[k]! - b.y;
   });
   return lift;
 }
 
 /** La branche se relève un peu vers le bout. */
-const rise = (b: BranchPlan, x: number) => Math.round(2.4 * clamp((x - b.root) / (b.tip - b.root || 1), 0, 1) ** 2);
+const rise = (b: Pick<BranchPlan, 'root' | 'tip'>, x: number) => Math.round(2.4 * clamp((x - b.root) / (b.tip - b.root || 1), 0, 1) ** 2);
 
 function drawBranch(c: Canvas, b: BranchPlan, vigour: number) {
   const length = Math.abs(b.tip - b.root);
@@ -154,22 +226,35 @@ interface Pad {
   height: number;
 }
 
-/** Un nuage de feuillage : des coussins bosselés réunis en une seule masse, éclairée en haut à gauche. */
-function drawCloud(c: Canvas, pads: Pad[]) {
+/** Les coussins du feuillage d'une branche posée à la hauteur `y`. */
+const padsOf = (b: BranchPlan, y: number): Pad[] => b.clouds.map(({ x }) => ({ x, y: y - rise(b, x) + 1, width: b.cloudWidth, height: CLOUD }));
+
+const BUMPS = [[-0.52, 0.72, 0.48], [0.02, 1, 0.5], [0.55, 0.68, 0.45]] as const;
+
+/** Le contour d'un nuage : pour chaque colonne, son premier pixel et celui qui suit le dernier. */
+function silhouette(pads: Pad[]): Map<number, [number, number]> {
   const columns = new Map<number, [number, number]>();
-  const shine: [number, number][] = [];
   for (const { x, y, width, height } of pads) {
-    const bumps = [[-0.52, 0.72, 0.48], [0.02, 1, 0.5], [0.55, 0.68, 0.45]] as const;
     const half = width / 2;
     for (let px = Math.ceil(x - half); px < x + half; px++) {
       const u = (px + 0.5 - x) / half;
-      const dome = Math.max(0.3, ...bumps.map(([at, tall, wide]) => tall * Math.sqrt(Math.max(0, 1 - ((u - at) / wide) ** 2))));
+      const dome = Math.max(0.3, ...BUMPS.map(([at, tall, wide]) => tall * Math.sqrt(Math.max(0, 1 - ((u - at) / wide) ** 2))));
       const top = Math.round(y - height * dome);
       const bottom = Math.round(y - 3 * Math.abs(u) ** 5);
       const old = columns.get(px);
       columns.set(px, old ? [Math.min(old[0], top), Math.max(old[1], bottom)] : [top, bottom]);
     }
-    for (const [at, tall, wide] of bumps.slice(0, 2)) {
+  }
+  return columns;
+}
+
+/** Un nuage de feuillage : des coussins bosselés réunis en une seule masse, éclairée en haut à gauche. */
+function drawCloud(c: Canvas, pads: Pad[]) {
+  const columns = silhouette(pads);
+  const shine: [number, number][] = [];
+  for (const { x, y, width, height } of pads) {
+    const half = width / 2;
+    for (const [at, tall, wide] of BUMPS.slice(0, 2)) {
       const cx = Math.round(x + (at - wide * 0.3) * half);
       const cy = Math.round(y - height * tall * 0.86) + 1;
       const w = Math.round(width * wide * 0.2);
@@ -190,18 +275,18 @@ function drawCloud(c: Canvas, pads: Pad[]) {
 
 function drawFoliage(c: Canvas, b: BranchPlan, katas: Tree['katas']) {
   const foot = (x: number) => b.y - rise(b, x);
-  if (b.clouds.length) drawCloud(c, b.clouds.map(({ x }) => ({ x, y: foot(x) + 1, width: b.cloudWidth, height: 12 })));
+  if (b.clouds.length) drawCloud(c, padsOf(b, b.y));
+  b.buds.forEach(({ x, y }) => c.stamp(x - (b.left ? 1 : 0), b.y + y, BUD, BUD_COLORS, b.left));
+  for (const { x, y } of b.flowers) {
+    c.stamp(x - 2, b.y + y, FLOWER, BLOOM);
+    if (b.clouds.length < 4) c.stamp(x + 8, b.y + y + 4, SMALL_FLOWER, BLOOM);
+  }
   for (const { kata, x } of b.clouds) {
-    if (katas[kata] === 'flower') {
-      c.stamp(x - 2, foot(x) - 11, FLOWER, BLOOM);
-      if (b.clouds.length < 4) c.stamp(x + 8, foot(x) - 7, SMALL_FLOWER, BLOOM);
-    }
     if (katas[kata] === 'fruit') {
       c.stamp(x - 2, foot(x) - 1, APPLE, FRUIT);
       if (b.clouds.length < 4) c.stamp(x - 11, foot(x) - 2, APPLE, FRUIT);
     }
   }
-  b.buds.forEach((x) => c.stamp(x - (b.left ? 1 : 0), foot(x) - 3, BUD, BUD_COLORS, b.left));
 }
 
 function drawTrunk(c: Canvas, top: number, vigour: number, original: (y: number) => number) {
@@ -245,19 +330,43 @@ function kataLinks(b: BranchPlan, tree: Tree, titles: Map<string, string>): stri
   const wide = spacing(b.clouds.map((p) => p.x), b.cloudWidth);
   const done = b.clouds.map(({ kata, x }) => {
     const tag = b.tags.find((t) => t.kata === kata)!;
-    return link(kata, 'done', DONE[tree.katas[kata]!], zone(x - wide / 2, b.y - rise(b, x) - 12, wide, 14) + zone(tag.x, b.y + BELOW + tag.row * ROW, tag.width, TAG));
+    // Un animal assis garde son propre clic : la zone du nuage commence sous ses pattes.
+    const bottom = b.y - rise(b, x) + 2;
+    const seat = b.animal && b.clouds.length > 3 && x + wide / 2 > b.animal.x && x - wide / 2 < b.animal.x + b.animal.width;
+    const top = seat ? Math.max(bottom - 14, Math.ceil(b.y + b.animal!.y + b.animal!.height)) : bottom - 14;
+    return link(kata, 'done', DONE[tree.katas[kata]!], zone(x - wide / 2, top, wide, bottom - top) + zone(tag.x, b.y + BELOW + tag.row * ROW, tag.width, TAG));
   });
-  const narrow = spacing(b.buds, 8);
-  const todo = b.buds.map((x, i) => link(b.state.todo[i]!, 'todo', 'à explorer', zone(x + 0.5 - narrow / 2, b.y - rise(b, x) - 7, narrow, 11)));
+  // Sur un nuage, les bourgeons ne sont pas à écart constant : le plus petit décide.
+  const gaps = b.animal ? b.buds.slice(1).map((p, i) => Math.abs(p.x - b.buds[i]!.x)) : [];
+  const narrow = Math.min(spacing(b.buds.map((p) => p.x), 8), ...gaps);
+  // Sur un nuage, la zone d'un bourgeon s'arrête à la crête : dessous, on clique sur le kata pratiqué.
+  const [over, tall] = b.clouds.length ? [3, 7] : [4, 11];
+  const todo = b.buds.map(({ x, y }, i) => link(b.state.todo[i]!, 'todo', 'à explorer', zone(x + 0.5 - narrow / 2, b.y + y - over, narrow, tall)));
   return [...done, ...todo].join('');
 }
+
+/** Un chiffre court : le SVG n'a pas besoin de plus de deux décimales. */
+const short = (n: number) => +n.toFixed(2);
+
+/** L'animal, trop petit pour la grille de pixels de l'arbre : c'est le symbole de son motif, réduit. */
+const drawAnimal = ({ animal, y, state }: BranchPlan) =>
+  animal ? `<use href="#motif-${state.branch.motif}" x="${short(animal.x - animal.margin.x)}" y="${short(y + animal.y - animal.margin.y)}" width="${short(20 * ANIMAL)}" height="${short(18 * ANIMAL)}"/>` : '';
+
+/** À la souris, l'animal et la plaque ouvrent le détail de leur branche, comme son nom. */
+function branchZones(b: BranchPlan): string {
+  if (!b.animal) return '';
+  const zone = (name: string, x: number, y: number, width: number, height: number) =>
+    `<rect class="${name}" x="${short(x)}" y="${short(y)}" width="${short(width)}" height="${short(height)}" fill="none" pointer-events="all"/>`;
+  return zone('animal', b.animal.x, b.y + b.animal.y, b.animal.width, b.animal.height) + zone('plaque', plaqueX(b), b.y + 3, 7, 7);
+}
+const plaqueX = (b: BranchPlan) => (b.left ? b.edge - 7 : b.edge + 1);
 
 export function bigTree(tree: Tree, katas: Kata[], label: string): string {
   const names = new Map(katas.map((k) => [k.id, k.short]));
   const titles = new Map(katas.map((k) => [k.id, k.title]));
   const count = tree.branches.filter((b) => b.degree > 0).length;
   const vigour = vigourOf(count);
-  const plans = tree.branches.map((state, slot) => plan(state, slot, vigour, names));
+  const plans = tree.branches.map((state, slot) => plan(state, slot, vigour, names, tree.katas));
   const lift = spread(plans);
   const young = count < 3;
   // Un jeune arbre n'a que ses branches ouvertes ; les huit noms restent écrits de chaque côté.
@@ -278,7 +387,7 @@ export function bigTree(tree: Tree, katas: Kata[], label: string): string {
     const crown = Math.round(trunkX(Math.max(TOP, original(top))));
     drawCloud(c, [[-9, 3, 22, 8], [10, 3, 22, 8], [0, 0, 28, 11]].map(([x, y, width, height]) => ({ x: crown + x!, y: top + y!, width: width!, height: height! })));
     drawn.forEach((b) => drawFoliage(c, b, tree.katas));
-    drawn.forEach((b) => b.state.degree && c.stamp(b.left ? b.edge - 7 : b.edge + 1, b.y + 3, PLAQUE, { r: '#d93a2b', K: '#3a0c22', ...PLAQUE_COLORS[b.state.degree] }));
+    drawn.forEach((b) => b.state.degree && c.stamp(plaqueX(b), b.y + 3, PLAQUE, { r: '#d93a2b', K: '#3a0c22', ...PLAQUE_COLORS[b.state.degree] }));
   } else {
     c.stamp(166, SOIL - 11, SPROUT, SPROUT_COLORS);
   }
@@ -299,12 +408,12 @@ export function bigTree(tree: Tree, katas: Kata[], label: string): string {
     const y = b.y - 14;
     const total = b.state.done.length + b.state.todo.length;
     words.push(
-      `<g data-branch="${b.state.branch.id}">${text(x, y, 5.2, anchor, b.state.branch.title, 700)}${text(x, y + 5.2, 3.9, anchor, DEGREES[b.state.degree])}${text(x, y + 10, 3.9, anchor, `${b.state.done.length} sur ${total}`)}</g>`,
+      `<g data-branch="${b.state.branch.id}">${text(x, y, 5.2, anchor, b.state.branch.title, 700)}${text(x, y + 5.2, 3.9, anchor, DEGREES[b.state.degree])}${text(x, y + 10, 3.9, anchor, `${b.state.done.length} sur ${total}`)}${branchZones(b)}</g>`,
     );
   }
   // Au-dessus de la cime, la scène a déjà un peu de ciel : le cadre ne grandit que de ce qui manque.
-  const sky = Math.max(0, lift - 14);
-  return `<svg class="tree" viewBox="0 ${-sky} 340 ${204 + sky}" role="group" aria-label="${esc(label)}"><use href="#bg-scene" width="340" height="204"/><g shape-rendering="crispEdges">${c.toSvg()}</g><g aria-hidden="true"><g class="tags">${cards.join('')}</g><g class="words">${words.join('')}</g></g><g class="links">${count ? drawn.map((b) => kataLinks(b, tree, titles)).join('') : ''}</g></svg>`;
+  const sky = Math.max(0, lift - 14, ...drawn.map((b) => (b.animal ? Math.ceil(4 - b.y - b.animal.y) : 0)));
+  return `<svg class="tree" viewBox="0 ${-sky} 340 ${204 + sky}" role="group" aria-label="${esc(label)}"><use href="#bg-scene" width="340" height="204"/><g shape-rendering="crispEdges">${c.toSvg()}</g>${drawn.map(drawAnimal).join('')}<g aria-hidden="true"><g class="tags">${cards.join('')}</g><g class="words">${words.join('')}</g></g><g class="links">${count ? drawn.map((b) => kataLinks(b, tree, titles)).join('') : ''}</g></svg>`;
 }
 
 /** Vignette de la forêt : un bonsaï miniature, un nuage par branche ouverte, plus large avec ses katas. */

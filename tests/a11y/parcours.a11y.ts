@@ -78,6 +78,20 @@ test('Arbre : nuage, étiquette et bourgeon mènent à la page du kata, à la so
   await expect(page).toHaveURL('/katas/gilded-rose/');
 });
 
+test("Arbre : à la souris, l'animal, la plaque et le nom d'une branche ouvrent son détail, sans nouvel arrêt au clavier", async ({ page }) => {
+  await page.goto('/arbre/ines/');
+  const tree = page.locator('[data-panel=pousse]:visible .tree');
+  for (const branch of ['sql', 'algorithmique']) { // un animal posé sur le bois, un autre assis sur un nuage
+    for (const zone of ['.animal', '.plaque', 'text >> nth=0']) {
+      await page.locator('[data-show=branche-http]').click();
+      await expect(page.locator(`#branche-${branch}`)).toBeHidden();
+      await tree.locator(`[data-branch=${branch}]`).locator(zone).click();
+      await expect(page.locator(`#branche-${branch}`)).toBeVisible();
+    }
+  }
+  await expect(tree.locator('[data-branch] :is(a, button, [tabindex])')).toHaveCount(0);
+});
+
 test('Mon arbre retenu : visite d\'un autre arbre et catalogue personnel', async ({ page }) => {
   await remember(page, { 'codama:me': 'ines' });
   await page.goto('/arbre/aya/');
