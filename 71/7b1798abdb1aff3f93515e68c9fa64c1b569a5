@@ -1,0 +1,46 @@
+assets/jeu/cartouche.js
+  s_44cfeaab4cbe36::t_854f811d97d5db 1,7-11
+tests/profile-badge.test.ts
+  s_44cfeaab4cbe36::t_854f811d97d5db 2,16-18,25-40
+assets/js/app.js
+  s_44cfeaab4cbe36::t_a97d5c69806ae0 72-73,77-79,85-86
+  s_44cfeaab4cbe36::t_854f811d97d5db 71,74-76,80-84
+tests/a11y/parcours.a11y.ts
+  s_44cfeaab4cbe36::t_854f811d97d5db 112,129,132,134,136-140
+  s_44cfeaab4cbe36::t_a97d5c69806ae0 131,133,135,141-147
+src/render/profile-badge.ts
+  s_44cfeaab4cbe36::t_a97d5c69806ae0 2,52-53
+  s_44cfeaab4cbe36::t_854f811d97d5db 10-35,38-39,45,47
+  s_44cfeaab4cbe36::t_fa89418ac25ecd 60
+tests/a11y/jeu.a11y.ts
+  s_44cfeaab4cbe36::t_854f811d97d5db 188,255-269
+  s_44cfeaab4cbe36::t_e72942a1f08666 270-271
+src/render/layout.ts
+  s_44cfeaab4cbe36::t_a97d5c69806ae0 61
+src/build.ts
+  s_44cfeaab4cbe36::t_854f811d97d5db 11,59
+assets/codama.css
+  s_44cfeaab4cbe36::t_a97d5c69806ae0 47-52,205-206
+README.md
+  s_44cfeaab4cbe36::t_a97d5c69806ae0 69
+src/render/pages.ts
+  s_44cfeaab4cbe36::t_854f811d97d5db 204-205
+  s_44cfeaab4cbe36::t_f710bce21a2c25 7
+  s_44cfeaab4cbe36::t_c192a4c715fac9 9,208
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "717b1798abdb1aff3f93515e68c9fa64c1b569a5",
+  "prompts": {},
+  "sessions": {
+    "s_44cfeaab4cbe36": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6e9656cd-c98e-4668-8c7f-f6045bb8049b",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Yoan Thirion <yoan.thirion@gmail.com>"
+    }
+  }
+}
