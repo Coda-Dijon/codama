@@ -1,0 +1,32 @@
+{
+  "mirror": { "kata": "stringcalculator", "extensions": 5 },
+  "katas": {
+    "prime": {"short": "Prime numbers", "languages": ["C"]},
+    "pricing": {"languages": ["C"]},
+    "manhattan-distance": {"short": "Manhattan", "languages": ["C", "JavaScript", "PHP"]},
+    "linq-workshop-kata": {"short": "Collections", "languages": ["C#", "Java", "TypeScript"]},
+    "unit-tests": {"short": "Premiers tests", "languages": ["C#", "Java", "JavaScript", "PHP", "Python"]},
+    "no-more-loops": {"languages": ["Java"]},
+    "les-3-enfants-les-plus-sages": {"short": "3 enfants", "languages": ["SQL"]},
+    "demasquer-l-elfe-malveillant": {"short": "L'elfe", "languages": ["SQL"]},
+    "sql-murder-mystery": {"short": "Murder Mystery", "languages": ["SQL"], "hidden": {"id": "affaire-classee", "name": "Affaire classée", "condition": "Trouver le coupable"}},
+    "coda-buzz": {"languages": ["C"]},
+    "stringcalculator": {"languages": ["C", "JavaScript", "PHP"]},
+    "money-problem": {"languages": ["C#", "Java"], "parts": ["Étape 1", "Étape 2", "Étape 3", "Étape 4", "Étape 5", "Étape 6", "Étape 7", "Étape 8", "Étape 9", "Étape 10", "Étape 11", "Étape 12"]},
+    "algos-avengers": {"short": "Avengers", "languages": ["C", "Java", "JavaScript", "PHP", "TypeScript"], "parts": ["Épisode 0", "Épisode 1", "Épisode 2", "Épisode 2 bis", "Épisode 3", "Épisode 4", "Épisode 5", "Épisode 6", "Épisode 7", "Épisode 8", "Épisode 9", "Épisode 10", "Épisode 11", "Épisode 12", "Épisode 13", "Épisode 14", "Épisode 15"]},
+    "algos-star-wars": {"short": "Algo Wars", "languages": ["C", "Java", "PHP", "TypeScript"], "parts": ["Épisode 0", "Épisode 1", "Épisode 2", "Épisode 3", "Épisode 4", "Épisode 5", "Épisode 6", "Épisode 7", "Épisode 8", "Épisode 9", "Épisode 10"]},
+    "goat-numeral": {"hidden": {"id": "chevre-d-or", "name": "Chèvre d'or", "condition": "Réussir les nombres au-delà de 1 000"}},
+    "diamond-kata": {"short": "Diamond"},
+    "luhn": {"short": "Luhn", "languages": ["C#"]},
+    "watermarking": {"short": "Watermarking"},
+    "doom-fire": {"languages": ["TypeScript"], "hidden": {"id": "37-couleurs", "name": "37 couleurs", "condition": "Voir le feu s'animer dans la page"}},
+    "gilded-rose": {"languages": ["C", "C#", "Java", "PHP", "TypeScript"]},
+    "tell-dont-ask": {"languages": ["C#", "Java", "TypeScript"]},
+    "employee-onboarding": {"short": "Onboarding", "languages": ["C#", "Java", "TypeScript"]},
+    "wtf-http": {"languages": ["TypeScript"], "hidden": {"id": "418", "name": "418", "condition": "Renvoyer le bon code pour une création"}},
+    "zombie-farm": {"short": "Zombies", "languages": ["C#", "Java", "JavaScript", "PHP", "TypeScript"]},
+    "pizzeria-ioc-kata": {"short": "Pizzeria", "languages": ["Java"]},
+    "weather-resilience-kata": {"short": "Météo Express", "languages": ["Java"]},
+    "refactoring-du-bouchonnois": {"short": "Bouchonnois", "languages": ["C#", "Java", "Kotlin"], "parts": ["Étape 1", "Étape 2", "Étape 3", "Étape 4", "Étape 5", "Étape 6", "Étape 7", "Étape 8", "Étape 9", "Étape 10", "Étape 11", "Étape 12"], "hidden": {"id": "bon-chasseur", "name": "Bon chasseur", "condition": "Participer à la dernière étape de l'expédition"}}
+  }
+}

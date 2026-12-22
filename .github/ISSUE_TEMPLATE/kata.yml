@@ -1,0 +1,113 @@
+# Fichier généré par `npm run gen:issue-form` depuis le catalogue : ne pas modifier à la main.
+name: "Déclarer un kata"
+description: "Un kata pratiqué, au midi ou en dehors. Moins d'une minute."
+title: "[Kata] "
+labels: ["⏳ en attente"]
+body:
+  - type: markdown
+    attributes:
+      value: "👀 **Cette déclaration est publique** : ton login, ton arbre, tes badges, ton binôme et ta phrase sont visibles de tous. [Ce qui est public, et comment le retirer](https://coda-dijon.github.io/codama/regles/#ce-qui-est-public)."
+  - type: dropdown
+    id: kata
+    attributes:
+      label: "Kata pratiqué"
+      options:
+        - "Prime numbers"
+        - "Pricing"
+        - "Manhattan Distance"
+        - "Manipuler des collections"
+        - "Écrire ses premiers tests"
+        - "No More Loops"
+        - "Les 3 enfants les plus sages"
+        - "Démasquer l'elfe malveillant"
+        - "SQL Murder Mystery"
+        - "CodaBuzz"
+        - "String Calculator"
+        - "Bowling"
+        - "Mars Rover"
+        - "Yahtzee"
+        - "Money Problem"
+        - "Avengers: CDays"
+        - "Algorithmique Wars"
+        - "Goat Numeral"
+        - "Diamond Kata"
+        - "Algorithme de Luhn"
+        - "Watermarking de texte"
+        - "DOOM Fire"
+        - "Gilded Rose"
+        - "Tell Don't Ask"
+        - "Employee Onboarding"
+        - "curl-quests"
+        - "WTF Wars"
+        - "DDoS Guard"
+        - "L'Élevage de Zombies"
+        - "Pizzeria du Coin"
+        - "Météo Express"
+        - "Refactoring du Bouchonnois"
+    validations:
+      required: true
+  - type: input
+    id: seance
+    attributes:
+      label: "Séance"
+      description: "La date de la séance (AAAA-MM-JJ), ou « hors séance »."
+      placeholder: "2027-01-14"
+    validations:
+      required: false
+  - type: input
+    id: langage
+    attributes:
+      label: "Langage"
+      placeholder: "Java"
+    validations:
+      required: false
+  - type: input
+    id: binome
+    attributes:
+      label: "Binôme"
+      description: "Login GitHub de la ou des personnes avec qui tu as travaillé, sans @. Vide si tu étais seul·e."
+      placeholder: "zoe-dupont"
+    validations:
+      required: false
+  - type: input
+    id: episode
+    attributes:
+      label: "Épisode ou étape"
+      description: "Pour les katas à épisodes ou à étapes."
+      placeholder: "Épisode 3"
+    validations:
+      required: false
+  - type: input
+    id: gestes
+    attributes:
+      label: "Gestes pratiqués"
+      description: "Séparés par des virgules : Petits pas, Page blanche, Sans souris, Sans else, Ping-pong."
+    validations:
+      required: false
+  - type: input
+    id: appris
+    attributes:
+      label: "Une chose apprise"
+      description: "Une phrase, facultative et publique."
+    validations:
+      required: false
+  - type: input
+    id: code
+    attributes:
+      label: "Lien vers ton code"
+      placeholder: "https://github.com/mon-login/mon-kata"
+    validations:
+      required: false
+  - type: dropdown
+    id: promo
+    attributes:
+      label: "Ta promo"
+      description: "Seulement si c'est ta première déclaration : elle vaut inscription."
+      options:
+        - "B1"
+        - "B2"
+        - "B3"
+        - "M1"
+        - "M2"
+    validations:
+      required: false

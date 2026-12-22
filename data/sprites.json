@@ -1,0 +1,1336 @@
+{
+ "motifs": {
+  "baby-steps": {
+   "palette": {
+    "a": "#3a0c22",
+    "b": "#8a4d22",
+    "c": "#b9713a",
+    "d": "#d93a2b",
+    "e": "#dc9a5f"
+   },
+   "rows": [
+    "",
+    "",
+    "............aaaaa",
+    "...........addddda",
+    "..........addddddda",
+    "..........adaaaaada",
+    ".........adda...ada",
+    "......aaaddaaaaaaddaaa",
+    ".....aeeeeeeeeeeeeeeeea",
+    ".....acccccccccccccccca",
+    ".....abbbbbbbbbbbbbbbba",
+    "......aabbbaaaaabbbaaa",
+    ".......abbba...abbba",
+    ".......abbba...abbba",
+    ".......abbba...abbba",
+    "........aaa.....aaa",
+    "",
+    ""
+   ]
+  },
+  "basics": {
+   "palette": {
+    "a": "#3a0c22",
+    "b": "#6d758a",
+    "c": "#8a4d22",
+    "d": "#8d95a8",
+    "e": "#b9713a",
+    "f": "#c5cbd6"
+   },
+   "rows": [
+    "",
+    "........aaaaaaaaaaaa",
+    ".......abbffffffffbba",
+    ".......abbffffffffbba",
+    ".......abbddddddddbba",
+    ".......abbddddddddbba",
+    ".......abbddddddddbba",
+    "........aaaaaeecaaaa",
+    "............aeeca",
+    "............aeeca",
+    "............aeeca",
+    "............aeeca",
+    "............aeeca",
+    "............aeeca",
+    "............aeeca",
+    "............aeeca",
+    ".............aaa",
+    ""
+   ]
+  },
+  "tdd": {
+   "palette": {
+    "a": "#3a0c22",
+    "b": "#a02418",
+    "c": "#d93a2b",
+    "d": "#f5b82e",
+    "e": "#ff8571",
+    "f": "#fff4dc"
+   },
+   "rows": [
+    "",
+    ".............aaa",
+    "...........aacccaa",
+    ".........aacccccccaa",
+    "........aeeccccccccca",
+    "........acaaaffaaacca",
+    ".......accfffffffffcca",
+    ".......accfaafffaafcca",
+    "......accffaafffaaffcca",
+    "......acccfffffffffccca",
+    "......acccfffaaafffccca",
+    ".......accbbbfffbbbcca",
+    ".......acbbbbbbbbbbbca",
+    ".......abbbbdddddbbbba",
+    "........abbbbdddbbbba",
+    ".........abbbbbbbbba",
+    "..........aabbbbbaa",
+    "............aaaaa"
+   ]
+  },
+  "algorithmique": {
+   "palette": {
+    "a": "#2f9c8f",
+    "b": "#3a0c22",
+    "c": "#3f6fb5",
+    "d": "#8a4d22",
+    "e": "#b9713a",
+    "f": "#d93a2b",
+    "g": "#f5b82e",
+    "h": "#fff4dc"
+   },
+   "rows": [
+    "",
+    "",
+    ".....bbbbbbbbbbbbbbbbbb",
+    "....beeeeeeeeeeeeeeeeeeb",
+    "....beeeeeeeeeeeeeeeeeeb",
+    "....beehfffhdhggghdhheeb",
+    "....beehhdhaaahdhcccheeb",
+    "....beeddddddddddddddeeb",
+    "....beehhdhhdhhdhhdhheeb",
+    "....beehfffhdhgggcccheeb",
+    "....beehhdhaaahdhcccheeb",
+    "....beehfffhdhhdhhdhheeb",
+    "....beehhdhaaaggghdhheeb",
+    "....bddddddddddddddddddb",
+    "....bddddddddddddddddddb",
+    ".....bbbbbbbbbbbbbbbbbb",
+    "",
+    ""
+   ]
+  },
+  "sql": {
+   "palette": {
+    "a": "#2e7a34",
+    "b": "#3a0c22",
+    "c": "#4d9e3f",
+    "d": "#d93a2b",
+    "e": "#d9b98a",
+    "f": "#ead9b8",
+    "g": "#fff4dc",
+    "h": "#ffffff"
+   },
+   "rows": [
+    "",
+    "............bbbbb",
+    ".........bbbhhhhhbbb",
+    "........bhhhhhhhhhhhb",
+    ".......bhhhhhhhhhhhhhb",
+    ".......behhhhhhhhhheb",
+    ".......bgeeeeeeeeeffb",
+    ".......bggggggggggffb",
+    ".......bgggggdddggffb",
+    ".......bggggdddddgffb",
+    ".......bgggggdddggffb",
+    ".......bggggggggggffb",
+    ".......bccccccccccccb",
+    ".......baaaaaaaaaaaab",
+    ".......bgggggggggggggb",
+    "........bgggggggggggb",
+    ".........bbbgggggbbb",
+    "............bbbbb"
+   ]
+  },
+  "http": {
+   "palette": {
+    "a": "#1d6f68",
+    "b": "#2f9c8f",
+    "c": "#3a0c22",
+    "d": "#8fe0d2",
+    "e": "#b9713a",
+    "f": "#f5b82e"
+   },
+   "rows": [
+    "",
+    ".........ccccccccc",
+    "........ceeeeeeeeec",
+    "........ceeeeeeeeec",
+    "........cecccccccec",
+    "........ceccfffccec",
+    ".......ceeaaaaaaaeec.c",
+    ".......cecccbbbccceccbc",
+    ".......cebbbbbbbbbecbbc",
+    ".......cbdddbbbbbbbbbc",
+    "......cbbdbbbbbbbbbbc",
+    "......cbbbbaaaaabbbbc",
+    "......cbbaaaaaaaaabbc",
+    ".......caaaaaaaaaaac",
+    "........caaaaaaaaac",
+    ".........ccaaaaacc",
+    "...........ccccc",
+    ""
+   ]
+  },
+  "refactoring": {
+   "palette": {
+    "a": "#284b84",
+    "b": "#3a0c22",
+    "c": "#3f6fb5",
+    "d": "#8fb2e6",
+    "e": "#f5b82e"
+   },
+   "rows": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "......bbbbbbbbbbbbbbbbb",
+    ".....bddddedddddddeddddb",
+    ".....bcccccecccccecccccb",
+    ".....bcccccecccccecccccb",
+    "......bccccceeecceccccb",
+    "......bcccccecceecccccb",
+    ".......bcccecccceccccb",
+    ".......bcaaeaaaaaeaacb",
+    "........baaaaaaaaeaab",
+    ".........bcaaaaaaacb",
+    "..........baaaaaaab",
+    "...........bbbbbbb",
+    ""
+   ]
+  },
+  "avance": {
+   "palette": {
+    "a": "#3a0c22",
+    "b": "#4d5196",
+    "c": "#6b6fb8",
+    "d": "#d93a2b",
+    "e": "#ffffff"
+   },
+   "rows": [
+    "",
+    ".................aaa",
+    "................addda",
+    "............aaaaddddda",
+    "...........aeeeddddddda",
+    "..........aeeeeedddddda",
+    ".........aeeeeeeeddddda",
+    "........aeeeeeeeeeddda",
+    ".......acceccecceccda",
+    "......accccccccccccca",
+    ".....accccccccccccccca",
+    "....accccccccccccccccca",
+    "...accccccccccccccccccca",
+    "..acccccccccccccccccccca",
+    ".abbbbbbbbbbbbbbbbbbbbba",
+    "abbbbbbbbbbbbbbbbbbbbbba",
+    ".aaaaaaaaaaaaaaaaaaaaaa",
+    ""
+   ]
+  }
+ },
+ "ema": {
+  "wood": {
+   "palette": {
+    "a": "#3a0c22",
+    "b": "#c08a49",
+    "c": "#d93a2b",
+    "d": "#e0b06d",
+    "e": "#f1c98d"
+   },
+   "rows": [
+    "................cc",
+    "...............cccc",
+    "...............c..c",
+    "..............c....c",
+    ".............c......c",
+    "............acaaaaaaca",
+    "..........accbbbbbbbbcca",
+    "........aabccbbbbbbbbccbaa",
+    "......aabbbeeeeeeeeeeeebbbaa",
+    "....aabbbeeeeeeeeeeeeeeeebbbaa",
+    "..aabbbeeeeeeeeeeeeeeeeeeeebbbaa",
+    ".abbbeeeeeeeeeeeeeeeeeeeeeeeebbba",
+    ".abbbeeeeeeeeeeeeeeeeeeeeeeeebbba",
+    ".abbbddddddddddddddddddddddddbbba",
+    ".abbbeeeeeeeeeeeeeeeeeeeeeeeebbba",
+    ".abbbeeeeeeeeeeeeeeeeeeeeeeeebbba",
+    ".abbbeeeeeeeeeeeeeeeeeeeeeeeebbba",
+    ".abbbeeeeeeeeeeeeeeeeeeeeeeeebbba",
+    ".abbbeeeeeeeeeeeeeeeeeeeeeeeebbba",
+    ".abbbeeeeeeeeeeeeeeeeeeeeeeeebbba",
+    ".abbbddddddddddddddddddddddddbbba",
+    ".abbbeeeeeeeeeeeeeeeeeeeeeeeebbba",
+    ".abbbeeeeeeeeeeeeeeeeeeeeeeeebbba",
+    ".abbbeeeeeeeeeeeeeeeeeeeeeeeebbba",
+    ".abbbeeeeeeeeeeeeeeeeeeeeeeeebbba",
+    ".abbbeeeeeeeeeeeeeeeeeeeeeeeebbba",
+    ".abbbddddddddddddddddddddddddbbba",
+    ".abbbeeeeeeeeeeeeeeeeeeeeeeeebbba",
+    ".abbbeeeeeeeeeeeeeeeeeeeeeeeebbba",
+    ".abbbbbbbbbbbbbbbbbbbbbbbbbbbbbba",
+    ".abbbbbbbbbbbbbbbbbbbbbbbbbbbbbba",
+    "..aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   ]
+  },
+  "red": {
+   "palette": {
+    "a": "#3a0c22",
+    "b": "#d93a2b",
+    "c": "#f0c884",
+    "d": "#fbe0ae"
+   },
+   "rows": [
+    "................bb",
+    "...............bbbb",
+    "...............b..b",
+    "..............b....b",
+    ".............b......b",
+    "............abaaaaaaba",
+    "..........abbbbbbbbbbbba",
+    "........aabbbbbbbbbbbbbbaa",
+    "......aabbbddddddddddddbbbaa",
+    "....aabbbddddddddddddddddbbbaa",
+    "..aabbbddddddddddddddddddddbbbaa",
+    ".abbbddddddddddddddddddddddddbbba",
+    ".abbbddddddddddddddddddddddddbbba",
+    ".abbbccccccccccccccccccccccccbbba",
+    ".abbbddddddddddddddddddddddddbbba",
+    ".abbbddddddddddddddddddddddddbbba",
+    ".abbbddddddddddddddddddddddddbbba",
+    ".abbbddddddddddddddddddddddddbbba",
+    ".abbbddddddddddddddddddddddddbbba",
+    ".abbbddddddddddddddddddddddddbbba",
+    ".abbbccccccccccccccccccccccccbbba",
+    ".abbbddddddddddddddddddddddddbbba",
+    ".abbbddddddddddddddddddddddddbbba",
+    ".abbbddddddddddddddddddddddddbbba",
+    ".abbbddddddddddddddddddddddddbbba",
+    ".abbbddddddddddddddddddddddddbbba",
+    ".abbbccccccccccccccccccccccccbbba",
+    ".abbbddddddddddddddddddddddddbbba",
+    ".abbbddddddddddddddddddddddddbbba",
+    ".abbbbbbbbbbbbbbbbbbbbbbbbbbbbbba",
+    ".abbbbbbbbbbbbbbbbbbbbbbbbbbbbbba",
+    "..aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   ]
+  },
+  "gold": {
+   "palette": {
+    "a": "#3a0c22",
+    "b": "#4d9e3f",
+    "c": "#8fd12f",
+    "d": "#d93a2b",
+    "e": "#f5b82e",
+    "f": "#ffe08a",
+    "g": "#fff",
+    "h": "#fff0bd"
+   },
+   "rows": [
+    "................dd",
+    "...............dddd",
+    "...............d..d",
+    "..............d....d",
+    ".............d......d",
+    "............adaaaaaada",
+    "..........addeeeeeeeedda",
+    "....g...aaeddeeeeeeeeddeaa",
+    "...gegaaeeehhhhhhhhhhhheeeaa.g",
+    "....gaeeehhhhhhhhhhhhhhhheeegeg",
+    "..aaeeehhhhhhhhhhhhhhhhhhhheegaa",
+    ".aeeehhhhhhhhhhh...hhhhhhhhhheeea",
+    ".aeeehhhhhhhhhhhhhhhhhhhhhhhheeea",
+    ".aeeeffffffffffffffffffffffffeeea",
+    ".aeeehhhhhhhhhhhhhhhhhhhhhhhheeea",
+    ".aeeehhhhhhhhhhhhhhhhhhhhhhhheeea",
+    ".aeeehhhhhhhhhhhhhhhhhhhhhhhheeea",
+    ".aeeehhhhhhhhhhhhhhhhhhhhhhhheeea",
+    ".aeeehhhhhhhhhhhhhhhhhhhhhhhheeea",
+    ".aeeehhhhhhhhhhhhhhhhhhhhhhhheeea",
+    ".aeeeffffffffffffffffffffffffeeea",
+    ".aeeehhhhhhhhhhhhhhhhhhhhhhhheeea",
+    ".aeeehhhhhhhhhhhhhhhhhhhhhhhheeea",
+    ".aeeehhhhhhhhhhhhhhhhhhhhhhhheeea",
+    ".aeeehhhhhhhhhhhhhhhhhhhhhhhheeea",
+    "bbbeehhhhhhhhhhhhhhhhhhhhhhhheebbb",
+    "bbbeeffffffffffffffffffffffffeebbb",
+    "ccccehhhhhhhhhhhhhhhhhhhhhhhhecccc",
+    "ccccehhhhhhhhhhhhhhhhhhhhhhhhecccc",
+    ".aeeeeeeeeeeeeeeeeeeeeeeeeeeeeeea",
+    ".aeeeeeeeeeeeeeeeeeeeeeeeeeeeeeea",
+    "..aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   ]
+  },
+  "locked": {
+   "palette": {
+    "a": "var(--l1)",
+    "b": "var(--l2)",
+    "c": "var(--l3)",
+    "d": "var(--l5)"
+   },
+   "rows": [
+    "................cc",
+    "...............cccc",
+    "...............c..c",
+    "..............c....c",
+    ".............c......c",
+    "............dcddddddcd",
+    "..........dccccccccccccd",
+    "........ddccccccccccccccdd",
+    "......ddcccaaaaaaaaaaaacccdd",
+    "....ddcccaaaaaaaaaaaaaaaacccdd",
+    "..ddcccaaaaaaaaaaaaaaaaaaaacccdd",
+    ".dcccaaaaaaaaaaaaaaaaaaaaaaaacccd",
+    ".dcccaaaaaaaaaaaaaaaaaaaaaaaacccd",
+    ".dcccbbbbbbbbbbbbbbbbbbbbbbbbcccd",
+    ".dcccaaaaaaaaaaaaaaaaaaaaaaaacccd",
+    ".dcccaaaaaaaaaaaaaaaaaaaaaaaacccd",
+    ".dcccaaaaaaaaaaaaaaaaaaaaaaaacccd",
+    ".dcccaaaaaaaaaaaaaaaaaaaaaaaacccd",
+    ".dcccaaaaaaaaaaaaaaaaaaaaaaaacccd",
+    ".dcccaaaaaaaaaaaaaaaaaaaaaaaacccd",
+    ".dcccbbbbbbbbbbbbbbbbbbbbbbbbcccd",
+    ".dcccaaaaaaaaaaaaaaaaaaaaaaaacccd",
+    ".dcccaaaaaaaaaaaaaaaaaaaaaaaacccd",
+    ".dcccaaaaaaaaaaaaaaaaaaaaaaaacccd",
+    ".dcccaaaaaaaaaaaaaaaaaaaaaaaacccd",
+    ".dcccaaaaaaaaaaaaaaaaaaaaaaaacccd",
+    ".dcccbbbbbbbbbbbbbbbbbbbbbbbbcccd",
+    ".dcccaaaaaaaaaaaaaaaaaaaaaaaacccd",
+    ".dcccaaaaaaaaaaaaaaaaaaaaaaaacccd",
+    ".dccccccccccccccccccccccccccccccd",
+    ".dccccccccccccccccccccccccccccccd",
+    "..dddddddddddddddddddddddddddddd"
+   ]
+  }
+ },
+ "omamori": {
+  "petits-pas": {
+   "bag": {
+    "disc": "#fdfbff",
+    "bag": "#8fd12f",
+    "cord": "#c98a14",
+    "trim": "#4d9e3f",
+    "line": "#3a0c22"
+   },
+   "palette": {
+    "a": "#3a0c22",
+    "b": "#b9713a",
+    "c": "#e8b98a",
+    "d": "#f5b82e"
+   },
+   "rows": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "..........aaa",
+    "........aabbbaa",
+    ".......abbbbbbba",
+    "......abbbdddbbbaa.a",
+    "......abbdddddbbaaaaa",
+    ".....abbdddbdddbbcaca",
+    ".....abbddbbbddbbccca",
+    ".....abbdddbdddbbccca",
+    "......abbdddddbbaccca",
+    ".....aabbbdddbbbaccca",
+    "....acccbbbbbbbcccccca",
+    "....acccccbbbcccccccca",
+    ".....aaaaaaaaaaaaaaaa",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ]
+  },
+  "page-blanche": {
+   "bag": {
+    "disc": "#fdfbff",
+    "bag": "#f5b82e",
+    "cord": "#c98a14",
+    "trim": "#c98a14",
+    "line": "#3a0c22"
+   },
+   "palette": {
+    "a": "#3a0c22",
+    "b": "#ead9b8",
+    "c": "#fff4dc"
+   },
+   "rows": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "......aaaaaaaaaaaaaa",
+    ".....abbbbbbbbbbbbbba",
+    ".....abbbbbbbbbbbbbba",
+    "......acccccccccccca",
+    ".......acccccccccca",
+    ".......acccccccccca",
+    ".......acccccccccca",
+    ".......acccccccccca",
+    ".......acccccccccca",
+    ".......acccccccccca",
+    ".......acccccccccca",
+    ".......acccccccccca",
+    "......acccccccccccca",
+    ".....acccccccccccccca",
+    ".....abbbbbbbbbbbbbba",
+    "......aaaaaaaaaaaaaa",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ]
+  },
+  "polyglotte": {
+   "bag": {
+    "disc": "#fdfbff",
+    "bag": "#ff8fb3",
+    "cord": "#c98a14",
+    "trim": "#d9527f",
+    "line": "#3a0c22"
+   },
+   "palette": {
+    "a": "#3a0c22",
+    "b": "#3f6fb5",
+    "c": "#b9713a",
+    "d": "#d93a2b",
+    "e": "#f5b82e",
+    "f": "#fff4dc"
+   },
+   "rows": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "........aaaaaaaaaa",
+    "......aadddddfffffaa",
+    ".....adddddddfffffffa",
+    "....aeeddddddffffffbba",
+    "...aeeeddddddffffffbbba",
+    "...aeeeedddddfffffbbbba",
+    "...aeeeeeddddffffbbbbba",
+    "...aeeeeeddddffffbbbbba",
+    "...aeeeeeeddccffbbbbbba",
+    "...aeeeeeeaaccaabbbbbba",
+    "....aaaeeeaaccaabbbaaa",
+    ".......aaa.acca.aaa",
+    "...........acca",
+    "...........acca",
+    "............aa",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ]
+  },
+  "mains-libres": {
+   "bag": {
+    "disc": "#fdfbff",
+    "bag": "#ff9a6b",
+    "cord": "#c98a14",
+    "trim": "#d93a2b",
+    "line": "#3a0c22"
+   },
+   "palette": {
+    "a": "#3a0c22",
+    "b": "#8d95a8",
+    "c": "#c5cbd6",
+    "d": "#ff6f9c",
+    "e": "#ffffff"
+   },
+   "rows": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "........aa......aa.aa",
+    ".......abca....accacca",
+    ".......acccaaaacccccca",
+    ".......acccccbccccccba",
+    ".......accccbccccccbca",
+    "......acaccbcaccccbcca",
+    "......acacbccacccbcca",
+    "......accbddccccbcca",
+    "......acbccccccbccca",
+    "......abccccccbcccca",
+    ".......aeeeeeeeeeea",
+    ".......aeeeeeeeeeea",
+    "........aeeeeeeeea",
+    "........aeeeeeeeea",
+    ".........aaaaaaaa",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ]
+  },
+  "sans-else": {
+   "bag": {
+    "disc": "#fdfbff",
+    "bag": "#6b6fb8",
+    "cord": "#c98a14",
+    "trim": "#4d5196",
+    "line": "#3a0c22"
+   },
+   "palette": {
+    "a": "#3a0c22",
+    "b": "#a02418",
+    "c": "#c5cbd6",
+    "d": "#d93a2b",
+    "e": "#f5b82e",
+    "f": "#ffffff"
+   },
+   "rows": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "....................a",
+    "...................aca",
+    "..................acfa",
+    ".................acfa",
+    "................acfa",
+    "...............acfa",
+    "..............acfa",
+    ".............acfa",
+    "........a...acfa",
+    ".......aea.acfa",
+    ".......aeeacfa",
+    "........adefa",
+    ".......addeea",
+    "......adbaaeea",
+    ".....adba..aea",
+    "....adba....a",
+    "....aba",
+    ".....a",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ]
+  },
+  "ping-pong": {
+   "bag": {
+    "disc": "#fdfbff",
+    "bag": "#2f9c8f",
+    "cord": "#c98a14",
+    "trim": "#1d6f68",
+    "line": "#3a0c22"
+   },
+   "palette": {
+    "a": "#3a0c22",
+    "b": "#8a4d22",
+    "c": "#b9713a",
+    "d": "#d93a2b",
+    "e": "#ec6a57",
+    "f": "#ffffff"
+   },
+   "rows": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ".........aaaaa",
+    ".......aadddddaa..aaa",
+    "......adddddddddaafffa",
+    ".....adddeeedddddafffa",
+    ".....addeeeeeddddafffa",
+    "....addeeeeeeeddddaaa",
+    "....adddeeeeeddddda",
+    "....addddeeedddddda",
+    ".....addddddddddda",
+    ".....addddddddddda",
+    "......addddddddca",
+    ".......aadddddbcca",
+    ".........aaaaaabcca",
+    "...............abcca",
+    "................abcca",
+    ".................abca",
+    "..................aa",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ]
+  },
+  "dix-binomes": {
+   "bag": {
+    "disc": "#fdfbff",
+    "bag": "#d93a2b",
+    "cord": "#c98a14",
+    "trim": "#a02418",
+    "line": "#3a0c22"
+   },
+   "palette": {
+    "a": "#3a0c22",
+    "b": "#3f8f3a",
+    "c": "#8fd12f"
+   },
+   "rows": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "................aaaa",
+    "...............acccca",
+    "..............accccca",
+    "..............accccca",
+    "..............abcccca",
+    "............aacbbcca",
+    "...........accccbaa",
+    "..........accccca",
+    "..........accccca",
+    "........aabbcccca",
+    ".......acccbbcca",
+    "......acccccbaa",
+    "......accccca",
+    "......accccca",
+    "......abccca",
+    ".....acaaaa",
+    "......a",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ]
+  },
+  "passeur": {
+   "bag": {
+    "disc": "#fdfbff",
+    "bag": "#b9e3ef",
+    "cord": "#c98a14",
+    "trim": "#6fb3c9",
+    "line": "#3a0c22"
+   },
+   "palette": {
+    "a": "#3a0c22",
+    "b": "#a02418",
+    "c": "#d93a2b",
+    "d": "#f5b82e"
+   },
+   "rows": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "....aaaaaaaaaaaaaaaaaa",
+    "...acccccccccccccccccca",
+    "...acccccccccccccccccca",
+    "....abbbbbbbbbbbbbbbba",
+    ".....aaaccaaddaaccaaa",
+    ".......accaaddaacca",
+    "......acccccccccccca",
+    "......acccccccccccca",
+    ".......acbaaaaaacba",
+    ".......acba....acba",
+    ".......acba....acba",
+    ".......acba....acba",
+    ".......acba....acba",
+    ".......acba....acba",
+    ".......acba....acba",
+    "........aa......aa",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ]
+  },
+  "miroir": {
+   "bag": {
+    "disc": "#fdfbff",
+    "bag": "#9b86d0",
+    "cord": "#c98a14",
+    "trim": "var(--us)",
+    "line": "#3a0c22"
+   },
+   "palette": {
+    "a": "#3a0c22",
+    "b": "#bfe6f7",
+    "c": "#c98a14",
+    "d": "#f5b82e",
+    "e": "#ffffff"
+   },
+   "rows": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "............aaa",
+    "..........aadddaa",
+    ".........addddddda",
+    "........adddbbbddda",
+    ".......adddbbbbbddda",
+    ".......addbbbbebbdda",
+    "......addbbbbebbbbdda",
+    "......addbbbebbbbbdda",
+    "......addbbebbbbbbdda",
+    ".......addbbbbbbbdda",
+    ".......adddbbbbbddda",
+    "........adddbbbddda",
+    ".........addddddda",
+    "..........aacccaa",
+    "...........accca",
+    "...........accca",
+    "...........accca",
+    "............aaa",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ]
+  },
+  "cache": {
+   "bag": {
+    "disc": "#5e1f33",
+    "bag": "#8a3a4c",
+    "cord": "#f5b82e",
+    "trim": "#5e1f33",
+    "line": "#3a0c22"
+   },
+   "palette": {
+    "a": "#f5b82e"
+   },
+   "rows": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "..........aaaaaa",
+    ".........aaaaaaaa",
+    "........aaaaaaaaaa",
+    "........aaaaaaaaaa",
+    ".........aa..aaaaa",
+    "............aaaaaa",
+    "...........aaaaaa",
+    "...........aaaa",
+    "............aa",
+    "...........aaaa",
+    "...........aaaa",
+    "............aa",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ]
+  }
+ },
+ "kodama": {
+  "graine": {
+   "palette": {
+    "a": "#3a0c22",
+    "b": "#d9c09a",
+    "c": "#f7ead0",
+    "d": "#ff9a6b"
+   },
+   "rows": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "...cccccc",
+    "..cccccccc",
+    ".cccccccccc",
+    ".ccaccccacc",
+    ".ccaccccacc",
+    ".cdccaaccdc",
+    ".cccccccccc",
+    ".bbbbbbbbbb",
+    "...a....a"
+   ]
+  },
+  "pousse": {
+   "palette": {
+    "a": "#3a0c22",
+    "b": "#4d9e3f",
+    "c": "#b9d62f",
+    "d": "#e6ff55",
+    "e": "#ff9a6b"
+   },
+   "rows": [
+    "",
+    "",
+    "..bb..bb",
+    "..bbb.bb",
+    "....bbb",
+    ".....b",
+    "...dddddd",
+    "..dddddddd",
+    ".dddddddddd",
+    ".ddaddddadd",
+    ".ddaddddadd",
+    ".deddaadded",
+    ".dddddddddd",
+    ".cccccccccc",
+    "...a....a"
+   ]
+  },
+  "arbuste": {
+   "palette": {
+    "a": "#3a0c22",
+    "b": "#4d9e3f",
+    "c": "#b9d62f",
+    "d": "#e6ff55",
+    "e": "#ff9a6b"
+   },
+   "rows": [
+    "",
+    "..bb.bb.bb",
+    ".bbbbbbbbb",
+    "..bbbbbbbb",
+    "...bbbbb",
+    ".....b",
+    "...dddddd",
+    "..dddddddd",
+    ".dddddddddd",
+    ".ddaddddadd",
+    ".ddaddddadd",
+    ".deddaadded",
+    ".dddddddddd",
+    ".cccccccccc",
+    "...a....a"
+   ]
+  },
+  "arbre": {
+   "palette": {
+    "a": "#3a0c22",
+    "b": "#4d9e3f",
+    "c": "#7a1f3d",
+    "d": "#b9d62f",
+    "e": "#e6ff55",
+    "f": "#ff6f9c",
+    "g": "#ff9a6b"
+   },
+   "rows": [
+    "...bbbbbb",
+    ".bbfbbbbfbb",
+    "bbbbbbbbbbbb",
+    "bbfbbbbfbbbb",
+    ".bbbbbbbbbb",
+    "...cccccc",
+    "...eeeeee",
+    "..eeeeeeee",
+    ".eeeeeeeeee",
+    ".eeaeeeeaee",
+    ".eeaeeeeaee",
+    ".egeeaaeege",
+    ".eeeeeeeeee",
+    ".dddddddddd",
+    "...a....a"
+   ]
+  }
+ },
+ "icons": {
+  "leaf": {
+   "palette": {
+    "a": "#3f8f3a",
+    "b": "#8fd12f",
+    "c": "#d8f552"
+   },
+   "rows": [
+    "",
+    "....bbbbb",
+    "..bbccbbbbb",
+    "bbcccbbbbbbbb",
+    "bbbbbbbbbcbbb",
+    "bbbbbbbbbbbbb",
+    ".aaaaaaaaaaa",
+    "...aaaaaaa",
+    "",
+    "",
+    ""
+   ]
+  },
+  "flower": {
+   "palette": {
+    "a": "#3f8f3a",
+    "b": "#8fd12f",
+    "c": "#d8f552",
+    "d": "#ff5c93",
+    "e": "#fff3a8"
+   },
+   "rows": [
+    "",
+    "....bbbbb",
+    "..bbcdddbbb",
+    "bbccddeddbbbb",
+    "bbbbdeeedcbbb",
+    "bbbbddeddbbbb",
+    ".aaaadddaaaa",
+    "...aaaaaaa",
+    "",
+    "",
+    ""
+   ]
+  },
+  "fruit": {
+   "palette": {
+    "a": "#3f8f3a",
+    "b": "#52102a",
+    "c": "#8fd12f",
+    "d": "#d8f552",
+    "e": "#e8301f",
+    "f": "#ffb3a1"
+   },
+   "rows": [
+    "....ccccc",
+    "..ccddccccc",
+    "ccdddcccccccc",
+    "cccccccccdccc",
+    "ccccccbcccccc",
+    ".aaaaeeeaaaa",
+    "...aefeeea",
+    "....eeeee",
+    ".....eee",
+    "",
+    ""
+   ]
+  },
+  "none": {
+   "palette": {
+    "a": "var(--l3)"
+   },
+   "rows": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ".....aaa",
+    "....aaaaa",
+    "",
+    ""
+   ]
+  },
+  "bud": {
+   "palette": {
+    "a": "#4d9e3f",
+    "b": "#8a3a4c",
+    "c": "#8fd12f",
+    "d": "#d8f552"
+   },
+   "rows": [
+    "",
+    "",
+    "...d",
+    "...ca",
+    "...a",
+    ".bbbbb",
+    ""
+   ]
+  },
+  "mirror": {
+   "palette": {
+    "a": "#3a0c22",
+    "b": "#bfe6f7",
+    "c": "#c98a14",
+    "d": "#f5b82e",
+    "e": "#ffffff"
+   },
+   "rows": [
+    ".........aaa",
+    ".......aadddaa",
+    "......addddddda",
+    ".....adddbbbddda",
+    "....adddbbbbbddda",
+    "....addbbbbebbdda",
+    "...addbbbbebbbbdda",
+    "...addbbbebbbbbdda",
+    "...addbbebbbbbbdda",
+    "....addbbbbbbbdda",
+    "....adddbbbbbddda",
+    ".....adddbbbddda",
+    "......addddddda",
+    ".......aacccaa",
+    "........accca",
+    "........accca",
+    "........accca",
+    ".........aaa"
+   ]
+  },
+  "seed": {
+   "palette": {
+    "a": "#4d9e3f",
+    "b": "#a5612f"
+   },
+   "rows": [
+    "",
+    "",
+    "....a",
+    "...bbb",
+    "..bbbbb",
+    ".bbbbbbb",
+    "..bbbbb",
+    "...bbb"
+   ]
+  }
+ },
+ "omamoriBase": {
+  "palette": {
+   "a": "bag",
+   "b": "cord",
+   "c": "disc",
+   "d": "line",
+   "e": "trim"
+  },
+  "rows": [
+   "............bb",
+   "...........b..b",
+   "..........b...b",
+   "..........b....b",
+   ".........b..bb..b",
+   ".........bbbbbbbb",
+   ".....ddddbbbbbbbbdddd",
+   "....daaaaaaabbaaaaaaad",
+   "...daaaabaaabbaaabaaaad",
+   "..daaaaaaaaaaaaaaaaaaaad",
+   ".daaaaaaaaacccccaaaaaaaad",
+   ".daaaaaaacccccccccaaaaaad",
+   ".daaaaacccccccccccccaaaad",
+   ".daaaacccccccccccccccaaad",
+   ".daaacccccccccccccccccaad",
+   ".daaacccccccccccccccccaad",
+   ".daacccccccccccccccccccad",
+   ".daacccccccccccccccccccad",
+   ".daacccccccccccccccccccad",
+   ".daacccccccccccccccccccad",
+   ".daacccccccccccccccccccad",
+   ".daacccccccccccccccccccad",
+   ".daacccccccccccccccccccad",
+   ".daaacccccccccccccccccaad",
+   ".daaacccccccccccccccccaad",
+   ".daaaacccccccccccccccaaad",
+   ".daaaaacccccccccccccaaaad",
+   ".daaaaaaacccccccccaaaaaad",
+   ".daaaaaaaaacccccaaaaaaaad",
+   ".daaaaaaaaaaaaaaaaaaaaaad",
+   ".deeeeeeeeeeeeeeeeeeeeeed",
+   ".deaaeeaaeeaaeeaaeeaaeeed",
+   ".deeeeeeeeeeeeeeeeeeeeeed",
+   "..dddddddddddddddddddddd"
+  ]
+ },
+ "scene": {
+  "layers": [
+   [
+    "var(--h1)",
+    "M0 124h4V178h-4zM4 122h4V178h-4zM8 119h4V178h-4zM12 117h4V178h-4zM16 116h4V178h-4zM20 115h4V178h-4zM24 116h4V178h-4zM28 117h4V178h-4zM32 118h4V178h-4zM36 120h4V178h-4zM40 121h4V178h-4zM44 122h4V178h-4zM48 123h4V178h-4zM52 123h4V178h-4zM56 123h4V178h-4zM60 122h4V178h-4zM64 121h4V178h-4zM68 121h4V178h-4zM72 122h4V178h-4zM76 122h4V178h-4zM80 124h4V178h-4zM84 126h4V178h-4zM88 128h4V178h-4zM92 131h4V178h-4zM96 133h4V178h-4zM100 135h4V178h-4zM104 136h4V178h-4zM108 136h4V178h-4zM112 135h4V178h-4zM116 133h4V178h-4zM120 131h4V178h-4zM124 128h4V178h-4zM128 125h4V178h-4zM132 123h4V178h-4zM136 121h4V178h-4zM140 120h4V178h-4zM144 120h4V178h-4zM148 120h4V178h-4zM152 121h4V178h-4zM156 122h4V178h-4zM160 122h4V178h-4zM164 122h4V178h-4zM168 122h4V178h-4zM172 121h4V178h-4zM176 120h4V178h-4zM180 119h4V178h-4zM184 117h4V178h-4zM188 117h4V178h-4zM192 116h4V178h-4zM196 117h4V178h-4zM200 118h4V178h-4zM204 120h4V178h-4zM208 122h4V178h-4zM212 125h4V178h-4zM216 128h4V178h-4zM220 131h4V178h-4zM224 133h4V178h-4zM228 134h4V178h-4zM232 134h4V178h-4zM236 134h4V178h-4zM240 133h4V178h-4zM244 131h4V178h-4zM248 129h4V178h-4zM252 128h4V178h-4zM256 126h4V178h-4zM260 126h4V178h-4zM264 126h4V178h-4zM268 126h4V178h-4zM272 126h4V178h-4zM276 127h4V178h-4zM280 127h4V178h-4zM284 127h4V178h-4zM288 126h4V178h-4zM292 125h4V178h-4zM296 123h4V178h-4zM300 120h4V178h-4zM304 118h4V178h-4zM308 116h4V178h-4zM312 114h4V178h-4zM316 114h4V178h-4zM320 114h4V178h-4zM324 115h4V178h-4zM328 117h4V178h-4zM332 119h4V178h-4zM336 122h4V178h-4z"
+   ],
+   [
+    "var(--h2)",
+    "M0 142h4V178h-4zM4 139h4V178h-4zM8 138h4V178h-4zM12 138h4V178h-4zM16 140h4V178h-4zM20 143h4V178h-4zM24 146h4V178h-4zM28 148h4V178h-4zM32 150h4V178h-4zM36 150h4V178h-4zM40 149h4V178h-4zM44 148h4V178h-4zM48 148h4V178h-4zM52 148h4V178h-4zM56 150h4V178h-4zM60 151h4V178h-4zM64 152h4V178h-4zM68 151h4V178h-4zM72 149h4V178h-4zM76 146h4V178h-4zM80 143h4V178h-4zM84 140h4V178h-4zM88 139h4V178h-4zM92 139h4V178h-4zM96 140h4V178h-4zM100 142h4V178h-4zM104 144h4V178h-4zM108 145h4V178h-4zM112 146h4V178h-4zM116 145h4V178h-4zM120 145h4V178h-4zM124 145h4V178h-4zM128 146h4V178h-4zM132 148h4V178h-4zM136 150h4V178h-4zM140 153h4V178h-4zM144 154h4V178h-4zM148 153h4V178h-4zM152 151h4V178h-4zM156 149h4V178h-4zM160 146h4V178h-4zM164 143h4V178h-4zM168 142h4V178h-4zM172 142h4V178h-4zM176 142h4V178h-4zM180 143h4V178h-4zM184 144h4V178h-4zM188 144h4V178h-4zM192 143h4V178h-4zM196 142h4V178h-4zM200 141h4V178h-4zM204 141h4V178h-4zM208 143h4V178h-4zM212 146h4V178h-4zM216 149h4V178h-4zM220 152h4V178h-4zM224 153h4V178h-4zM228 153h4V178h-4zM232 152h4V178h-4zM236 150h4V178h-4zM240 148h4V178h-4zM244 146h4V178h-4zM248 146h4V178h-4zM252 146h4V178h-4zM256 146h4V178h-4zM260 146h4V178h-4zM264 146h4V178h-4zM268 144h4V178h-4zM272 142h4V178h-4zM276 140h4V178h-4zM280 138h4V178h-4zM284 139h4V178h-4zM288 141h4V178h-4zM292 143h4V178h-4zM296 147h4V178h-4zM300 149h4V178h-4zM304 151h4V178h-4zM308 151h4V178h-4zM312 150h4V178h-4zM316 149h4V178h-4zM320 148h4V178h-4zM324 148h4V178h-4zM328 149h4V178h-4zM332 150h4V178h-4zM336 150h4V178h-4z"
+   ],
+   [
+    "var(--fl2)",
+    "M0 191h340v1H0zM44 178h1V191h-1zM132 178h1V191h-1zM220 178h1V191h-1zM308 178h1V191h-1zM0 191h1V204h-1zM88 191h1V204h-1zM176 191h1V204h-1zM264 191h1V204h-1z"
+   ],
+   [
+    "var(--s3)",
+    "M88 26h34v3h-34zM92 23h24v3h-24zM224 18h42v3h-42zM228 15h32v3h-32zM18 66h26v3h-26zM22 63h16v3h-16z"
+   ]
+  ],
+  "stone": [
+   [
+    "#8d95a8",
+    "M66 144h3v1H66zM66 145h3v1H66zM64 146h7v1H64zM64 147h7v1H64zM64 148h7v1H64zM60 149h15v1H60zM60 150h15v1H60zM60 151h15v1H60zM61 160h13v1H61zM61 161h13v1H61zM61 162h13v1H61zM62 172h11v1H62zM62 173h11v1H62zM62 174h11v1H62z"
+   ],
+   [
+    "#c5cbd6",
+    "M63 152h9v1H63zM63 153h9v1H63zM63 154h2v1H63zM70 154h2v1H70zM63 155h2v1H63zM70 155h2v1H70zM63 156h2v1H63zM70 156h2v1H70zM63 157h2v1H63zM70 157h2v1H70zM63 158h2v1H63zM70 158h2v1H70zM63 159h9v1H63zM65 163h5v1H65zM65 164h5v1H65zM65 165h5v1H65zM65 166h5v1H65zM65 167h5v1H65zM65 168h5v1H65zM65 169h5v1H65zM65 170h5v1H65zM65 171h5v1H65z"
+   ],
+   [
+    "#ffd86b",
+    "M65 154h5v1H65zM65 155h5v1H65zM65 156h5v1H65zM65 157h5v1H65zM65 158h5v1H65z"
+   ],
+   [
+    "#2e7a34",
+    "M28 176h1v1H28zM44 176h1v1H44zM96 176h1v1H96zM118 176h1v1H118zM214 176h1v1H214zM232 176h1v1H232zM300 176h1v1H300zM322 176h1v1H322zM28 177h1v1H28zM44 177h1v1H44zM96 177h1v1H96zM118 177h1v1H118zM214 177h1v1H214zM232 177h1v1H232zM300 177h1v1H300zM322 177h1v1H322zM28 178h1v1H28zM44 178h1v1H44zM96 178h1v1H96zM118 178h1v1H118zM214 178h1v1H214zM232 178h1v1H232zM300 178h1v1H300zM322 178h1v1H322z"
+   ]
+  ]
+ },
+ "card": {
+  "layers": [
+   [
+    "var(--h1)",
+    "M0 38h4V54h-4zM4 35h4V54h-4zM8 32h4V54h-4zM12 30h4V54h-4zM16 29h4V54h-4zM20 29h4V54h-4zM24 29h4V54h-4zM28 30h4V54h-4zM32 32h4V54h-4zM36 33h4V54h-4zM40 35h4V54h-4zM44 36h4V54h-4zM48 36h4V54h-4zM52 36h4V54h-4zM56 36h4V54h-4z"
+   ],
+   [
+    "var(--h2)",
+    "M0 40h4V54h-4zM4 38h4V54h-4zM8 36h4V54h-4zM12 37h4V54h-4zM16 39h4V54h-4zM20 42h4V54h-4zM24 44h4V54h-4zM28 47h4V54h-4zM32 48h4V54h-4zM36 48h4V54h-4zM40 47h4V54h-4zM44 46h4V54h-4zM48 46h4V54h-4zM52 47h4V54h-4zM56 48h4V54h-4z"
+   ]
+  ]
+ },
+ "roots": {
+  "palette": {
+   "a": "#5e1f33",
+   "b": "#8a3a4c",
+   "c": "#b0596a"
+  },
+  "rows": [
+   ".........................bcbbbbabaaaaaa",
+   ".........................bcbbbbababaaaaa",
+   "........................bcbbbbbbbabaaaaaa",
+   ".......................bcbbbbbbbbbbaaaaaa",
+   "...................bbbbbcbbbbbbbbbbaaaaaaaaaaa",
+   "...........bbbbbbbbbbbbcbbbbbbbbbbbaaaaaaaaaaaaaaaaaaa",
+   "...bbbbbbbbbbbbbbbbbbbbcbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "..b....bbbb...bbbbbbbbcbbbbbbbbbbbbaaaaaaaaaaaaaaaa...aaaa....a",
+   "...........bbbbbbbbbbbbb.................aaaaaaaaaaaaa",
+   "...........bbbbbbb.............................aaaaaaa"
+  ]
+ },
+ "crown": {
+  "palette": {
+   "a": "#3f8f3a",
+   "b": "#8fd12f",
+   "c": "#d8f552"
+  },
+  "rows": [
+   ".........................bbbbb......bbbbb",
+   ".......................bbccbbbbb..bbccbbbbb",
+   ".....................bbcccbbbbbbbbcccbbbbbbbb",
+   ".....................bbbbbbbbbcbbbbbbbbbbcbbb",
+   ".....................bbbbbbbbbbbbbbbbbbbbbbbb",
+   "..................bbbbaaaaaaaaaaaaaaaaaaaaaabbb",
+   "................bbccbbbbaaaaaaa....aaaaaaaccbbbbb",
+   "..............bbcccbbbbbbbb...bbbbb...bbcccbbbbbbbb",
+   "..............bbbbbbbbbcbbb.bbccbbbbb.bbbbbbbbbcbbb",
+   "..............bbbbbbbbbbbbbbcccbbbbbbbbbbbbbbbbbbbb",
+   "..........bbbbbaaaaaaaaaaabbbbbbbbbcbbbaaaaaaaaaaabbbbb",
+   "........bbccbbbbbaaaaaaa..bbbbbbbbbbbbb..aaaaaaabbccbbbbb",
+   "......bbcccbbbbbbbb...bbbbbaaaaaaaaaaa.bbbbb..bbcccbbbbbbbb",
+   "......bbbbbbbbbcbbb.bbccbbbbbaaaaaaa.bbccbbbbbbbbbbbbbbcbbb",
+   "......bbbbbbbbbbbbbbcccbbbbbbbb....bbcccbbbbbbbbbbbbbbbbbbb",
+   ".....bbaaaaaaaaaaabbbbbbbbbcbbb....bbbbbbbbbcbbbaaaaaaaaaabb",
+   "...bbccbbaaaaaaa..bbbbbbbbbbbbb....bbbbbbbbbbbbb.aaaaaaacbbbbb",
+   ".bbcccbbbbbbbb..bbbaaaaaaaaaaa......aaaaaaaaaaabb..bbcccbbbbbbbb",
+   ".bbbbbbbbbcbbbbbccbbbaaaaaaa..........aaaaaaacbbbbbbbbbbbbbbcbbb",
+   ".bbbbbbbbbbbbbcccbbbbbbbb...............bbcccbbbbbbbbbbbbbbbbbbb",
+   "..aaaaaaaaaabbbbbbbbbcbbb...............bbbbbbbbbcbbbaaaaaaaaaa",
+   "....aaaaaaa.bbbbbbbbbbbbb...............bbbbbbbbbbbbb.aaaaaaa",
+   ".............aaaaaaaaaaa.................aaaaaaaaaaa",
+   "...............aaaaaaa.....................aaaaaaa"
+  ]
+ }
+}

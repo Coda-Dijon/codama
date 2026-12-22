@@ -1,0 +1,10 @@
+[
+  { "id": "baby-steps", "source": "Baby Steps", "title": "Baby Steps", "motif": "baby-steps", "badges": ["Premier pas", "Pas assuré", "Guide"] },
+  { "id": "basics", "source": "Basics", "title": "Basics", "motif": "basics", "badges": ["Apprenti", "Outillé", "Maître d'atelier"] },
+  { "id": "tdd", "source": "T.D.D", "title": "T.D.D", "motif": "tdd", "badges": ["Premier rouge", "Toujours au vert", "Métronome"] },
+  { "id": "algorithmique", "source": "Algorithmique", "title": "Algorithmique", "motif": "algorithmique", "badges": ["Explorateur", "Navigateur", "Cartographe"] },
+  { "id": "sql", "source": "Sql", "title": "SQL", "motif": "sql", "badges": ["Curieux", "Enquêteur", "Commissaire"] },
+  { "id": "http", "source": "Http", "title": "HTTP", "motif": "http", "badges": ["Premier ping", "Aiguilleur", "Chef de gare"] },
+  { "id": "refactoring", "source": "Refactoring", "title": "Refactoring", "motif": "refactoring", "badges": ["Coup de balai", "Restaurateur", "Architecte"] },
+  { "id": "avance", "source": "Avancé", "title": "Avancé", "motif": "avance", "badges": ["Téméraire", "Alpiniste", "Premier de cordée"] }
+]

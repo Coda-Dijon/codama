@@ -1,0 +1,77 @@
+name: Forêt
+
+# Suites des déclarations + reconstruction et déploiement du site.
+on:
+  issues:
+    types: [opened, labeled, unlabeled, closed, reopened, edited, deleted]
+  issue_comment:
+    types: [created]
+  push:
+    branches: [main]
+  schedule:
+    - cron: '5 4 * * *' # chaque nuit : prochaine séance et catalogue à jour
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  triage:
+    if: (github.event_name == 'issues' && github.event.action != 'deleted') || github.event_name == 'issue_comment'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # inscrit une nouvelle personne dans data/participants.json
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const triage = require('./scripts/triage.cjs');
+            await triage({ github, context, core });
+
+  build:
+    needs: triage
+    if: ${{ !cancelled() && needs.triage.result != 'failure' && !(github.event_name == 'issue_comment' && github.event.issue.pull_request) }}
+    runs-on: ubuntu-latest
+    concurrency:
+      group: foret-build
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      issues: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }} # avec l'inscription que le triage vient d'écrire
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REQUIRE_ISSUES: '1'
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  # Job séparé (modèle officiel GitHub Pages) : l'artefact a le temps d'être visible avant le déploiement.
+  deploy:
+    needs: build
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    runs-on: ubuntu-latest
+    concurrency:
+      group: foret-deploy
+      cancel-in-progress: true
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

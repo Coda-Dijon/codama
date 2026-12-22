@@ -1,0 +1,59 @@
+# Fichier généré par `npm run gen:issue-form` depuis le catalogue : ne pas modifier à la main.
+name: "Proposer d'animer un kata"
+description: "Ouvert dès le degré Découvrir sur la branche."
+title: "[Animer] "
+labels: ["🎤 animer"]
+body:
+  - type: dropdown
+    id: kata
+    attributes:
+      label: "Kata à animer"
+      options:
+        - "Prime numbers"
+        - "Pricing"
+        - "Manhattan Distance"
+        - "Manipuler des collections"
+        - "Écrire ses premiers tests"
+        - "No More Loops"
+        - "Les 3 enfants les plus sages"
+        - "Démasquer l'elfe malveillant"
+        - "SQL Murder Mystery"
+        - "CodaBuzz"
+        - "String Calculator"
+        - "Bowling"
+        - "Mars Rover"
+        - "Yahtzee"
+        - "Money Problem"
+        - "Avengers: CDays"
+        - "Algorithmique Wars"
+        - "Goat Numeral"
+        - "Diamond Kata"
+        - "Algorithme de Luhn"
+        - "Watermarking de texte"
+        - "DOOM Fire"
+        - "Gilded Rose"
+        - "Tell Don't Ask"
+        - "Employee Onboarding"
+        - "curl-quests"
+        - "WTF Wars"
+        - "DDoS Guard"
+        - "L'Élevage de Zombies"
+        - "Pizzeria du Coin"
+        - "Météo Express"
+        - "Refactoring du Bouchonnois"
+    validations:
+      required: true
+  - type: input
+    id: date
+    attributes:
+      label: "Midis possibles"
+      placeholder: "Les jeudis de février"
+    validations:
+      required: true
+  - type: textarea
+    id: message
+    attributes:
+      label: "Un mot pour le formateur"
+      description: "Facultatif : à deux, avec une contrainte, dans un langage précis…"
+    validations:
+      required: false
