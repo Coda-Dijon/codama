@@ -62,12 +62,9 @@ function header(o: PageOptions): string {
 </header>`;
 }
 
-/** Couleurs officielles d'EcoIndex ; la lettre est noire pour rester lisible sur chacune. */
-const GRADES: Record<Grade, string> = { A: '#349a47', B: '#51b84b', C: '#cadb2a', D: '#f6eb15', E: '#fecd06', F: '#f99839', G: '#ed2124' };
-
 /** Le badge EcoIndex, sans script ni image : la note est lue à la construction du site. */
 const ecoBadge = (grade?: Grade) =>
-  `<a class="eco" href="${esc(ecoindexUrl)}"><span>Ecoindex<b style="background:${grade ? GRADES[grade] : '#c4c4c4'}" aria-hidden="true">${grade ?? '?'}</b></span><span class="sr">${grade ? `, note ${grade} pour la page d'accueil` : ', page d\'accueil non mesurée'}</span></a>`;
+  `<a class="eco" href="${esc(ecoindexUrl)}"><span>Ecoindex<b aria-hidden="true">${grade ?? '?'}</b></span><span class="sr">${grade ? `, note ${grade} pour la page d'accueil` : ', page d\'accueil non mesurée'}</span></a>`;
 
 /** Espaces insécables du français, dans le texte seulement (ni balises, ni code, ni scripts). */
 export const typography = (html: string) =>
