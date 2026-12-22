@@ -1,0 +1,98 @@
+src/render/layout.ts
+  s_44cfeaab4cbe36::t_501977e77d2269 29
+  s_44cfeaab4cbe36::t_d066fa84e66daf 61
+tests/a11y/parcours.a11y.ts
+  s_44cfeaab4cbe36::t_d066fa84e66daf 112-116,119-121
+tests/a11y/jeu.ts
+  s_44cfeaab4cbe36::t_2d4efd988f8e05 1-2,4-7,9-11,19-32
+  s_44cfeaab4cbe36::t_3f83a00688e93a 3,12-18
+  s_44cfeaab4cbe36::t_12a9bd7e04c000 8
+assets/jeu/cartouche.js
+  s_44cfeaab4cbe36::t_a01d2ca7ef0346 5-6
+  s_44cfeaab4cbe36::t_501977e77d2269 2,9
+  s_44cfeaab4cbe36::t_d066fa84e66daf 1,3-4,7-8
+src/render/pages.ts
+  s_44cfeaab4cbe36::t_2d4efd988f8e05 6,55,65,233,251,261,277,279,281,287,296,312,323,325,327
+  s_44cfeaab4cbe36::t_f7316c5a333e93 285-286
+  s_44cfeaab4cbe36::t_8001e4bde0f42b 291,318-320
+regles.md
+  s_44cfeaab4cbe36::t_2d4efd988f8e05 57
+assets/jeu/jeu.js
+  s_44cfeaab4cbe36::t_343a167e7c63a8 137,151-168,170-197,295-296,298,310-311,330,361
+  s_44cfeaab4cbe36::t_55cf26fd796ccd 56-58,104,353
+  s_44cfeaab4cbe36::t_d149585981ce34 23-25,62,64-66,75,134,201,203-209,235-238,243-249,254-255,260-263,265-266,269-272,274-275,277-282,355
+  s_44cfeaab4cbe36::t_b204a174e7f07f 63,210-212,250-253
+  s_44cfeaab4cbe36::t_1c61aee5275848 141,213-234,240,256-259,264,267-268,273
+  s_44cfeaab4cbe36::t_1fa7731efd9dec 169
+  s_44cfeaab4cbe36::t_501977e77d2269 148,284-287,289-294,297,299-309,312-320,327-329,335-336,342
+  s_44cfeaab4cbe36::t_0e6cc6c6121ece 198-200,202,239,241-242,276,283
+  s_44cfeaab4cbe36::t_d066fa84e66daf 321-326,366
+  s_44cfeaab4cbe36::t_2d4efd988f8e05 1-12,14-21,26-48,52-55,59-61,67,69-74,76-103,105-133,135-136,138-140,142-147,149-150,337-341,343-352,354,356-360,362-365,367-388
+  s_44cfeaab4cbe36::t_7171ee6e06119b 50-51,331-334
+  s_44cfeaab4cbe36::t_c3c7f29f4746b3 13,22,49,68,288
+src/build.ts
+  s_44cfeaab4cbe36::t_2d4efd988f8e05 10,41-42
+src/render/tree.ts
+  s_44cfeaab4cbe36::t_3f83a00688e93a 353
+  s_44cfeaab4cbe36::t_2d4efd988f8e05 416
+assets/codama.css
+  s_44cfeaab4cbe36::t_2d4efd988f8e05 32
+  s_44cfeaab4cbe36::t_9c4ca05608b7d4 188-190
+  s_44cfeaab4cbe36::t_d64afdea06628f 202-204
+  s_44cfeaab4cbe36::t_a01d2ca7ef0346 8,186,191
+  s_44cfeaab4cbe36::t_501977e77d2269 187
+  s_44cfeaab4cbe36::t_d066fa84e66daf 47-50,201
+  s_44cfeaab4cbe36::t_13cb0251b5b349 192
+assets/js/app.js
+  s_44cfeaab4cbe36::t_0e6cc6c6121ece 88-89
+  s_44cfeaab4cbe36::t_501977e77d2269 80-86,90,104
+  s_44cfeaab4cbe36::t_d066fa84e66daf 10-12
+  s_44cfeaab4cbe36::t_2d4efd988f8e05 77-79,87,91-103,105
+src/render/jeu.ts
+  s_44cfeaab4cbe36::t_2d4efd988f8e05 1-17
+tests/a11y/jeu.a11y.ts
+  s_44cfeaab4cbe36::t_e3c6fbe11813d1 276-277
+  s_44cfeaab4cbe36::t_501977e77d2269 1,4,183-187,189-217,219-225,227-229,231-251,253-255,257-260,262-264
+  s_44cfeaab4cbe36::t_2d4efd988f8e05 2-3,6-13,15-173,176-182,265-266
+  s_44cfeaab4cbe36::t_3f83a00688e93a 5
+  s_44cfeaab4cbe36::t_22487d1a12c701 292
+  s_44cfeaab4cbe36::t_0e6cc6c6121ece 313,319,325,336,343-344,346,357,373,375
+  s_44cfeaab4cbe36::t_343a167e7c63a8 267-275,278-291,293-312
+  s_44cfeaab4cbe36::t_d066fa84e66daf 14,188,218,226,230,252,256,261
+  s_44cfeaab4cbe36::t_9ff5837602e3bb 314-318,320-321,323-324,335,337,339-342,345,347,349-351,353-356,358-365,368-372,374
+  s_44cfeaab4cbe36::t_1c61aee5275848 322,326-334,338,348,352,366-367
+  s_44cfeaab4cbe36::t_5499988a4f7528 174-175
+data/cache-cache.json
+  s_44cfeaab4cbe36::t_2d4efd988f8e05 1-7,9-10
+  s_44cfeaab4cbe36::t_f267d2a6846645 8
+tests/cache-cache.test.ts
+  s_44cfeaab4cbe36::t_2d4efd988f8e05 1-31,34-35
+  s_44cfeaab4cbe36::t_676a59f82e7748 32-33
+src/render/sprites.ts
+  s_44cfeaab4cbe36::t_2d4efd988f8e05 113-117,122
+tests/a11y/helpers.ts
+  s_44cfeaab4cbe36::t_501977e77d2269 5
+  s_44cfeaab4cbe36::t_22487d1a12c701 20-24
+assets/jeu/jeu.css
+  s_44cfeaab4cbe36::t_9ff5837602e3bb 14-17,30-32,40
+  s_44cfeaab4cbe36::t_343a167e7c63a8 25-27,33-39
+  s_44cfeaab4cbe36::t_e3c6fbe11813d1 28-29
+  s_44cfeaab4cbe36::t_2d4efd988f8e05 1-5,7-8,10-13,18-24
+  s_44cfeaab4cbe36::t_501977e77d2269 6,9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "55403fc28c0522341159298e6ba20fbd6fe5798f",
+  "prompts": {},
+  "sessions": {
+    "s_44cfeaab4cbe36": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6e9656cd-c98e-4668-8c7f-f6045bb8049b",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Yoan Thirion <yoan.thirion@gmail.com>"
+    }
+  }
+}
