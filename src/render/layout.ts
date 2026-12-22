@@ -2,7 +2,7 @@ import { BASE, KATAS_REPO_URL, REPO_URL, SITE_URL, SOCIAL_IMAGE } from '../confi
 import { esc } from '../text.ts';
 import { spriteSheet } from './sprites.ts';
 
-export type NavKey = 'foret' | 'arbre' | 'badges' | 'carnet' | 'katas' | 'none';
+export type NavKey = 'foret' | 'arbre' | 'badges' | 'carnet' | 'katas' | 'flashcards' | 'none';
 
 export interface PageOptions {
   /** Chemin relatif à la racine du site, ex. « arbre/camille/ » (« » pour l'accueil). */
@@ -54,7 +54,7 @@ function header(o: PageOptions): string {
     link(key, o.person ? `${BASE}arbre/${o.person}/${sub}` : `${BASE}moi/#${key}`, label, sub);
   return `<header class="top">
   <a class="logo" href="${BASE}">codama<span>_</span></a>
-  <nav aria-label="Navigation principale">${link('foret', BASE, 'La forêt')}${mine('arbre', '', 'Mon arbre')}${mine('badges', 'badges/', 'Mes badges')}${mine('carnet', 'carnet/', 'Mon carnet')}${link('katas', `${BASE}katas/`, 'Les katas')}</nav>
+  <nav aria-label="Navigation principale">${link('foret', BASE, 'La forêt')}${mine('arbre', '', 'Mon arbre')}${mine('badges', 'badges/', 'Mes badges')}${mine('carnet', 'carnet/', 'Mon carnet')}${link('katas', `${BASE}katas/`, 'Les katas')}${link('flashcards', `${BASE}flashcards/`, 'Flashcards')}</nav>
   <div class="themes" role="group" aria-label="Choisir un thème">${THEMES.map((t) => `<button type="button" data-theme-pick="${t.id}" aria-pressed="false"><i class="swatch ${t.id}" aria-hidden="true"></i>${t.name}</button>`).join('')}</div>
 </header>`;
 }

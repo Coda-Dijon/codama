@@ -71,6 +71,8 @@ Chaque kata a sa page, `/katas/<kata>/` : sa description et ses flashcards. La d
 
 Un fichier `data/flashcards/<kata>.md` par paquet, sur le modèle de `gilded-rose.md`. Dans Claude Code : « génère les flashcards de mars-rover ». **Relire avant de commiter.**
 
+Les cartes d'un kata se révisent sur sa page. La page `/flashcards/` les regroupe toutes par thématique (`/flashcards/#sql` ouvre directement SQL).
+
 ## Retirer les données de quelqu'un
 
 1. Supprimer ses issues (*Delete issue*, droit administrateur). C'est définitif.

@@ -5,7 +5,11 @@
   if (!run) return;
   var cards = Array.prototype.slice.call(run.querySelectorAll('[data-card]'));
   var end = $('[data-end]'), rate = $('[data-rate]'), reveal = $('[data-reveal]');
-  var section = 'avant', list = [], index = 0, review = [];
+  // Page Flashcards : une thématique à la fois, choisie par un bouton ou par l'adresse (#sql).
+  var topics = Array.prototype.slice.call(run.querySelectorAll('[data-topic]'));
+  var picks = Array.prototype.slice.call(document.querySelectorAll('[data-topic-pick]'));
+  var topic = topics.filter(function (t) { return '#' + t.dataset.topic === location.hash; })[0] || topics[0];
+  var list = [], index = 0, review = [];
 
   var key = function (card) { return 'codama:cartes:' + card.dataset.card; };
   function read(card) { try { return localStorage.getItem(key(card)); } catch (e) { return null; } }
@@ -34,7 +38,7 @@
     if (focus) list[index].querySelector('h3').focus();
   }
   function start(cardsToShow, focus) { list = cardsToShow; review = []; show(0, focus); }
-  var deck = function () { return cards.filter(function (c) { return c.dataset.section === section; }); };
+  var deck = function () { return cards.filter(function (c) { return !topic || topic.contains(c); }); };
   function answer(value) {
     var card = list[index];
     write(card, value);
@@ -43,13 +47,19 @@
     show(index + 1, true);
   }
 
-  document.querySelectorAll('[data-deck]').forEach(function (b) {
+  function paintTopic() {
+    topics.forEach(function (t) { t.hidden = t !== topic; });
+    picks.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.topicPick === topic.dataset.topic)); });
+  }
+  picks.forEach(function (b) {
     b.addEventListener('click', function () {
-      section = b.dataset.deck;
-      document.querySelectorAll('[data-deck]').forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+      topic = topics.filter(function (t) { return t.dataset.topic === b.dataset.topicPick; })[0];
+      history.replaceState(null, '', '#' + topic.dataset.topic);
+      paintTopic();
       start(deck());
     });
   });
+  if (topic) { paintTopic(); $('[data-topics]').hidden = false; }
   reveal.addEventListener('click', function () { flip(true); rate.querySelector('[data-value=known]').focus(); });
   rate.querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function () { answer(b.dataset.value); }); });
   $('[data-prev]').addEventListener('click', function () { show(index - 1, true); });

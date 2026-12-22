@@ -151,7 +151,6 @@ code{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-ligatures:
 .katas .name{display:flex;align-items:center;gap:12px;min-height:46px;color:var(--mut);text-decoration:none}
 .katas .name:hover span{text-decoration:underline}
 .katas [data-done] .name{color:var(--ink);font-weight:600}
-.katas .cards{margin-left:46px;font-size:15px}
 
 /* Flashcards */
 .deck{padding:36px 40px;min-height:470px;display:flex;flex-direction:column;gap:28px}
@@ -159,6 +158,9 @@ code{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-ligatures:
 .kata-head>div{flex:1 1 380px;min-width:0}
 .kata-name a{color:inherit}
 .deck h3{font-size:30px;line-height:1.25}
+.topic{display:flex;flex-direction:column;gap:28px}
+.topic h2{font-size:20px}
+.from{margin-top:10px;font-size:15px;color:var(--mut)}
 .answer{display:flex;flex-direction:column;gap:10px;font-size:19px;margin-top:22px}
 .answer ul,.prose ul,.prose ol{list-style:revert;padding-left:24px;display:flex;flex-direction:column;gap:6px}
 .tip{margin-top:6px;padding:14px 16px;background:var(--soft);font-size:17px}

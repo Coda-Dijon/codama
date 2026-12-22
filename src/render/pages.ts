@@ -258,20 +258,24 @@ export function katasPage(ctx: SiteContext): string {
   const block = (b: Branch) => {
     const katas = ctx.katas.filter((k) => k.branchId === b.id);
     return `<section class="card" id="${b.id}"><div class="branch-head">${sprite(`motif-${b.motif}`, 72)}<div><h2>${esc(b.title)}</h2><span class="mut" style="font-size:15px" data-count="${b.id}">${plural(katas.length, 'kata')}</span></div></div>
-<ul class="katas">${katas.map((k) => `<li data-kata="${k.id}"><a class="name" href="${kataUrl(k.id)}">${sprite('icon-none', 34)}<span>${esc(k.title)}</span></a>${deckLink(ctx, k.id, 'tap cards')}</li>`).join('')}</ul></section>`;
+<ul class="katas">${katas.map((k) => `<li data-kata="${k.id}"><a class="name" href="${kataUrl(k.id)}">${sprite('icon-none', 34)}<span>${esc(k.title)}</span></a></li>`).join('')}</ul></section>`;
   };
   return `<div class="between"><h1>${ctx.katas.length} katas, ${ctx.branches.length} branches</h1><div class="legend" data-legend hidden style="padding:0"><span>${sprite('icon-leaf', 34)}Pratiqué</span><span>${sprite('icon-flower', 34)}Refait</span><span>${sprite('icon-fruit', 34)}Animé</span><span>${sprite('icon-none', 34)}À explorer</span></div></div>
 <div class="columns">${ctx.branches.map(block).join('')}</div>
 <p class="mut">Le catalogue vit dans <a href="${KATAS_REPO_URL}">coda-katas</a> : les énoncés et les bases de code y sont.</p>`;
 }
 
-/* ---------- Un kata : sa description et ses flashcards ---------- */
+/* ---------- Un kata, et les flashcards ---------- */
 
-function deckSection(deck: Deck): string {
-  const card = (c: Card) => `<article data-card="${esc(c.id)}" data-section="${c.section}"><h3 tabindex="-1">${mdInline(c.question)}</h3><div class="answer" data-answer>${md(c.answerMd)}${c.tip ? `<p class="tip"><strong>Astuce.</strong> ${mdInline(c.tip)}</p>` : ''}</div></article>`;
-  return `<div class="between" id="cartes"><div class="stack tight"><h2>Les cartes</h2><p class="mut">Pour réviser, sans pression : elles ne font pas pousser l'arbre.</p></div>
-<div class="seg big" role="group" aria-label="Paquet"><button type="button" data-deck="avant" aria-pressed="true">Avant le kata</button><button type="button" data-deck="apres" aria-pressed="false">Après le kata</button></div></div>
-<section class="card deck" data-run><span class="mut" style="font-size:15px;font-weight:600" aria-live="polite" data-position></span>${deck.cards.map(card).join('')}
+/** Une carte ; avec `kata`, elle dit de quel kata elle vient. */
+const flashcard = (c: Card, kata?: Kata) => `<article data-card="${esc(c.id)}"><h3 tabindex="-1">${mdInline(c.question)}</h3>${kata ? `<p class="from">Kata ${kataLink(kata)}</p>` : ''}<div class="answer" data-answer>${md(c.answerMd)}${c.tip ? `<p class="tip"><strong>Astuce.</strong> ${mdInline(c.tip)}</p>` : ''}</div></article>`;
+
+const NO_PRESSURE = `<p class="mut">Pour réviser, sans pression : elles ne font pas pousser l'arbre.</p>`;
+
+/** Le lecteur de cartes, animé par cartes.js. Sans JavaScript, toutes les cartes se lisent à la suite. */
+function cardReader(heading: string, cards: string): string {
+  return `<div class="stack tight" id="cartes">${heading}</div>
+<section class="card deck" data-run><span class="mut" style="font-size:15px;font-weight:600" aria-live="polite" data-position></span>${cards}
 <div class="bar" data-controls hidden><div><button type="button" class="btn2" data-prev>Précédente</button><button type="button" class="btn2" data-mix>Mélanger</button></div><button type="button" class="btn" data-reveal>Voir la réponse</button><div data-rate hidden><button type="button" class="btn2" data-value="review">À revoir</button><button type="button" class="btn" data-value="known">Je savais</button></div></div></section>
 <section class="card deck end" data-end hidden>${sprite('kodama-arbuste', 120)}<h3 tabindex="-1" data-score></h3><div class="row" style="gap:8px;justify-content:center"><button type="button" class="btn" data-redo>Revoir celles-là</button><button type="button" class="btn2" data-restart>Tout reprendre</button></div></section>
 <p class="small mut">Tes réponses restent dans ce navigateur.</p>`;
@@ -284,7 +288,21 @@ export function kataPage(ctx: SiteContext, kata: Kata): string {
 <section class="kata-head">${sprite(`motif-${branch.motif}`, 120)}<div class="stack"><div class="stack tight"><h1>${esc(kata.title)}</h1><span class="mut">Branche ${esc(branch.title)}</span></div>
 ${kata.description ? `<p class="lead">${esc(kata.description)}</p>` : ''}
 <div class="row" style="gap:12px"><a class="btn" href="${esc(kata.url)}">Lire l'énoncé</a><a class="btn2" href="${esc(REQUEST_URL)}">Déclarer ce kata</a></div></div></section>
-${deck ? deckSection(deck) : `<section class="card stack tight"><h2>Les cartes</h2><p>Ce kata n'a pas encore de cartes pour réviser.</p></section>`}`;
+${deck ? cardReader(`<h2>Les cartes</h2>${NO_PRESSURE}`, deck.cards.map((c) => flashcard(c)).join('')) : `<section class="card stack tight"><h2>Les cartes</h2><p>Ce kata n'a pas encore de cartes pour réviser.</p></section>`}`;
+}
+
+/** Toutes les cartes, une thématique à la fois (les branches de l'arbre). */
+export function flashcardsPage(ctx: SiteContext): string {
+  const topics = ctx.branches
+    .map((branch) => ({
+      branch,
+      cards: ctx.katas.filter((k) => k.branchId === branch.id).flatMap((kata) => (ctx.decks.find((d) => d.kataId === kata.id)?.cards ?? []).map((card) => ({ card, kata }))),
+    }))
+    .filter((t) => t.cards.length);
+  const total = topics.reduce((n, t) => n + t.cards.length, 0);
+  return `<div class="stack tight"><h1>Flashcards</h1><p class="lead">${plural(total, 'carte')}, rangées par thématique.</p></div>
+<section class="card stack" style="padding:20px;gap:14px" data-topics hidden><h2 style="font-size:24px">Choisis une thématique</h2><div class="picker" role="group" aria-label="Thématiques">${topics.map(({ branch: b, cards }, i) => `<button type="button" data-topic-pick="${b.id}" aria-pressed="${i === 0}">${sprite(`motif-${b.motif}`, 72)}<span>${esc(b.title)}</span><span class="small mut">${plural(cards.length, 'carte')}</span></button>`).join('')}</div></section>
+${cardReader(NO_PRESSURE, topics.map(({ branch: b, cards }) => `<section class="topic" data-topic="${b.id}"><h2>${esc(b.title)}</h2>${cards.map(({ card, kata }) => flashcard(card, kata)).join('')}</section>`).join(''))}`;
 }
 
 /* ---------- Pages simples ---------- */

@@ -1,20 +1,16 @@
-import type { Card, CardSection, Deck } from '../types.ts';
+import type { Card, Deck } from '../types.ts';
 import { slugify } from '../text.ts';
 
 export class FlashcardsError extends Error {}
 
-const SECTIONS: Record<string, CardSection> = { avant: 'avant', apres: 'apres' };
-
 /**
  * Un paquet = un fichier data/flashcards/<kata>.md :
- *   # Titre · ## Avant / ## Après · ### Question · réponse en Markdown · « > 💡 astuce » en dernière ligne.
+ *   # Titre · ### Question · réponse en Markdown · « > 💡 astuce » en dernière ligne.
  * Lève FlashcardsError avec le fichier et la ligne (FC-03).
  */
 export function parseDeck(kataId: string, markdown: string, file = `${kataId}.md`): Deck {
   const cards: Card[] = [];
-  const sections = new Map<CardSection, number>();
   let title: string | undefined;
-  let section: CardSection | undefined;
   let card: { question: string; line: number; body: string[] } | undefined;
   let inFence = false;
   const fail = (line: number, message: string): never => {
@@ -32,7 +28,7 @@ export function parseDeck(kataId: string, markdown: string, file = `${kataId}.md
     // L'identifiant ne dépend pas de la position : réordonner un paquet garde les révisions (FC-07).
     const id = `${kataId}:${slugify(card.question)}`;
     if (cards.some((c) => c.id === id)) fail(card.line, `la question « ${card.question} » est en double`);
-    cards.push({ id, section: section!, question: card.question, answerMd, ...(tip ? { tip } : {}) });
+    cards.push({ id, question: card.question, answerMd, ...(tip ? { tip } : {}) });
     card = undefined;
   };
 
@@ -51,21 +47,13 @@ export function parseDeck(kataId: string, markdown: string, file = `${kataId}.md
       if (title) fail(line, 'un paquet n\'a qu\'un seul titre « # »');
       title = value;
     } else if (heading[1] === '##') {
-      const next = SECTIONS[slugify(value)];
-      if (!next) return fail(line, `section « ${value} » inconnue (attendu : Avant ou Après)`);
-      if (sections.has(next)) fail(line, `la section « ${value} » apparaît deux fois`);
-      section = next;
-      sections.set(next, line);
+      fail(line, `un paquet n'a pas de section : retirer « ## ${value} », ou écrire « ### » pour une carte`);
     } else {
-      if (!section) fail(line, `la carte « ${value} » doit être dans « ## Avant » ou « ## Après »`);
       card = { question: value, line, body: [] };
     }
   });
   closeCard();
   if (!title) fail(1, 'le titre « # Nom du kata » est manquant');
-  for (const [name, label] of [['avant', 'Avant'], ['apres', 'Après']] as const) {
-    if (!sections.has(name)) fail(1, `la section « ## ${label} » est manquante`);
-    if (!cards.some((c) => c.section === name)) fail(sections.get(name)!, `la section « ${label} » est vide`);
-  }
+  if (!cards.length) fail(1, 'le paquet est vide');
   return { kataId, title: title!, cards };
 }

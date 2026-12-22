@@ -23,6 +23,23 @@ test('Cartes : tout se fait au clavier, et le focus suit (RGAA 7.3, 12.8)', asyn
   await expectAccessible(page, 'Fin du paquet');
 });
 
+test('Flashcards : chaque thématique se choisit au clavier et ne montre que ses cartes (RGAA 7.1, 7.3)', async ({ page }) => {
+  await page.goto('/flashcards/#sql');
+  await expect(page.locator('[data-topic-pick=sql]')).toHaveAttribute('aria-pressed', 'true');
+  for (const button of await page.locator('[data-topic-pick]').all()) {
+    const topic = await button.getAttribute('data-topic-pick');
+    await button.press('Enter');
+    await expect(page.locator('[data-topic-pick][aria-pressed=true]')).toHaveCount(1);
+    await expect(button).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-card]:visible')).toHaveCount(1);
+    await expect(page.locator(`[data-topic="${topic}"] [data-card]:visible`)).toHaveCount(1);
+    const count = await page.locator(`[data-topic="${topic}"] [data-card]`).count();
+    await expect(page.locator('[data-position]')).toHaveText(new RegExp(`^Carte 1 sur ${count}\\b`));
+  }
+  await page.getByRole('button', { name: 'Voir la réponse' }).press('Enter');
+  await expectAccessible(page, 'Réponse affichée');
+});
+
 for (const group of ['pousse', 'branche']) {
   test(`Arbre : les boutons « ${group} » annoncent leur état et changent le panneau (RGAA 7.1)`, async ({ page }) => {
     await page.goto('/arbre/ines/');

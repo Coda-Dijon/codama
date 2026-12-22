@@ -1,7 +1,5 @@
 # Gilded Rose
 
-## Avant
-
 ### Qu'est-ce qu'un test de caractérisation ?
 Un test qui décrit ce que le code fait **aujourd'hui**, pas ce qu'il devrait faire.
 On exécute le code, on observe le résultat, et on l'écrit dans l'assertion.
@@ -23,8 +21,6 @@ Les deux côtés de la frontière : `11` (la règle ne s'applique pas) et `10` (
 Non. On le **fige dans un test** et on le note.
 C'est peut-être un bug, ou une règle que quelqu'un utilise. La question se pose au métier, pas au milieu d'un refactoring.
 
-## Après
-
 ### Tous tes tests passent et la couverture est de 100 %. Ton filet est-il solide ?
 Pas forcément. La couverture dit quelles lignes sont **exécutées**, pas si leur résultat est **vérifié**.
 Pour le savoir, change un `<` en `<=` ou un `+` en `-` : au moins un test doit devenir rouge.
@@ -40,9 +36,6 @@ Par petits pas, tests au vert à chaque fois :
 Chaque règle se lit, se teste et se modifie **seule**.
 Ajouter un type d'article revient alors à ajouter du code, au lieu de modifier une grosse condition partagée par tous.
 
-### Un article « Conjured » démarre à `sellIn = 0`, `quality = 10`. Quelle qualité après une mise à jour ?
-`6`. Une fois la date dépassée, un article normal perd 2 par jour. Un article « Conjured » se dégrade deux fois plus vite, donc il perd **4**.
-
 ### Comment savoir que ton refactoring a réussi ?
-Ajouter les articles « Conjured » est devenu **rapide**, sans modifier les règles des autres articles.
+L'évolution qui te faisait peur est devenue **rapide**, sans modifier les règles voisines.
 Un bon refactoring se juge à la facilité du changement suivant.

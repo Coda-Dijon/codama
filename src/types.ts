@@ -41,11 +41,8 @@ export interface Participant {
   since?: string;
 }
 
-export type CardSection = 'avant' | 'apres';
-
 export interface Card {
   id: string; // stable : kata + question
-  section: CardSection;
   question: string; // Markdown inline
   answerMd: string;
   tip?: string; // Markdown inline
