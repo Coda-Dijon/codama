@@ -1,0 +1,27 @@
+src/render/layout.ts
+  s_44cfeaab4cbe36::t_0bf38d1228d7fc 2,18-19,66-67
+tests/ecoindex.test.ts
+  s_44cfeaab4cbe36::t_0bf38d1228d7fc 2,5-7,9-16
+src/build.ts
+  s_44cfeaab4cbe36::t_0bf38d1228d7fc 4,20
+src/ecoindex.ts
+  s_44cfeaab4cbe36::t_0bf38d1228d7fc 9-10,12-22,26-27,29-30,32-34,37
+tests/fixtures/ecoindex.json
+  s_44cfeaab4cbe36::t_0bf38d1228d7fc 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "3cd7d8309f93426a0c67fd63380392fe6983acef",
+  "prompts": {},
+  "sessions": {
+    "s_44cfeaab4cbe36": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6e9656cd-c98e-4668-8c7f-f6045bb8049b",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Yoan Thirion <yoan.thirion@gmail.com>"
+    }
+  }
+}
