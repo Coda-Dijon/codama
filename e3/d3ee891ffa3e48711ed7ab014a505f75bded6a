@@ -1,0 +1,26 @@
+LICENSE
+  s_44cfeaab4cbe36::t_8eeae9087fc64b 1-2,4-21
+  s_44cfeaab4cbe36::t_f2bceb1cc32de2 3
+README.md
+  s_44cfeaab4cbe36::t_8eeae9087fc64b 115-117
+package.json
+  s_44cfeaab4cbe36::t_8eeae9087fc64b 5
+package-lock.json
+  s_44cfeaab4cbe36::t_479cc55241349e 10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e3d3ee891ffa3e48711ed7ab014a505f75bded6a",
+  "prompts": {},
+  "sessions": {
+    "s_44cfeaab4cbe36": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6e9656cd-c98e-4668-8c7f-f6045bb8049b",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Yoan Thirion <yoan.thirion@gmail.com>"
+    }
+  }
+}
