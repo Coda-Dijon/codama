@@ -5,7 +5,7 @@ import { LABELS, PROMOS } from '../src/config.ts';
 const triage = createRequire(import.meta.url)('../scripts/triage.cjs');
 
 /** Exécute le bot contre un faux GitHub et rend ce qu'il a fait. */
-async function run(o: { event?: string; action: string; label?: string; sender?: string; role?: string; labels?: string[]; comment?: string; commenter?: string; known?: string[]; conflicts?: number; promo?: string }) {
+async function run(o: { event?: string; action: string; label?: string; sender?: string; role?: string; labels?: string[]; comment?: string; commenter?: string; known?: string[]; conflicts?: number; promo?: string; title?: string }) {
   const log: string[] = [];
   let conflicts = o.conflicts ?? 0;
   let saved: { login: string; promo: string }[] | undefined;
@@ -15,7 +15,7 @@ async function run(o: { event?: string; action: string; label?: string; sender?:
       createComment: async (x: { body: string }) => log.push(`comment ${x.body.split(' ')[0]}`),
       addLabels: async (x: { labels: string[] }) => log.push(`+${x.labels[0]}`),
       removeLabel: async (x: { name: string }) => { log.push(`-${x.name}`); throw Object.assign(new Error(), { status: 404 }); },
-      update: async (x: { state: string }) => log.push(x.state),
+      update: async (x: { state?: string; title?: string }) => log.push(x.state ?? `titre ${x.title}`),
     },
     repos: {
       getCollaboratorPermissionLevel: async () => ({ data: { role_name: o.role ?? 'read' } }),
@@ -31,7 +31,7 @@ async function run(o: { event?: string; action: string; label?: string; sender?:
     context: { repo: { owner: 'o', repo: 'r' }, eventName: o.event ?? 'issues', payload: {
       action: o.action, label: { name: o.label }, sender: { login: o.sender ?? 'prof' },
       comment: { user: { login: o.commenter ?? 'alice' }, body: o.comment },
-      issue: { number: 1, state: 'open', created_at: '2026-09-10T10:00:00Z', user: { login: 'alice' }, labels: (o.labels ?? [LABELS.pending]).map((name) => ({ name })), body: `### Kata pratiqué\n\nPricing\n\n### Ta promo\n\n${o.promo ?? 'B2'}` },
+      issue: { number: 1, title: o.title ?? 'Pricing', state: 'open', created_at: '2026-09-10T10:00:00Z', user: { login: 'alice' }, labels: (o.labels ?? [LABELS.pending]).map((name) => ({ name })), body: `### Kata pratiqué\n\nPricing\n\n### Ta promo\n\n${o.promo ?? 'B2'}` },
     } },
   });
   return { log, saved };
@@ -58,6 +58,11 @@ describe('triage', () => {
   it('première demande : accueil', async () => {
     expect((await run({ action: 'opened' })).log).toEqual([`+${LABELS.first}`, 'comment 🌱']);
     expect((await run({ action: 'opened', known: ['alice'] })).log).toEqual([]);
+  });
+  it("le titre de l'issue devient le nom du kata, à l'ouverture comme après une modification", async () => {
+    expect((await run({ action: 'opened', known: ['alice'], title: 'Kata' })).log).toEqual(['titre Pricing']);
+    expect((await run({ action: 'edited', title: 'Bowling' })).log).toEqual(['titre Pricing']);
+    expect((await run({ action: 'edited' })).log).toEqual([]);
   });
   it('mêmes promos que le site', async () => {
     for (const promo of PROMOS) expect((await run({ action: 'labeled', label: LABELS.validated, role: 'admin', promo })).saved![0]!.promo).toBe(promo);

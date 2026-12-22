@@ -54,6 +54,6 @@ body:
     id: message
     attributes:
       label: "Un mot pour le formateur"
-      description: "Facultatif : à deux, avec une contrainte, dans un langage précis…"
+      description: "Facultatif : à deux, avec une contrainte, à une date précise…"
     validations:
       required: false

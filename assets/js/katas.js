@@ -3,7 +3,7 @@
   var me;
   try { me = localStorage.getItem('codama:me'); } catch (e) {}
   if (!me || !/^[a-z\d-]+$/.test(me)) return;
-  var LABEL = { leaf: 'Pratiqué', flower: 'Refait autrement', fruit: 'Animé' };
+  var LABEL = { leaf: 'Pratiqué', flower: 'Refait', fruit: 'Animé' };
   var DEGREE = ['à ouvrir', 'découvrir', 'pratiquer', 'transmettre'];
   fetch(document.body.dataset.base + 'arbre/' + me + '/moi.json')
     .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })

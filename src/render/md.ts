@@ -3,7 +3,7 @@ import { Marked } from 'marked';
 import { esc } from '../text.ts';
 
 /** Coloration au build : aucun JavaScript côté client. */
-export function code(text: string, lang?: string): string {
+function code(text: string, lang?: string): string {
   const alias: Record<string, string> = { 'c#': 'csharp', 'c++': 'cpp' };
   const wanted = lang && (alias[lang.toLowerCase()] ?? lang.toLowerCase());
   const language = wanted && hljs.getLanguage(wanted) ? wanted : undefined;

@@ -1,5 +1,4 @@
 {
-  "mirror": { "kata": "stringcalculator", "extensions": 5 },
   "katas": {
     "prime": {"short": "Prime numbers", "languages": ["C"]},
     "pricing": {"languages": ["C"]},

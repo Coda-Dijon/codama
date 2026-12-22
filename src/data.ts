@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { KATAS_README_URL, PROMOS } from './config.ts';
 import { parseCatalogue } from './parse/catalogue.ts';
 import { parseDeck } from './parse/flashcards.ts';
-import type { Branch, Deck, Kata, KataMeta, MirrorConfig, Participant } from './types.ts';
+import type { Branch, Deck, Kata, KataMeta, Participant } from './types.ts';
 
 /** FAKE_DIR=tests/fixtures : participants, issues et catalogue factices, sans réseau. */
 const FAKE = process.env.FAKE_DIR;
@@ -21,7 +21,6 @@ export async function readCatalogue(): Promise<string> {
 export interface ReferenceData {
   branches: Branch[];
   katas: Kata[];
-  mirror: MirrorConfig;
   participants: Participant[];
   decks: Deck[];
   warnings: string[];
@@ -64,7 +63,7 @@ export function loadDecks(katas: Kata[], dir = 'data/flashcards'): { decks: Deck
 /** Charge et vérifie toutes les données versionnées. Lève une erreur lisible si quelque chose cloche. */
 export async function loadReferenceData(): Promise<ReferenceData> {
   const branches = json<Branch[]>('data/branches.json');
-  const { mirror, katas: metas } = json<{ mirror: MirrorConfig; katas: Record<string, KataMeta> }>('data/katas.json');
+  const { katas: metas } = json<{ katas: Record<string, KataMeta> }>('data/katas.json');
   const katas = parseCatalogue(await readCatalogue(), branches, metas);
   const participants = json<Participant[]>(join(FAKE ?? 'data', 'participants.json'));
   const { decks, errors: deckErrors } = loadDecks(katas);
@@ -73,5 +72,5 @@ export async function loadReferenceData(): Promise<ReferenceData> {
   const warnings = Object.keys(metas)
     .filter((id) => !katas.some((k) => k.id === id))
     .map((id) => `data/katas.json : « ${id} » n'est plus au catalogue`);
-  return { branches, katas, mirror, participants, decks, warnings };
+  return { branches, katas, participants, decks, warnings };
 }

@@ -128,11 +128,6 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
 .badge small{font-size:13px;line-height:1.35;color:var(--mut)}
 
 /* Carnet */
-.mirror{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:14px}
-.stats{display:flex;flex-wrap:wrap;gap:24px}
-.stats div{display:flex;flex-direction:column-reverse}
-.stats dd{font-size:28px;font-weight:700;line-height:1.1}
-.stats dt{font-size:14px;color:var(--mut)}
 .log li{display:flex;gap:16px;padding:18px 0;border-top:2px solid var(--bg)}
 .log li>div{display:flex;flex-direction:column;gap:4px;min-width:0;overflow-wrap:anywhere}
 .before{padding:10px 14px;background:var(--code);font-size:15px}

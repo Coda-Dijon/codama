@@ -39,11 +39,6 @@ export interface Participant {
   since?: string;
 }
 
-export interface MirrorConfig {
-  kata: string;
-  extensions: number;
-}
-
 export type CardSection = 'avant' | 'apres';
 
 export interface Card {
@@ -72,37 +67,25 @@ export interface Issue {
   closedAt?: string;
 }
 
-export interface MirrorRun {
-  rulesReached?: number;
-  tests?: number;
-  commits?: number;
-  code?: string;
-  codeLanguage?: string;
-  wouldNotDoAgain?: string;
-}
-
 export interface KataRequest {
   number: number;
   login: string;
   date: string; // jour de la déclaration (AAAA-MM-JJ, heure de Paris)
   kataId: string;
   part?: string;
-  language?: string;
   partners: string[];
-  gestures: string[]; // identifiants de badges de geste
   learned?: string;
   codeUrl?: string;
   promo?: string;
   hidden: boolean;
   /** La personne a animé ce kata pour les autres. */
   hosted: boolean;
-  mirror?: MirrorRun;
   status: 'pending' | 'to-review' | 'validated';
   issueUrl: string;
 }
 
-/** leaf : première fois · flower : refait autrement · fruit : animé · again : repris à l'identique (compte pour les degrés). */
-export type GrowthKind = 'leaf' | 'flower' | 'fruit' | 'again';
+/** leaf : première fois · flower : refait un autre jour · fruit : animé. */
+export type GrowthKind = 'leaf' | 'flower' | 'fruit';
 
 export interface Growth extends KataRequest {
   n: number; // 1 pour son premier kata, puis 2, 3…
@@ -146,6 +129,6 @@ export interface Person {
   growth: Growth[];
   requests: KataRequest[];
   tree: Tree;
-  charms: EarnedBadge[]; // omamori de geste
+  charms: EarnedBadge[]; // omamori
   hidden: EarnedBadge[];
 }

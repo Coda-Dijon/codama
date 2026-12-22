@@ -11,15 +11,10 @@ describe('issues', () => {
   it('un lien javascript: est ignoré', () =>
     expect(parseIssue(issue('2026-09-10', { kata: 'Pricing', code: 'javascript:alert(1)' }), ctx).request!.codeUrl).toBeUndefined());
   it('un « ### » dans le code collé n\'est pas un champ', () => {
-    const f = sections('### Kata pratiqué\n\nPricing\n\n### Ton code\n\n```text\n### Kata pratiqué\nx\n```');
+    const f = sections('### Kata pratiqué\n\nPricing\n\n### Lien vers ton code\n\n```text\n### Kata pratiqué\nx\n```');
     expect(f['Kata pratiqué']).toBe('Pricing');
   });
-  it('miroir : chiffres bornés et code', () =>
-    expect(parseIssue(issue('2026-10-15', { kata: 'String Calculator', rules: '9', tests: '4', source: '```text\na\n```' }), ctx).request!.mirror)
-      .toMatchObject({ rulesReached: 5, tests: 4, code: 'a' }));
   it('kata inconnu : un avertissement, pas une erreur', () => expect(parseIssue(issue('2026-09-10', { kata: 'Rien' }), ctx).warning).toContain('kata inconnu'));
-  it('le kata miroir déclaré avec le formulaire ordinaire reste un kata comme un autre', () =>
-    expect(parseIssue(issue('2026-10-15', { kata: 'String Calculator' }), ctx).request!.mirror).toBeUndefined());
 });
 
 describe('flashcards', () => {

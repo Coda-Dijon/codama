@@ -14,7 +14,6 @@ export interface PageOptions {
   /** Personne à qui appartient la page : la navigation « Mon… » y reste tant qu'aucun arbre n'est retenu. */
   person?: string;
   scripts?: string[];
-  /** Sprites affichés plus tard par le JavaScript. */
 }
 
 export const THEMES = [

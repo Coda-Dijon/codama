@@ -11,10 +11,10 @@ Il te faut seulement un compte GitHub. Ta première déclaration validée vaut i
 | Élément | Quand |
 |---|---|
 | **Feuille** | Un kata, un épisode ou une étape travaillé pour la première fois |
-| **Fleur** | Un kata refait autrement : autre langage, nouvelle contrainte, nouvelle édition du kata miroir, ou au moins 2 mois plus tard |
+| **Fleur** | Un kata refait un autre jour |
 | **Fruit** | Un kata que tu as animé pour les autres. Indique-le dans le formulaire |
 
-Chaque déclaration donne un seul élément, le plus élevé des trois. Au midi ou en dehors, tout compte. Un kata refait à l'identique compte pour les degrés, sans rien faire pousser de nouveau.
+Chaque déclaration donne un seul élément, le plus élevé des trois. Au midi ou en dehors, tout compte. Un même kata ne compte qu'une fois par jour.
 
 ## Les degrés d'une branche
 

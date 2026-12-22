@@ -1,9 +1,9 @@
-import { DEGREES, GESTURES } from '../badges.ts';
-import { BASE, hostUrl, KATAS_REPO_URL, MIRROR_URL, REQUEST_URL } from '../config.ts';
+import { CHARMS, DEGREES } from '../badges.ts';
+import { BASE, hostUrl, KATAS_REPO_URL, REQUEST_URL } from '../config.ts';
 import { milestones, treeOf } from '../rules.ts';
 import { esc, listFr, plural, shortDate } from '../text.ts';
-import type { Branch, BranchState, Card, Deck, Degree, EarnedBadge, Growth, GrowthKind, Kata, KataRequest, MirrorConfig, Person, Stage } from '../types.ts';
-import { code, md, mdInline } from './md.ts';
+import type { Branch, BranchState, Card, Deck, Degree, EarnedBadge, Growth, GrowthKind, Kata, KataRequest, Person, Stage } from '../types.ts';
+import { md, mdInline } from './md.ts';
 import { kodamaId, sprite } from './sprites.ts';
 import { bigTree, describeTree, smallTree } from './tree.ts';
 
@@ -11,7 +11,6 @@ export interface SiteContext {
   branches: Branch[];
   katas: Kata[];
   decks: Deck[];
-  mirror: MirrorConfig;
   people: Person[];
   /** Personnes actives : celles de la forêt. */
   forest: Person[];
@@ -33,19 +32,18 @@ const FINISH = ['locked', 'wood', 'red', 'gold'] as const;
 const ema = (b: Branch, degree: Degree, width: number) => sprite(`ema-${b.motif}-${FINISH[degree]}`, width);
 const ICON: Record<GrowthKind, [string, string]> = {
   leaf: ['icon-leaf', 'Feuille : pratiqué'],
-  flower: ['icon-flower', 'Fleur : refait autrement'],
+  flower: ['icon-flower', 'Fleur : refait un autre jour'],
   fruit: ['icon-fruit', 'Fruit : animé'],
-  again: ['icon-leaf', 'Repris : compte pour les degrés'],
 };
 const icon = (kind: GrowthKind, width: number) => sprite(ICON[kind][0], width, ICON[kind][1]);
 
 /** « refait en PHP, avec Zoé » */
 function how(ctx: SiteContext, g: Growth): string {
   if (g.kind === 'fruit') return 'animé';
-  const verb = g.kind === 'flower' ? 'refait' : g.kind === 'again' ? 'repris' : '';
+  const verb = g.kind === 'flower' ? 'refait' : '';
   return [
     g.part,
-    [verb, g.language && `en ${g.language}`].filter(Boolean).join(' '),
+    verb,
     g.partners.length ? `avec ${listFr(g.partners.map((p) => nameOf(ctx, p)))}` : 'seul·e',
   ].filter(Boolean).join(', ');
 }
@@ -122,7 +120,7 @@ function nextStage(p: Person): string {
 
 export function toNextDegree(b: BranchState): string {
   if (b.degree === 0) return "Un premier kata suffit pour l'ouvrir.";
-  if (b.degree === 1) return `Pour passer à Pratiquer : 3 katas, dont un refait autrement. Tu en as ${b.practices}${b.practices >= 3 ? ', il manque une fleur' : ''}.`;
+  if (b.degree === 1) return `Pour passer à Pratiquer : 3 katas, dont un refait un autre jour. Tu en as ${b.practices}${b.practices >= 3 ? ', il manque une fleur' : ''}.`;
   if (b.degree === 2) return 'Pour passer à Transmettre : anime un kata de cette branche.';
   return `Dernier degré atteint. ${b.todo.length ? `Il te reste ${plural(b.todo.length, 'kata')} à explorer.` : 'Tous ses katas sont explorés.'}`;
 }
@@ -186,7 +184,7 @@ export function treePage(ctx: SiteContext, p: Person): string {
 <div class="between"><div class="stack" style="gap:8px"><h1 style="font-size:clamp(30px,5vw,42px)">${esc(treeTitle(p))}</h1><p class="lead">Aujourd'hui : ${plural(p.tree.practices, 'kata pratiqué', 'katas pratiqués')}, dont ${plural(Object.keys(p.tree.katas).length, 'différent')}. ${nextStage(p)}</p></div>
 ${frames.length > 1 ? `<div class="seg big" role="group" aria-label="Remonter le temps">${frames.map((f) => `<button type="button" data-show="${f.id}" data-group="pousse" aria-pressed="${f.now}">${f.label}</button>`).join('')}</div>` : ''}</div>
 <section class="card stack" style="padding:12px;gap:12px" aria-label="Arbre"><div class="scroll" tabindex="0" role="region" aria-label="Arbre, à faire défiler sur petit écran">${frames.map((f) => `<div id="${f.id}" data-panel="pousse"${f.now ? '' : ' hidden'}>${f.svg}</div>`).join('')}</div>
-<div class="legend"><span>${sprite('icon-leaf', 34)}Kata pratiqué</span><span>${sprite('icon-flower', 34)}Refait autrement</span><span>${sprite('icon-fruit', 34)}Animé</span><span>${sprite('icon-bud', 28)}Kata à explorer</span><span><i class="sq d1"></i><i class="sq d2"></i><i class="sq d3"></i>Découvrir, Pratiquer, Transmettre</span></div></section>
+<div class="legend"><span>${sprite('icon-leaf', 34)}Kata pratiqué</span><span>${sprite('icon-flower', 34)}Refait</span><span>${sprite('icon-fruit', 34)}Animé</span><span>${sprite('icon-bud', 28)}Kata à explorer</span><span><i class="sq d1"></i><i class="sq d2"></i><i class="sq d3"></i>Découvrir, Pratiquer, Transmettre</span></div></section>
 <section class="card stack" style="padding:20px;gap:14px"><h2 style="font-size:24px">Choisis une branche pour voir son détail</h2><div class="picker" role="group" aria-label="Branches">${p.tree.branches.map((b, i) => `<button type="button" data-show="branche-${b.branch.id}" data-group="branche" aria-pressed="${i === shown}">${ema(b.branch, b.degree, 96)}<span>${esc(b.branch.title)}</span></button>`).join('')}</div></section>
 <div class="row" style="align-items:flex-start"><section class="card detail" aria-live="polite">${p.tree.branches.map((b, i) => branchDetail(ctx, p, b, i === shown)).join('')}</section>
 <aside class="side">${requestsCard(ctx, p.requests)}
@@ -206,7 +204,7 @@ export function badgesPage(ctx: SiteContext, p: Person): string {
       return `<div class="badge${earned ? '' : ' locked'}">${ema(b, earned ? d : 0, 92)}<b>${esc(b.badges[d - 1]!)}</b>${earned ? when(earned) : `<small>${DEGREES[d]}</small>`}</div>`;
     })
     .join('')}</div></section>`);
-  const gestures = GESTURES.map((g) => {
+  const omamori = CHARMS.map((g) => {
     const earned = p.charms.find((c) => c.id === g.id);
     return `<div class="badge${earned ? '' : ' locked'}">${sprite(`charm-${g.id}${earned ? '' : '-locked'}`, 88)}<b>${esc(g.name)}</b><small>${esc(g.condition)}</small>${earned ? when(earned) : ''}</div>`;
   });
@@ -217,34 +215,13 @@ export function badgesPage(ctx: SiteContext, p: Person): string {
     return `<div class="badge${mine ? '' : ' locked'}">${sprite(`charm-cache${mine ? '' : '-locked'}`, 88)}<b>${found ? esc(h.name) : '???'}</b>${found ? `<small>${esc(k.title)} : ${esc(h.condition)}</small>` : ''}${mine ? when(mine) : ''}</div>`;
   });
   return `${personBar(p)}
-<div class="between"><div class="stack" style="gap:10px"><h1>Tes badges</h1><p class="lead">${p.tree.emas.length} ema sur ${ctx.branches.length * 3}, ${charms} porte-bonheur sur ${GESTURES.length}. Les plaques passent du bois à la laque rouge, puis à l'or quand tu transmets.</p></div><a class="btn" href="${esc(REQUEST_URL)}">Demander un badge</a></div>
-<section class="stack"><h2>Les ema, une par degré de branche</h2><p class="mut">Découvrir : un kata. Pratiquer : trois katas, dont un refait autrement. Transmettre : animer un kata, une fois Pratiquer atteint.</p><div class="emas">${emas.join('')}</div></section>
-<section class="card stack" style="gap:20px"><h2>Les omamori, porte-bonheur des bons gestes</h2><div class="charms">${gestures.join('')}</div></section>
+<div class="between"><div class="stack" style="gap:10px"><h1>Tes badges</h1><p class="lead">${p.tree.emas.length} ema sur ${ctx.branches.length * 3}, ${charms} porte-bonheur sur ${CHARMS.length}. Les plaques passent du bois à la laque rouge, puis à l'or quand tu transmets.</p></div><a class="btn" href="${esc(REQUEST_URL)}">Demander un badge</a></div>
+<section class="stack"><h2>Les ema, une par degré de branche</h2><p class="mut">Découvrir : un kata. Pratiquer : trois katas, dont un refait un autre jour. Transmettre : animer un kata, une fois Pratiquer atteint.</p><div class="emas">${emas.join('')}</div></section>
+<section class="card stack" style="gap:20px"><h2>Les omamori, porte-bonheur du dojo</h2><div class="charms">${omamori.join('')}</div></section>
 <section class="soft stack" style="gap:20px"><h2>Cachés dans les katas</h2><div class="charms">${hidden.join('')}</div></section>`;
 }
 
 /* ---------- Mon carnet ---------- */
-
-const ordinal = (n: number) => (n === 1 ? '1re' : `${n}e`);
-
-function mirrorSection(ctx: SiteContext, p: Person): string {
-  const runs = p.growth.filter((g) => g.mirror);
-  const title = `<div style="display:flex;align-items:center;gap:18px">${sprite('icon-mirror', 72)}<div><h2 style="font-size:30px">Kata miroir : ${esc(kataOf(ctx, ctx.mirror.kata).title)}</h2><span class="mut">Même kata, mêmes 40 minutes, ${runs.length < 2 ? 'à refaire plus tard pour te comparer' : 'plusieurs moments de ton parcours'}</span></div></div>`;
-  const again = `<a class="tap" href="${esc(MIRROR_URL)}">Déclarer le kata miroir</a>`;
-  if (!runs.length) return `<section class="card stack">${title}<p>Fais-le une fois et garde ton code. Refais-le quelques mois plus tard, et compare.</p>${again}</section>`;
-  if (runs.length === 1) return `<section class="card stack">${title}<p>Ta première version est gardée. La comparaison apparaîtra ici dès ta deuxième édition.</p>${again}</section>`;
-  const stat = (value: string | number | undefined, one: string, many: string) =>
-    value === undefined ? '' : `<div><dt>${value === 1 || value === 0 ? one : many}</dt><dd>${value}</dd></div>`;
-  return `<section class="card stack" style="gap:22px">${title}<div class="row" style="gap:32px">${runs
-    .map((g, i) => {
-      const m = g.mirror!;
-      const phrase = m.wouldNotDoAgain ?? g.learned;
-      return `<div class="mirror"><div><h3 style="font-size:24px">${ordinal(i + 1)} édition</h3><span class="small mut">${shortDate(g.date)}${g.language ? `, en ${esc(g.language)}` : ''}, ${g.partners.length ? `avec ${esc(listFr(g.partners.map((x) => nameOf(ctx, x))))}` : 'seul·e'}</span></div>
-${m.code ? code(m.code, g.language) : g.codeUrl ? `<a class="tap" href="${esc(g.codeUrl)}">Voir le code</a>` : ''}
-<dl class="stats">${stat(`${m.rulesReached ?? 0} / ${ctx.mirror.extensions}`, 'extensions', 'extensions')}${stat(m.tests, 'test', 'tests')}${stat(m.commits, 'commit', 'commits')}</dl>${phrase ? `<p>${quote(phrase)}</p>` : ''}</div>`;
-    })
-    .join('')}</div>${again}</section>`;
-}
 
 function logEntry(ctx: SiteContext, p: Person, g: Growth): string {
   const before = g.previous ? p.growth[g.previous - 1] : undefined;
@@ -257,7 +234,6 @@ export function notebookPage(ctx: SiteContext, p: Person): string {
   const entries = [...p.growth].reverse().map((g) => logEntry(ctx, p, g));
   const older = entries.slice(4);
   return `${personBar(p)}<h1>Regarde le chemin parcouru</h1>
-${mirrorSection(ctx, p)}
 <section class="card stack" style="gap:8px"><h2 style="font-size:28px">${p.growth.length > 1 ? `Tes ${p.growth.length} katas pratiqués` : p.growth.length ? 'Ton premier kata' : 'Ton carnet est prêt'}</h2>
 ${entries.length ? `<ul class="log">${entries.slice(0, 4).join('')}</ul>` : `<p>Il se remplira dès que ton premier kata sera validé.</p>`}
 ${older.length ? `<details><summary class="btn2">Voir ${older.length > 1 ? `les ${older.length} katas précédents` : 'le kata précédent'}</summary><ul class="log" style="margin-top:8px">${older.join('')}</ul></details>` : ''}</section>`;
@@ -271,7 +247,7 @@ export function katasPage(ctx: SiteContext): string {
     return `<section class="card" id="${b.id}"><div class="branch-head">${sprite(`motif-${b.motif}`, 72)}<div><h2>${esc(b.title)}</h2><span class="mut" style="font-size:15px" data-count="${b.id}">${plural(katas.length, 'kata')}</span></div></div>
 <ul class="katas">${katas.map((k) => `<li data-kata="${k.id}"><a class="name" href="${esc(k.url)}">${sprite('icon-none', 34)}<span>${esc(k.title)}</span></a>${deckLink(ctx, k.id, 'tap cards')}</li>`).join('')}</ul></section>`;
   };
-  return `<div class="between"><h1>${ctx.katas.length} katas, ${ctx.branches.length} branches</h1><div class="legend" data-legend hidden style="padding:0"><span>${sprite('icon-leaf', 34)}Pratiqué</span><span>${sprite('icon-flower', 34)}Refait autrement</span><span>${sprite('icon-fruit', 34)}Animé</span><span>${sprite('icon-none', 34)}À explorer</span></div></div>
+  return `<div class="between"><h1>${ctx.katas.length} katas, ${ctx.branches.length} branches</h1><div class="legend" data-legend hidden style="padding:0"><span>${sprite('icon-leaf', 34)}Pratiqué</span><span>${sprite('icon-flower', 34)}Refait</span><span>${sprite('icon-fruit', 34)}Animé</span><span>${sprite('icon-none', 34)}À explorer</span></div></div>
 <div class="columns">${ctx.branches.map(block).join('')}</div>
 <p class="mut">Le catalogue vit dans <a href="${KATAS_REPO_URL}">coda-katas</a> : les énoncés et les bases de code y sont.</p>`;
 }

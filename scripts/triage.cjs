@@ -58,6 +58,12 @@ module.exports = async ({ github, context, core, wait = (ms) => new Promise((r) 
     }
   };
 
+  // Le titre de l'issue est le nom du kata : GitHub ne sait pas le reprendre d'un champ du formulaire.
+  if (context.eventName === 'issues' && ['opened', 'edited'].includes(context.payload.action)) {
+    const kata = issue.body.match(/### Kata pratiqué\s+([^\r\n]+)/)?.[1].trim();
+    if (kata && kata !== issue.title) await github.rest.issues.update({ owner, repo, issue_number: number, title: kata });
+  }
+
   if (context.eventName === 'issues' && context.payload.action === 'opened') {
     // Le formulaire pose déjà ⏳ ; on le garantit si l'issue a été créée autrement.
     if (!labels().includes(LABELS.pending)) await addLabel(LABELS.pending);

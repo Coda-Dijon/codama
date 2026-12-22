@@ -1,7 +1,7 @@
 # Fichier généré par `npm run gen:issue-form` depuis le catalogue : ne pas modifier à la main.
 name: "Déclarer un kata"
 description: "Un kata pratiqué, au midi ou en dehors. Moins d'une minute."
-title: "[Kata] "
+title: "Kata"
 labels: ["⏳ en attente"]
 body:
   - type: markdown
@@ -47,13 +47,6 @@ body:
     validations:
       required: true
   - type: input
-    id: langage
-    attributes:
-      label: "Langage"
-      placeholder: "Java"
-    validations:
-      required: false
-  - type: input
     id: binome
     attributes:
       label: "Binôme"
@@ -70,20 +63,6 @@ body:
     validations:
       required: false
   - type: dropdown
-    id: gestes
-    attributes:
-      label: "Gestes pratiqués"
-      description: "Facultatif, plusieurs choix possibles."
-      multiple: true
-      options:
-        - "Petits pas"
-        - "Page blanche"
-        - "Sans souris"
-        - "Sans else"
-        - "Ping-pong"
-    validations:
-      required: false
-  - type: dropdown
     id: anime
     attributes:
       label: "As-tu animé ce kata ?"
@@ -95,7 +74,7 @@ body:
   - type: input
     id: appris
     attributes:
-      label: "Une chose apprise"
+      label: "Qu'est-ce que j'ai principalement appris ?"
       description: "Une phrase, facultative et publique."
     validations:
       required: false

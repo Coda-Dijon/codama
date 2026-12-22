@@ -28,18 +28,11 @@ export const LABELS = {
 export const FIELDS = {
   kata: 'Kata pratiqué',
   part: 'Épisode ou étape',
-  language: 'Langage',
   partners: 'Binôme',
-  gestures: 'Gestes pratiqués',
   hosted: 'As-tu animé ce kata ?',
-  learned: 'Une chose apprise',
+  learned: "Qu'est-ce que j'ai principalement appris ?",
   code: 'Lien vers ton code',
   promo: 'Ta promo',
-  rules: 'Extensions terminées',
-  tests: 'Nombre de tests',
-  commits: 'Nombre de commits',
-  source: 'Ton code',
-  wouldNot: "Qu'est-ce que je ne ferais plus aujourd'hui ?",
 } as const;
 
 const issueUrl = (template: string, params: Record<string, string | undefined>) => {
@@ -50,7 +43,6 @@ const issueUrl = (template: string, params: Record<string, string | undefined>) 
   return `${REPO_URL}/issues/new?template=${template}${query}`;
 };
 
-/** Formulaires de déclaration : un kata, ou le kata miroir. */
+/** Formulaire de déclaration d'un kata. */
 export const REQUEST_URL = issueUrl('kata.yml', {});
-export const MIRROR_URL = issueUrl('miroir.yml', {});
 export const hostUrl = (kata: Kata) => issueUrl('animer.yml', { title: `[Animer] ${kata.title}`, kata: kata.title });

@@ -5,41 +5,30 @@ import { issue, play } from './helpers.ts';
 
 const P = 'Pricing';
 describe('feuille, fleur, fruit', () => {
-  it('première fois : une feuille', () => expect(play([issue('2026-09-10', { kata: P, language: 'C' })]).kinds).toEqual(['leaf']));
-  it('refait dans un autre langage : une fleur', () =>
-    expect(play([issue('2026-09-10', { kata: P, language: 'C' }), issue('2026-09-17', { kata: P, language: 'PHP' })]).kinds).toEqual(['leaf', 'flower']));
-  it('refait à l\'identique : compte, sans rien de nouveau', () => {
-    const { alice, kinds } = play([issue('2026-09-10', { kata: P, language: 'C' }), issue('2026-09-17', { kata: P, language: 'c' })]);
-    expect(kinds).toEqual(['leaf', 'again']);
-    expect(alice.tree.practices).toBe(2);
-    expect(alice.tree.katas['pricing']).toBe('leaf');
+  it('première fois : une feuille', () => expect(play([issue('2026-09-10', { kata: P })]).kinds).toEqual(['leaf']));
+  it('refait un autre jour : une fleur', () => {
+    const { alice, kinds } = play([issue('2026-09-10', { kata: P }), issue('2026-09-11', { kata: P })]);
+    expect(kinds).toEqual(['leaf', 'flower']);
+    expect(alice.tree.katas['pricing']).toBe('flower');
   });
-  it.each([['2026-11-09', 'again'], ['2026-11-10', 'flower']])('deux mois après le 10 septembre, le %s : %s', (date, kind) =>
-    expect(play([issue('2026-09-10', { kata: P }), issue(date, { kata: P })]).kinds).toEqual(['leaf', kind]));
-  it('31 décembre + 2 mois : fin février', () =>
-    expect(play([issue('2026-12-31', { kata: P }), issue('2027-02-28', { kata: P })]).kinds).toEqual(['leaf', 'flower']));
-  it('nouvelle contrainte : une fleur', () => {
-    expect(play([issue('2026-09-10', { kata: P }), issue('2026-09-17', { kata: P, gestures: 'Sans else' })]).kinds).toEqual(['leaf', 'flower']);
-    expect(play([issue('2026-09-10', { kata: P }), issue('2026-09-17', { kata: P, gestures: 'Ping-pong' })]).kinds).toEqual(['leaf', 'again']);
-  });
-  it('nouvelle édition du kata miroir : une fleur', () =>
-    expect(play(['2026-09-10', '2026-10-10'].map((d) => issue(d, { kata: 'String Calculator', language: 'C', rules: '1' }))).kinds).toEqual(['leaf', 'flower']));
   it('chaque épisode est une feuille', () =>
     expect(play([issue('2026-09-10', { kata: 'Avengers: CDays', part: 'Épisode 1' }), issue('2026-09-17', { kata: 'Avengers: CDays', part: 'Épisode 2' })]).kinds).toEqual(['leaf', 'leaf']));
   it('animer donne un fruit', () => expect(play([issue('2026-09-17', { kata: P, hosted: 'Oui' })]).kinds).toEqual(['fruit']));
-  it('la même déclaration envoyée deux fois le même jour ne compte qu\'une fois', () =>
-    expect(play([1, 2].map(() => issue('2026-09-17', { kata: P }))).kinds).toEqual(['leaf']));
+  it('un kata ne compte qu\'une fois par jour, et l\'animer l\'emporte', () => {
+    expect(play([1, 2].map(() => issue('2026-09-17', { kata: P }))).kinds).toEqual(['leaf']);
+    expect(play([issue('2026-09-17', { kata: P }), issue('2026-09-17', { kata: P, hosted: 'Oui' })]).kinds).toEqual(['fruit']);
+  });
 });
 
 describe('degrés et stades', () => {
-  const three = [issue('2026-09-10', { kata: P, language: 'C' }), issue('2026-09-11', { kata: 'Prime numbers' }), issue('2026-09-12', { kata: 'Manhattan Distance' })];
+  const three = [issue('2026-09-10', { kata: P }), issue('2026-09-11', { kata: 'Prime numbers' }), issue('2026-09-12', { kata: 'Manhattan Distance' })];
   const degree = (p: ReturnType<typeof play>) => p.alice.tree.branches.find((b) => b.branch.id === 'baby-steps')!.degree;
   it('3 katas sans fleur restent à Découvrir', () => expect(degree(play(three))).toBe(1));
-  it('3 katas dont une fleur : Pratiquer', () => expect(degree(play([...three, issue('2026-09-13', { kata: P, language: 'PHP' })]))).toBe(2));
+  it('3 katas dont une fleur : Pratiquer', () => expect(degree(play([...three, issue('2026-11-10', { kata: P })]))).toBe(2));
   it('un fruit seul ne suffit pas pour Transmettre', () => {
-    const fruit = issue('2026-09-14', { kata: P, hosted: 'Oui' });
+    const fruit = issue('2026-11-14', { kata: P, hosted: 'Oui' });
     expect(degree(play([fruit]))).toBe(1);
-    expect(degree(play([...three, issue('2026-09-13', { kata: P, language: 'PHP' }), fruit]))).toBe(3);
+    expect(degree(play([...three, issue('2026-11-10', { kata: P }), fruit]))).toBe(3);
   });
   it.each([[0, [0], 'graine'], [1, [1], 'pousse'], [3, [1, 1, 1], 'arbuste'], [9, [2, 2, 2], 'arbre'], [9, [2, 2, 3], 'grand-arbre'], [9, [3, 1, 1], 'arbuste']] as const)(
     '%i katas, degrés %j : %s', (n, degrees, stage) => expect(stageOf(n, [...degrees])).toBe(stage));

@@ -1,5 +1,4 @@
 // Règles du jeu (backlog §3) : des fonctions pures, testées sans réseau.
-import { GESTURES } from './badges.ts';
 import { LABELS } from './config.ts';
 import { parseIssue, type ParseContext } from './parse/issue.ts';
 import type { Branch, BranchState, Degree, EarnedBadge, Growth, GrowthKind, Issue, Kata, KataRequest, Participant, Person, Stage, Tree } from './types.ts';
@@ -30,39 +29,21 @@ export function enroll(participants: Participant[], requests: KataRequest[]): Pa
 }
 
 const byDate = (a: KataRequest, b: KataRequest) => a.date.localeCompare(b.date) || a.number - b.number;
-const RANK: Record<GrowthKind, number> = { again: 0, leaf: 1, flower: 2, fruit: 3 };
+const RANK: Record<GrowthKind, number> = { leaf: 1, flower: 2, fruit: 3 };
 const same = (a?: string, b?: string) => a?.toLowerCase() === b?.toLowerCase();
-
-function twoMonthsLater(from: string, to: string): boolean {
-  const [y, m, d] = from.split('-').map(Number) as [number, number, number];
-  const lastDay = new Date(Date.UTC(y, m + 2, 0)).getUTCDate();
-  const limit = new Date(Date.UTC(y, m + 1, Math.min(d, lastDay))).toISOString().slice(0, 10);
-  return to >= limit;
-}
-
-const CONSTRAINT_GESTURES = new Set(GESTURES.filter((g) => g.constraint).map((g) => g.id));
-const constraintsOf = (r: KataRequest) => r.gestures.filter((g) => CONSTRAINT_GESTURES.has(g));
 
 function kindOf(r: KataRequest, past: Growth[]): GrowthKind {
   if (r.hosted) return 'fruit';
-  const before = past.filter((g) => g.kataId === r.kataId && same(g.part, r.part));
-  if (!before.length) return 'leaf';
-  const languages = before.flatMap((g) => g.language?.toLowerCase() ?? []);
-  const newLanguage = Boolean(r.language && languages.length && !languages.includes(r.language.toLowerCase()));
-  const newConstraint = constraintsOf(r).some((c) => !before.some((g) => constraintsOf(g).includes(c)));
-  const later = twoMonthsLater(before.at(-1)!.date, r.date);
-  // Une nouvelle édition du kata miroir est faite pour se comparer : elle fleurit toujours.
-  const newEdition = Boolean(r.mirror && before.some((g) => g.mirror));
-  return newLanguage || newConstraint || later || newEdition ? 'flower' : 'again';
+  return past.some((g) => g.kataId === r.kataId && same(g.part, r.part)) ? 'flower' : 'leaf';
 }
 
-/** Demandes validées d'une personne → ce qui a poussé, kata après kata. Une déclaration envoyée deux fois le même jour ne compte qu'une fois. */
+/** Demandes validées d'une personne → ce qui a poussé, kata après kata. Un kata ne compte qu'une fois par jour ; s'il a été animé ce jour-là, c'est ce qui est gardé. */
 export function grow(requests: KataRequest[], katas: Kata[]): Growth[] {
   const branchOf = new Map(katas.map((k) => [k.id, k.branchId]));
-  const sorted = requests.filter((r) => r.status === 'validated' && branchOf.has(r.kataId)).sort(byDate);
+  const sorted = requests.filter((r) => r.status === 'validated' && branchOf.has(r.kataId)).sort((a, b) => a.date.localeCompare(b.date) || Number(b.hosted) - Number(a.hosted) || a.number - b.number);
   const growth: Growth[] = [];
   for (const r of sorted) {
-    const twin = growth.find((g) => g.date === r.date && g.kataId === r.kataId && same(g.part, r.part) && same(g.language, r.language) && g.hosted === r.hosted);
+    const twin = growth.find((g) => g.date === r.date && g.kataId === r.kataId && same(g.part, r.part));
     if (twin) continue;
     const previous = growth.findLast((g) => g.kataId === r.kataId && same(g.part, r.part))?.n;
     growth.push({ ...r, n: growth.length + 1, branchId: branchOf.get(r.kataId)!, kind: kindOf(r, growth), ...(previous ? { previous } : {}) });
@@ -93,8 +74,7 @@ export function treeOf(growth: Growth[], branches: Branch[], katas: Kata[]): Tre
     if (g.kind === 'flower') s.flowers++;
     if (g.kind === 'fruit') s.fruits++;
     if (!s.done.includes(g.kataId)) s.done.push(g.kataId);
-    const kind = g.kind === 'again' ? 'leaf' : g.kind;
-    if (RANK[kind] > RANK[status[g.kataId] ?? 'again']) status[g.kataId] = kind;
+    if (RANK[g.kind] > (RANK[status[g.kataId]!] ?? 0)) status[g.kataId] = g.kind;
     const degree = degreeOf(s);
     for (let d = s.degree + 1; d <= degree; d++) emas.push({ id: `${g.branchId}-${d}`, date: g.date });
     s.degree = degree;
@@ -103,27 +83,18 @@ export function treeOf(growth: Growth[], branches: Branch[], katas: Kata[]): Tre
   return { stage: stageOf(growth.length, states.map((s) => s.degree)), practices: growth.length, katas: status, branches: states, emas };
 }
 
-/** Badges de geste : cochés dans le formulaire, ou déduits de l'historique. Date = première fois. */
+/** Omamori, déduits de l'historique. Date = première fois. */
 export function charmsOf(growth: Growth[], firstKata: Map<string, Growth>): EarnedBadge[] {
   const earned = new Map<string, EarnedBadge>();
   const give = (id: string, g: Growth) => earned.has(id) || earned.set(id, { id, date: g.date });
-  const languages = new Map<string, Set<string>>();
   const partners = new Set<string>();
-  let mirrors = 0;
   for (const g of growth) {
-    g.gestures.forEach((id) => give(id, g));
-    if (g.language) {
-      const known = languages.get(g.kataId) ?? new Set();
-      languages.set(g.kataId, known.add(g.language.toLowerCase()));
-      if (known.size >= 2) give('polyglotte', g);
-    }
     for (const p of g.partners) {
       partners.add(p);
       const first = firstKata.get(p);
       if (first && first.date === g.date && first.kataId === g.kataId && g.n > 1) give('passeur', g);
     }
     if (partners.size >= 10) give('dix-binomes', g);
-    if (g.mirror && ++mirrors === 2) give('miroir', g);
   }
   return [...earned.values()];
 }

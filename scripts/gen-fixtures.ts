@@ -19,47 +19,43 @@ const KATAS = {
 
 /** Calendrier de la démo : ce que la plupart ont fait ce jour-là. */
 const days = [
-  { date: '2026-09-17', kata: 'pricing' }, { date: '2026-09-24', kata: 'unit-tests' }, { date: '2026-10-01', kata: 'coda-buzz' }, { date: '2026-10-08', kata: 'prime' },
-  { date: '2026-10-15', kata: 'stringcalculator' }, { date: '2026-11-05', kata: 'algos-avengers' }, { date: '2026-11-12', kata: 'pricing' },
+  { date: '2026-09-10', kata: 'pricing' }, { date: '2026-09-24', kata: 'unit-tests' }, { date: '2026-09-30', kata: 'coda-buzz' }, { date: '2026-10-01', kata: 'prime' },
+  { date: '2026-10-02', kata: 'stringcalculator' }, { date: '2026-11-05', kata: 'algos-avengers' }, { date: '2026-11-12', kata: 'pricing' },
   { date: '2026-11-19', kata: 'wtf-http' }, { date: '2026-12-03', kata: 'stringcalculator' }, { date: '2026-12-10', kata: 'goat-numeral' },
   { date: '2026-12-17', kata: 'sql-murder-mystery' }, { date: '2027-01-07', kata: 'bowling-kata' }, { date: '2027-01-12', kata: 'coda-buzz' },
   { date: '2027-01-14', kata: 'gilded-rose' },
 ];
 const d = days.map((s) => s.date);
 
-const NAIVE = 'function add($s) {\n  $r = 0;\n  $t = explode(",", $s);\n  for ($i = 0; $i < count($t); $i++) {\n    if ($t[$i] != "") {\n      $r = $r + $t[$i];\n    }\n  }\n  return $r;\n}';
-const CLEAN = 'function add(string $numbers): int\n{\n  return Numbers::parse($numbers)\n    ->rejectNegatives()\n    ->ignoreAbove(1000)\n    ->sum();\n}';
-const fence = (code: string) => `\`\`\`text\n${code}\n\`\`\``;
-
 const list: Fake[] = [];
 const add = (login: string, date: string, kata: string, f: Fields = {}, more: Partial<Fake> = {}) => list.push({ login, date, f: { kata, ...f }, ...more });
 
 // Camille : les 13 katas de la maquette.
-add('camille', d[0]!, KATAS.pricing, { language: 'C', partners: 'hugo', learned: 'Un arrondi, ça se teste.' });
-add('camille', d[1]!, KATAS.tests, { language: 'Java', partners: 'lina', learned: "Un test, c'est aussi de la documentation." });
-add('camille', d[2]!, KATAS.buzz, { language: 'C', partners: 'zoe', gestures: 'Ping-pong', learned: "Reformuler l'énoncé à deux évite de coder trop vite." });
-add('camille', d[3]!, KATAS.prime, { language: 'C', partners: 'malo', learned: 'Inutile de chercher des diviseurs au-delà de la racine.' });
-add('camille', d[4]!, KATAS.calc, { language: 'PHP', rules: '0', tests: '2', commits: '1', source: fence(NAIVE), wouldNot: 'Ça marche, je crois.' });
-add('camille', d[5]!, KATAS.avengers, { language: 'Java', part: 'Épisode 1', partners: 'sacha', gestures: 'Petits pas', learned: 'Trier avant de chercher change tout.' });
-add('camille', d[6]!, KATAS.pricing, { language: 'PHP', partners: 'sacha', learned: 'Le même problème, et deux fois moins de code.', code: 'https://github.com/camille/pricing' });
-add('camille', d[7]!, KATAS.wtf, { language: 'JavaScript', partners: 'elias', gestures: 'Sans else', learned: "HTTP, c'est du texte avec des règles." });
-add('camille', d[8]!, KATAS.calc, { language: 'PHP', partners: 'zoe', rules: '4', tests: '9', commits: '11', source: fence(CLEAN), wouldNot: 'Je ne ferais plus tout dans une seule boucle.' });
-add('camille', d[9]!, KATAS.goat, { language: 'C', partners: 'noe', learned: 'M, Ba, Meh : une table vaut mieux que dix if.' });
+add('camille', d[0]!, KATAS.pricing, { partners: 'hugo', learned: 'Un arrondi, ça se teste.' });
+add('camille', d[1]!, KATAS.tests, { partners: 'lina', learned: "Un test, c'est aussi de la documentation." });
+add('camille', d[2]!, KATAS.buzz, { partners: 'zoe', learned: "Reformuler l'énoncé à deux évite de coder trop vite." });
+add('camille', d[3]!, KATAS.prime, { partners: 'malo', learned: 'Inutile de chercher des diviseurs au-delà de la racine.' });
+add('camille', d[4]!, KATAS.calc, { learned: 'Ça marche, je crois.', code: 'https://github.com/camille/calculator-1' });
+add('camille', d[5]!, KATAS.avengers, { part: 'Épisode 1', partners: 'sacha', learned: 'Trier avant de chercher change tout.' });
+add('camille', d[6]!, KATAS.pricing, { partners: 'sacha', learned: 'Le même problème, et deux fois moins de code.', code: 'https://github.com/camille/pricing' });
+add('camille', d[7]!, KATAS.wtf, { partners: 'elias', learned: "HTTP, c'est du texte avec des règles." });
+add('camille', d[8]!, KATAS.calc, { partners: 'zoe', learned: 'Je ne ferais plus tout dans une seule boucle.', code: 'https://github.com/camille/calculator-2' });
+add('camille', d[9]!, KATAS.goat, { partners: 'noe', learned: 'M, Ba, Meh : une table vaut mieux que dix if.' });
 add('camille', d[10]!, KATAS.mystery, { partners: 'lina', learned: "Une jointure, c'est une question qu'on pose à deux tables." });
-add('camille', d[11]!, KATAS.bowling, { language: 'Java', partners: 'sacha', learned: "Le strike du dernier tour m'a appris à lire l'énoncé jusqu'au bout." });
+add('camille', d[11]!, KATAS.bowling, { partners: 'sacha', learned: "Le strike du dernier tour m'a appris à lire l'énoncé jusqu'au bout." });
 add('camille', d[12]!, KATAS.buzz, { hosted: 'Oui', learned: "Écrire le test d'abord m'oblige à nommer ce que je veux." });
-add('camille', '2027-01-09', KATAS.rover, { language: 'Java' }, { open: true, labels: [LABELS.toReview] });
-add('camille', '2027-01-13', KATAS.yahtzee, { language: 'C#' }, { open: true, labels: [LABELS.pending] });
+add('camille', '2027-01-09', KATAS.rover, {  }, { open: true, labels: [LABELS.toReview] });
+add('camille', '2027-01-13', KATAS.yahtzee, {  }, { open: true, labels: [LABELS.pending] });
 
-add('noe', d[9]!, KATAS.goat, { language: 'C', partners: 'camille', learned: 'Lire à voix haute aide à trouver le cas oublié.' }, { labels: [LABELS.validated, LABELS.hidden] });
-add('noe', d[11]!, KATAS.bowling, { language: 'C' });
-add('hugo', d[0]!, KATAS.pricing, { language: 'C', partners: 'camille' });
+add('noe', d[9]!, KATAS.goat, { partners: 'camille', learned: 'Lire à voix haute aide à trouver le cas oublié.' }, { labels: [LABELS.validated, LABELS.hidden] });
+add('noe', d[11]!, KATAS.bowling);
+add('hugo', d[0]!, KATAS.pricing, { partners: 'camille' });
 for (const [who, idx] of [['lina', [1, 6, 10, 12]], ['sacha', [5, 7, 11, 12]], ['zoe', [0, 1, 2, 4, 8, 12]], ['elias', [1, 5, 7, 8, 10, 12]], ['theo', [0, 1, 2, 6, 9, 11, 12]]] as const)
-  for (const i of idx) add(who, d[i]!, titleOf(days[i]!.kata), { language: 'Java', ...(who === 'theo' && i === 11 ? { hosted: 'Oui' } : {}), ...(who === 'theo' && i === 12 ? { learned: 'Un commit toutes les deux minutes, et plus jamais peur de revenir en arrière.' } : {}) });
+  for (const i of idx) add(who, d[i]!, titleOf(days[i]!.kata), { ...(who === 'theo' && i === 11 ? { hosted: 'Oui' } : {}), ...(who === 'theo' && i === 12 ? { learned: 'Un commit toutes les deux minutes, et plus jamais peur de revenir en arrière.' } : {}) });
 // Arbres bien fournis : des katas refaits deux mois plus tard, et des katas animés.
 const rich = (login: string, titles: string[], twice: number) => {
-  titles.forEach((t, i) => add(login, `2025-${String(9 + (i % 4)).padStart(2, '0')}-${String(2 + i).padStart(2, '0')}`, t, { language: 'Java' }));
-  titles.slice(0, twice).forEach((t, i) => add(login, `2026-${String(3 + (i % 3)).padStart(2, '0')}-${String(2 + i).padStart(2, '0')}`, t, { language: 'C#' }));
+  titles.forEach((t, i) => add(login, `2025-${String(9 + (i % 4)).padStart(2, '0')}-${String(2 + i).padStart(2, '0')}`, t));
+  titles.slice(0, twice).forEach((t, i) => add(login, `2026-${String(3 + (i % 3)).padStart(2, '0')}-${String(2 + i).padStart(2, '0')}`, t));
 };
 rich('theo', [KATAS.pricing, KATAS.buzz, KATAS.goat], 3);
 rich('jade', [KATAS.pricing, KATAS.prime, KATAS.buzz, KATAS.calc, KATAS.goat, KATAS.luhn, KATAS.gilded, KATAS.tell], 8);
@@ -70,7 +66,7 @@ add('jade', '2026-05-21', KATAS.buzz, { hosted: 'Oui' });
 add('ines', '2026-05-28', KATAS.goat, { hosted: 'Oui' });
 add('aya', '2026-06-04', KATAS.avengers, { hosted: 'Oui' });
 // Une nouvelle personne : sa première demande attend.
-add('nouvelle-tete', d[12]!, KATAS.buzz, { language: 'C', promo: 'B1' }, { open: true, labels: [LABELS.pending, LABELS.first] });
+add('nouvelle-tete', d[12]!, KATAS.buzz, { promo: 'B1' }, { open: true, labels: [LABELS.pending, LABELS.first] });
 
 function titleOf(id: string): string {
   const byId: Record<string, string> = { pricing: KATAS.pricing, 'unit-tests': KATAS.tests, 'coda-buzz': KATAS.buzz, prime: KATAS.prime, stringcalculator: KATAS.calc, 'algos-avengers': KATAS.avengers, 'wtf-http': KATAS.wtf, 'goat-numeral': KATAS.goat, 'sql-murder-mystery': KATAS.mystery, 'bowling-kata': KATAS.bowling };

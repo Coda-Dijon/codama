@@ -55,7 +55,7 @@ for (const p of people) {
   }));
 }
 
-// Données brutes, publiques elles aussi (FO-06). Le code des katas miroirs et les phrases restent sur les pages.
+// Données brutes, publiques elles aussi (FO-06). Les phrases restent sur les pages.
 write('data.json', JSON.stringify({
   builtAt: new Date().toISOString(),
   katas: ctx.katas.map(({ id, branchId, title, url }) => ({ id, branchId, title, url })),
@@ -63,7 +63,7 @@ write('data.json', JSON.stringify({
     login: p.participant.login,
     promo: p.participant.promo,
     stage: p.tree.stage,
-    growth: p.growth.map((g) => ({ n: g.n, date: g.date, kata: g.kataId, part: g.part, kind: g.kind, language: g.language })),
+    growth: p.growth.map((g) => ({ n: g.n, date: g.date, kata: g.kataId, part: g.part, kind: g.kind })),
     badges: [...p.tree.emas, ...p.charms, ...p.hidden],
   })),
 }));

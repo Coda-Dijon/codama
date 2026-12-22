@@ -13,6 +13,6 @@ it("retrouve l'arbre de Camille de la maquette", () => {
   expect(camille.tree).toMatchObject({ stage: 'arbuste', practices: 13 });
   expect(camille.tree.branches.filter((b) => b.degree)).toHaveLength(6);
   expect(camille.tree.emas).toHaveLength(9);
-  expect(camille.charms.map((c) => c.id).sort()).toEqual(['miroir', 'passeur', 'petits-pas', 'ping-pong', 'polyglotte', 'sans-else']);
+  expect(camille.charms.map((c) => c.id)).toEqual(['passeur']);
   expect(camille.requests.map((r) => r.status)).toEqual(['to-review', 'pending']);
 });
