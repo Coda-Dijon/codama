@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { fetchIssues } from '../src/github.ts';
-import { bigTree, smallTree } from '../src/render/tree.ts';
+import { bigTree } from '../src/render/tree.ts';
 import { classifyIssues, computePeople, enroll, milestones, treeOf } from '../src/rules.ts';
 import type { Growth, Tree } from '../src/types.ts';
 import { data, issue, play } from './helpers.ts';
@@ -47,10 +47,7 @@ describe.each(trees)('%s', (_, tree) => {
   });
   it('les 8 branches sont nommées', () =>
     expect([...svg.matchAll(/data-branch="([^"]+)"/g)].map((m) => m[1])).toEqual(data.branches.map((b) => b.id)));
-  it('deux dessins du même arbre sont identiques', () => {
-    expect(draw(tree)).toBe(svg);
-    expect(smallTree(tree, 'alice')).toBe(smallTree(tree, 'alice'));
-  });
+  it('deux dessins du même arbre sont identiques', () => expect(draw(tree)).toBe(svg));
 });
 
 /* ---------- Les animaux ---------- */

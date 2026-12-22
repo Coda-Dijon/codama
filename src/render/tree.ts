@@ -1,18 +1,13 @@
-// Dessin des arbres, en bonsaïs : le grand arbre détaillé d'une personne et sa vignette dans la forêt.
+// Dessin des arbres, en bonsaïs : le grand arbre détaillé d'une personne. Et sa vignette dans la forêt, un kodama.
 import { DEGREES } from '../badges.ts';
 import { kataUrl } from '../config.ts';
 import { esc, plural } from '../text.ts';
-import type { BranchState, Degree, GrowthKind, Kata, Tree } from '../types.ts';
+import type { BranchState, Degree, GrowthKind, Kata, Stage, Tree } from '../types.ts';
 import { Canvas, smooth } from './pixel.ts';
 import { type Grid, kodamaId, sprites } from './sprites.ts';
 
 const BARK = { o: '#8a3a4c', '+': '#b0596a', '#': '#5e1f33' };
-const GREENS = [
-  { g: '#8fd12f', d: '#3f8f3a', l: '#d8f552' },
-  { g: '#b9cf3a', d: '#74902a', l: '#e9f27e' },
-  { g: '#5fc08a', d: '#2b7d5c', l: '#b4ecc4' },
-] as const;
-const LEAF = { ...GREENS[0], '-': '#6fb52a', '+': '#b4e44a' };
+const LEAF = { g: '#8fd12f', d: '#3f8f3a', l: '#d8f552', '-': '#6fb52a', '+': '#b4e44a' };
 const POT = { rim: '#284b84', body: '#3f6fb5', shine: '#5f8fd2' };
 const MOSS = { g: '#4d9e3f', l: '#8fd12f' };
 
@@ -416,51 +411,9 @@ export function bigTree(tree: Tree, katas: Kata[], label: string): string {
   return `<svg class="tree" viewBox="0 ${-sky} 340 ${204 + sky}" role="group" aria-label="${esc(label)}"><use href="#bg-scene" width="340" height="204"/><g shape-rendering="crispEdges">${c.toSvg()}</g>${drawn.map(drawAnimal).join('')}<g aria-hidden="true"><g class="tags">${cards.join('')}</g><g class="words">${words.join('')}</g></g><g class="links">${count ? drawn.map((b) => kataLinks(b, tree, titles)).join('') : ''}</g><rect data-kodama="" x="252" y="158" width="24" height="30" fill="none" pointer-events="all"/></svg>`;
 }
 
-/** Vignette de la forêt : un bonsaï miniature, un nuage par branche ouverte, plus large avec ses katas. */
-export function smallTree(tree: Tree, seed: string): string {
-  const c = new Canvas();
-  const tint = GREENS[[...seed].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 997, 7) % GREENS.length]!;
-  const open = tree.branches.filter((b) => b.degree > 0);
-  const bend = (y: number) => 30 + Math.round(3 * Math.sin((50 - y) / 6.5));
-  const cloud = (cx: number, y: number, width: number) => {
-    const x = Math.round(cx - width / 2);
-    c.rect(x + 3, y - 5, width - 7, 1, tint.g);
-    c.rect(x + 1, y - 4, width - 2, 1, tint.g);
-    c.rect(x, y - 3, width, 2, tint.g);
-    c.rect(x + 1, y - 1, width - 2, 1, tint.d);
-    c.rect(x + 3, y - 4, Math.max(2, Math.round(width / 4)), 1, tint.l);
-  };
-  if (open.length) {
-    const heights = open.map((_, i) => 44 - Math.round(i * 4.6));
-    const top = heights.at(-1)! - 4;
-    const foot = open.length > 5 ? 5 : open.length > 2 ? 4 : 3;
-    for (let y = top; y < 51; y++) {
-      const w = Math.max(2, Math.round(2 + ((foot - 2) * (y - top)) / (50 - top)));
-      for (let i = 0; i < w; i++) c.set(bend(y) - (w >> 1) + i, y, i === w - 1 ? BARK['#'] : BARK.o);
-    }
-    cloud(bend(top), top + 1, 13);
-    open.forEach((b, i) => {
-      const out = i % 2 ? 1 : -1;
-      const y = heights[i]!;
-      const width = 9 + Math.min(4, b.done.length) * 2;
-      const cx = bend(y) + out * (4 + width / 2);
-      for (let dx = 0; dx < 6; dx++) c.set(bend(y) + out * dx, y, BARK.o);
-      cloud(cx, y, width);
-      const kinds: GrowthKind[] = b.done.map((k) => tree.katas[k]!);
-      if (kinds.includes('flower')) c.stamp(Math.round(cx) - 1, y - 5, SMALL_FLOWER, BLOOM);
-      if (kinds.includes('fruit')) c.rect(Math.round(cx + out * 4) - 1, y - 1, 2, 2, FRUIT.R);
-    });
-  } else {
-    c.stamp(28, 45, ['lg.lg', '.dsd.', '..s..', '..s..', '..s..'], { ...tint, s: MOSS.g });
-  }
-  c.rect(23, 49, 15, 1, MOSS.g);
-  c.rect(21, 50, 19, 2, POT.rim);
-  c.rect(22, 52, 17, 4, POT.body);
-  c.rect(22, 52, 17, 1, POT.shine);
-  c.rect(24, 56, 3, 1, POT.rim);
-  c.rect(34, 56, 3, 1, POT.rim);
-  return `<svg class="px card-tree" viewBox="0 0 60 64" aria-hidden="true"><use href="#bg-card" width="60" height="64"/><g shape-rendering="crispEdges">${c.toSvg()}</g><use href="#${kodamaId(tree.stage)}" x="43" y="48" width="9" height="11.25"/></svg>`;
-}
+/** Vignette de la forêt : le kodama de la personne, à son stade. */
+export const kodamaCard = (stage: Stage) =>
+  `<svg class="px" viewBox="0 14 60 50" aria-hidden="true"><use href="#bg-card" width="60" height="64"/><use href="#${kodamaId(stage)}" x="18" y="29" width="24" height="30"/></svg>`;
 
 /** Équivalent texte de l'arbre (UI-03). */
 export const describeTree = (name: string, tree: Tree, when: string) =>

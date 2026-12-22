@@ -8,7 +8,7 @@ import { THEMES } from './layout.ts';
 import { md, mdInline } from './md.ts';
 import { badgeFile, profileMarkdown } from './profile-badge.ts';
 import { kodamaId, sprite } from './sprites.ts';
-import { bigTree, describeTree, smallTree } from './tree.ts';
+import { bigTree, describeTree, kodamaCard } from './tree.ts';
 
 export interface SiteContext {
   branches: Branch[];
@@ -88,7 +88,7 @@ const HOW_TO: [string, string, string][] = [
 export function forestPage(ctx: SiteContext): string {
   const promos = [...new Set(ctx.forest.map((p) => p.participant.promo))].sort();
   const cards = ctx.forest
-    .map((p) => `<li data-promo="${esc(p.participant.promo)}"><a href="${personUrl(p)}">${smallTree(p.tree, p.key)}<span class="who"><b>${esc(p.name)}</b><span>${esc(p.participant.promo)}, ${STAGE[p.tree.stage]}</span></span></a></li>`)
+    .map((p) => `<li data-promo="${esc(p.participant.promo)}"><a href="${personUrl(p)}">${kodamaCard(p.tree.stage)}<span class="who"><b>${esc(p.name)}</b><span>${esc(p.participant.promo)}, ${STAGE[p.tree.stage]}</span></span></a></li>`)
     .join('');
   return `<div class="row"><section class="hero"><h1>Chaque midi, la forêt pousse</h1><p class="lead">Viens pratiquer une heure, déclare ton kata, regarde ton arbre grandir. Rien n'est noté, et aucune feuille ne tombe.</p></section>${declareCard()}</div>
 <section class="stack" aria-labelledby="foret"><div class="between" style="align-items:center"><h2 id="foret" style="font-size:28px">Toutes les promos, une seule forêt</h2>
