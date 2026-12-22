@@ -3,9 +3,9 @@ import { join } from 'node:path';
 import { KATAS_README_URL, PROMOS } from './config.ts';
 import { parseCatalogue } from './parse/catalogue.ts';
 import { parseDeck } from './parse/flashcards.ts';
-import type { Branch, Deck, Kata, KataMeta, MirrorConfig, Participant, Session } from './types.ts';
+import type { Branch, Deck, Kata, KataMeta, MirrorConfig, Participant } from './types.ts';
 
-/** FAKE_DIR=tests/fixtures : participants, séances, issues et catalogue factices, sans réseau. */
+/** FAKE_DIR=tests/fixtures : participants, issues et catalogue factices, sans réseau. */
 const FAKE = process.env.FAKE_DIR;
 const json = <T>(path: string) => JSON.parse(readFileSync(path, 'utf8')) as T;
 
@@ -23,7 +23,6 @@ export interface ReferenceData {
   katas: Kata[];
   mirror: MirrorConfig;
   participants: Participant[];
-  sessions: Session[];
   decks: Deck[];
   warnings: string[];
 }
@@ -40,16 +39,6 @@ export function checkParticipants(participants: Participant[]): string[] {
     const key = p.login.toLowerCase();
     if (seen.has(key)) errors.push(`participants.json : « ${p.login} » apparaît deux fois`);
     seen.add(key);
-  });
-  return errors;
-}
-
-export function checkSessions(sessions: Session[], katas: Kata[]): string[] {
-  const errors: string[] = [];
-  sessions.forEach((s, i) => {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(s.date ?? '') || Number.isNaN(Date.parse(s.date))) errors.push(`sessions.json [${i}] : date attendue au format AAAA-MM-JJ`);
-    if (!katas.some((k) => k.id === s.kata)) errors.push(`sessions.json, ${s.date} : kata « ${s.kata} » inconnu`);
-    if (sessions.findIndex((o) => o.date === s.date) !== i) errors.push(`sessions.json : deux séances le ${s.date}`);
   });
   return errors;
 }
@@ -78,12 +67,11 @@ export async function loadReferenceData(): Promise<ReferenceData> {
   const { mirror, katas: metas } = json<{ mirror: MirrorConfig; katas: Record<string, KataMeta> }>('data/katas.json');
   const katas = parseCatalogue(await readCatalogue(), branches, metas);
   const participants = json<Participant[]>(join(FAKE ?? 'data', 'participants.json'));
-  const sessions = json<Session[]>(join(FAKE ?? 'data', 'sessions.json')).sort((a, b) => a.date.localeCompare(b.date));
   const { decks, errors: deckErrors } = loadDecks(katas);
-  const errors = [...checkParticipants(participants), ...checkSessions(sessions, katas), ...deckErrors];
+  const errors = [...checkParticipants(participants), ...deckErrors];
   if (errors.length) throw new Error(`Données invalides :\n- ${errors.join('\n- ')}`);
   const warnings = Object.keys(metas)
     .filter((id) => !katas.some((k) => k.id === id))
     .map((id) => `data/katas.json : « ${id} » n'est plus au catalogue`);
-  return { branches, katas, mirror, participants, sessions, decks, warnings };
+  return { branches, katas, mirror, participants, decks, warnings };
 }

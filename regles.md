@@ -2,7 +2,7 @@
 
 1. **Viens.** Une heure, le midi, quand tu peux. Une absence ne coûte rien.
 2. **Pratique.** 40 minutes sur un kata, souvent à deux. Il n'a pas besoin d'être terminé.
-3. **Déclare.** Scanne le QR code à la clôture. Le formateur valide, et ton arbre pousse.
+3. **Déclare.** Remplis le formulaire GitHub. Le formateur valide, et ton arbre pousse.
 
 Il te faut seulement un compte GitHub. Ta première déclaration validée vaut inscription. Rien n'est noté : aucun lien avec une note ou un bulletin.
 
@@ -12,16 +12,16 @@ Il te faut seulement un compte GitHub. Ta première déclaration validée vaut i
 |---|---|
 | **Feuille** | Un kata, un épisode ou une étape travaillé pour la première fois |
 | **Fleur** | Un kata refait autrement : autre langage, nouvelle contrainte, nouvelle édition du kata miroir, ou au moins 2 mois plus tard |
-| **Fruit** | Un kata que tu as animé pour les autres, au midi |
+| **Fruit** | Un kata que tu as animé pour les autres. Indique-le dans le formulaire |
 
-Une séance donne un seul élément, le plus élevé des trois. Un kata fait en dehors du midi compte comme une séance.
+Chaque déclaration donne un seul élément, le plus élevé des trois. Au midi ou en dehors, tout compte. Un kata refait à l'identique compte pour les degrés, sans rien faire pousser de nouveau.
 
 ## Les degrés d'une branche
 
 | Degré | Condition |
 |---|---|
-| **Découvrir** | 1 séance dans la thématique |
-| **Pratiquer** | 3 séances dans la thématique, dont au moins 1 fleur |
+| **Découvrir** | 1 kata dans la thématique |
+| **Pratiquer** | 3 katas dans la thématique, dont au moins 1 fleur |
 | **Transmettre** | Pratiquer atteint, et au moins 1 fruit dans la thématique |
 
 ## Les stades de l'arbre
@@ -29,7 +29,7 @@ Une séance donne un seul élément, le plus élevé des trois. Un kata fait en 
 | Stade | Condition |
 |---|---|
 | **Graine** | Inscription |
-| **Pousse** | Première séance |
+| **Pousse** | Premier kata |
 | **Arbuste** | 3 branches ouvertes |
 | **Arbre** | 3 branches au degré Pratiquer |
 | **Grand arbre** | Stade Arbre, et 1 branche au degré Transmettre |

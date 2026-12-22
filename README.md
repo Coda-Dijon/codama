@@ -31,8 +31,6 @@ Donner le rôle **Triage** (ou plus) aux personnes qui valident, et à elles seu
 
 | Je veux… | Je fais |
 |---|---|
-| Programmer une séance | Ajouter une ligne dans `data/sessions.json` (voir plus bas) |
-| Clore une séance | Projeter `/seance/` : déroulé et QR code de la prochaine séance |
 | Valider | Poser **✅ validé** sur l'issue. Le bot commente, ferme et inscrit la personne si besoin |
 | Valider tout un midi | *Issues*, filtrer sur ⏳, tout cocher, puis *Label → ✅ validé* |
 | Demander une correction | Commenter, puis poser **🔁 à revoir**. La personne répond « corrigé » et repasse en ⏳ |
@@ -43,20 +41,6 @@ Donner le rôle **Triage** (ou plus) aux personnes qui valident, et à elles seu
 | Sortir quelqu'un de la forêt | `"active": false` : sa page et son historique restent |
 
 Le site se reconstruit à chaque action, et chaque nuit.
-
-### Une séance
-
-```json
-[
-  { "date": "2027-01-14", "kata": "gilded-rose", "constraint": "sans souris", "host": "login-github" },
-  { "date": "2027-01-21", "kata": "stringcalculator", "mirror": true }
-]
-```
-
-- `date` et `kata` sont obligatoires, une séance par jour au plus.
-- `kata` : nom du dossier dans coda-katas, sans son numéro.
-- `host` : la personne qui anime reçoit un **fruit** quand sa propre déclaration est validée.
-- `mirror` : une édition du kata miroir. Le formulaire demande alors le code et les chiffres, pour la comparaison du carnet.
 
 ### Un kata
 
@@ -71,7 +55,7 @@ Un fichier `data/flashcards/<kata>.md` par paquet, sur le modèle de `gilded-ros
 ## Retirer les données de quelqu'un
 
 1. Supprimer ses issues (*Delete issue*, droit administrateur). C'est définitif.
-2. Retirer son entrée de `data/participants.json`, et son login de `host` dans `data/sessions.json`.
+2. Retirer son entrée de `data/participants.json`.
 3. Dans les issues des autres, retirer son login du champ binôme.
 4. Vérifier que *Actions → Forêt* est passé et que sa page répond 404.
 
@@ -85,7 +69,7 @@ L'historique Git garde l'ancienne liste ; le réécrire si la personne le demand
 | `src/parse/` | Lecture du catalogue, des issues et des flashcards |
 | `src/render/` | Pages, arbres et pixel art (SVG) |
 | `assets/` | CSS, polices, JavaScript du navigateur |
-| `data/` | Séances, participants, métadonnées, flashcards, dessins |
+| `data/` | Participants, métadonnées, flashcards, dessins |
 | `scripts/triage.cjs` | Le bot, lancé par `.github/workflows/site.yml` |
 | `tests/` | Tests et données fictives (`npm run gen:fixtures`) |
 

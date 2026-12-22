@@ -41,10 +41,10 @@ function twoMonthsLater(from: string, to: string): boolean {
 }
 
 const CONSTRAINT_GESTURES = new Set(GESTURES.filter((g) => g.constraint).map((g) => g.id));
-const constraintsOf = (r: KataRequest) => [...(r.session?.constraint ? [r.session.constraint.toLowerCase()] : []), ...r.gestures.filter((g) => CONSTRAINT_GESTURES.has(g))];
+const constraintsOf = (r: KataRequest) => r.gestures.filter((g) => CONSTRAINT_GESTURES.has(g));
 
 function kindOf(r: KataRequest, past: Growth[]): GrowthKind {
-  if (same(r.session?.host, r.login) && r.session?.kata === r.kataId) return 'fruit';
+  if (r.hosted) return 'fruit';
   const before = past.filter((g) => g.kataId === r.kataId && same(g.part, r.part));
   if (!before.length) return 'leaf';
   const languages = before.flatMap((g) => g.language?.toLowerCase() ?? []);
@@ -52,72 +52,64 @@ function kindOf(r: KataRequest, past: Growth[]): GrowthKind {
   const newConstraint = constraintsOf(r).some((c) => !before.some((g) => constraintsOf(g).includes(c)));
   const later = twoMonthsLater(before.at(-1)!.date, r.date);
   // Une nouvelle édition du kata miroir est faite pour se comparer : elle fleurit toujours.
-  const newEdition = Boolean(r.mirror && before.some((g) => g.mirror && g.mirror.edition !== r.mirror!.edition));
+  const newEdition = Boolean(r.mirror && before.some((g) => g.mirror));
   return newLanguage || newConstraint || later || newEdition ? 'flower' : 'again';
 }
 
-/** Demandes validées d'une personne → ce qui a poussé, séance par séance. Une séance donne un seul élément, le plus élevé. */
+/** Demandes validées d'une personne → ce qui a poussé, kata après kata. Une déclaration envoyée deux fois le même jour ne compte qu'une fois. */
 export function grow(requests: KataRequest[], katas: Kata[]): Growth[] {
   const branchOf = new Map(katas.map((k) => [k.id, k.branchId]));
   const sorted = requests.filter((r) => r.status === 'validated' && branchOf.has(r.kataId)).sort(byDate);
   const growth: Growth[] = [];
-  for (let i = 0; i < sorted.length; ) {
-    const group = [sorted[i]!];
-    while (group[0]!.session && same(sorted[i + group.length]?.session?.date, group[0]!.session.date)) group.push(sorted[i + group.length]!);
-    i += group.length;
-    const best = group.map((r) => ({ r, kind: kindOf(r, growth) })).reduce((a, b) => (RANK[b.kind] > RANK[a.kind] ? b : a));
-    const previous = growth.findLast((g) => g.kataId === best.r.kataId && same(g.part, best.r.part))?.n;
-    growth.push({
-      ...best.r,
-      n: growth.length + 1,
-      branchId: branchOf.get(best.r.kataId)!,
-      kind: best.kind,
-      ...(previous ? { previous } : {}),
-    });
+  for (const r of sorted) {
+    const twin = growth.find((g) => g.date === r.date && g.kataId === r.kataId && same(g.part, r.part) && same(g.language, r.language) && g.hosted === r.hosted);
+    if (twin) continue;
+    const previous = growth.findLast((g) => g.kataId === r.kataId && same(g.part, r.part))?.n;
+    growth.push({ ...r, n: growth.length + 1, branchId: branchOf.get(r.kataId)!, kind: kindOf(r, growth), ...(previous ? { previous } : {}) });
   }
   return growth;
 }
 
-export function stageOf(sessions: number, degrees: Degree[]): Stage {
-  if (!sessions) return 'graine';
+export function stageOf(practices: number, degrees: Degree[]): Stage {
+  if (!practices) return 'graine';
   if (degrees.filter((d) => d >= 1).length < 3) return 'pousse';
   if (degrees.filter((d) => d >= 2).length < 3) return 'arbuste';
   return degrees.includes(3) ? 'grand-arbre' : 'arbre';
 }
 
-const degreeOf = (s: { sessions: number; flowers: number; fruits: number }): Degree =>
-  s.sessions === 0 ? 0 : s.sessions < 3 || !s.flowers ? 1 : s.fruits ? 3 : 2;
+const degreeOf = (s: { practices: number; flowers: number; fruits: number }): Degree =>
+  s.practices === 0 ? 0 : s.practices < 3 || !s.flowers ? 1 : s.fruits ? 3 : 2;
 
-/** État de l'arbre après ces séances. Pour remonter le temps, il suffit de passer moins de séances. */
+/** État de l'arbre après ces katas. Pour remonter le temps, il suffit de passer le début de la liste. */
 export function treeOf(growth: Growth[], branches: Branch[], katas: Kata[]): Tree {
   const states = branches.map((branch): BranchState => ({
-    branch, degree: 0, sessions: 0, flowers: 0, fruits: 0, done: [], todo: [],
+    branch, degree: 0, practices: 0, flowers: 0, fruits: 0, done: [], todo: [],
   }));
   const status: Tree['katas'] = {};
   const emas: EarnedBadge[] = [];
   for (const g of growth) {
     const s = states.find((x) => x.branch.id === g.branchId)!;
-    s.sessions++;
+    s.practices++;
     if (g.kind === 'flower') s.flowers++;
     if (g.kind === 'fruit') s.fruits++;
     if (!s.done.includes(g.kataId)) s.done.push(g.kataId);
     const kind = g.kind === 'again' ? 'leaf' : g.kind;
     if (RANK[kind] > RANK[status[g.kataId] ?? 'again']) status[g.kataId] = kind;
     const degree = degreeOf(s);
-    for (let d = s.degree + 1; d <= degree; d++) emas.push({ id: `${g.branchId}-${d}`, date: g.date, n: g.n });
+    for (let d = s.degree + 1; d <= degree; d++) emas.push({ id: `${g.branchId}-${d}`, date: g.date });
     s.degree = degree;
   }
   for (const s of states) s.todo = katas.filter((k) => k.branchId === s.branch.id && !s.done.includes(k.id)).map((k) => k.id);
-  return { stage: stageOf(growth.length, states.map((s) => s.degree)), sessions: growth.length, katas: status, branches: states, emas };
+  return { stage: stageOf(growth.length, states.map((s) => s.degree)), practices: growth.length, katas: status, branches: states, emas };
 }
 
 /** Badges de geste : cochés dans le formulaire, ou déduits de l'historique. Date = première fois. */
-export function charmsOf(growth: Growth[], firstSession: Map<string, Growth>): EarnedBadge[] {
+export function charmsOf(growth: Growth[], firstKata: Map<string, Growth>): EarnedBadge[] {
   const earned = new Map<string, EarnedBadge>();
-  const give = (id: string, g: Growth) => earned.has(id) || earned.set(id, { id, date: g.date, n: g.n });
+  const give = (id: string, g: Growth) => earned.has(id) || earned.set(id, { id, date: g.date });
   const languages = new Map<string, Set<string>>();
   const partners = new Set<string>();
-  const editions = new Set<number>();
+  let mirrors = 0;
   for (const g of growth) {
     g.gestures.forEach((id) => give(id, g));
     if (g.language) {
@@ -127,12 +119,11 @@ export function charmsOf(growth: Growth[], firstSession: Map<string, Growth>): E
     }
     for (const p of g.partners) {
       partners.add(p);
-      const first = firstSession.get(p);
+      const first = firstKata.get(p);
       if (first && first.date === g.date && first.kataId === g.kataId && g.n > 1) give('passeur', g);
     }
     if (partners.size >= 10) give('dix-binomes', g);
-    if (g.mirror) editions.add(g.mirror.edition);
-    if (editions.size >= 2) give('miroir', g);
+    if (g.mirror && ++mirrors === 2) give('miroir', g);
   }
   return [...earned.values()];
 }
@@ -140,14 +131,11 @@ export function charmsOf(growth: Growth[], firstSession: Map<string, Growth>): E
 /** Tout le monde, historique compris. Les personnes désactivées gardent leur page mais sortent de la forêt (IN-04). */
 export function computePeople(participants: Participant[], requests: KataRequest[], branches: Branch[], katas: Kata[]): Person[] {
   const grown = new Map(participants.map((p) => [p.login.toLowerCase(), grow(requests.filter((r) => r.login === p.login.toLowerCase()), katas)]));
-  const all = [...grown.values()].flat();
   const first = new Map([...grown].flatMap(([login, g]) => (g[0] ? [[login, g[0]] as const] : [])));
   return participants
     .map((participant): Person => {
       const key = participant.login.toLowerCase();
-      const growth = grown.get(key)!.map((g) =>
-        g.kind === 'fruit' ? { ...g, audience: new Set(all.filter((o) => o.session?.date === g.session?.date && o.login !== key).map((o) => o.login)).size } : g,
-      );
+      const growth = grown.get(key)!;
       return {
         participant,
         name: participant.name ?? participant.login,
@@ -158,12 +146,12 @@ export function computePeople(participants: Participant[], requests: KataRequest
         charms: charmsOf(growth, first),
         hidden: growth.flatMap((g) => {
           const badge = g.hidden && katas.find((k) => k.id === g.kataId)?.hidden;
-          return badge ? [{ id: badge.id, date: g.date, n: g.n }] : [];
+          return badge ? [{ id: badge.id, date: g.date }] : [];
         }),
       };
     })
     .sort((a, b) => a.name.localeCompare(b.name, 'fr'));
 }
 
-/** Séances affichées par « remonter le temps » : la première, deux étapes, et aujourd'hui. */
-export const milestones = (sessions: number) => [...new Set([1, 1 + Math.round((sessions - 1) / 3), 1 + Math.round((2 * (sessions - 1)) / 3), sessions])].filter((n) => n >= 1 && n <= sessions);
+/** Étapes de « remonter le temps » : le premier kata, deux étapes, et aujourd'hui. */
+export const milestones = (count: number) => [...new Set([1, 1 + Math.round((count - 1) / 3), 1 + Math.round((2 * (count - 1)) / 3), count])].filter((n) => n >= 1 && n <= count);

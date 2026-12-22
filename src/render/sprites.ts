@@ -112,9 +112,9 @@ const cached = (id: string) => {
   return cache.get(id)!;
 };
 
-/** Définitions des sprites utilisés dans la page, une fois chacun. `extra` : ceux que le JavaScript affichera. */
-export function spriteSheet(html: string, extra: string[] = []): string {
-  const ids = [...new Set([...[...html.matchAll(/<use href="#([\w-]+)"/g)].map((m) => m[1]!), ...extra])];
+/** Définitions des sprites utilisés dans la page, une fois chacun. */
+export function spriteSheet(html: string): string {
+  const ids = [...new Set([...html.matchAll(/<use href="#([\w-]+)"/g)].map((m) => m[1]!))];
   if (!ids.length) return '';
   const symbols = ids.map((id) => {
     const { viewBox, body } = cached(id);

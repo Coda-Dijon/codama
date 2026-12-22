@@ -24,5 +24,5 @@ jobs:
         run: npm run build:demo
       - name: Formulaires à jour avec le catalogue de coda-katas
         run: npm run check:issue-form
-      - name: Build des vraies données (participants, séances, flashcards)
+      - name: Build des vraies données (participants, flashcards)
         run: npm run build

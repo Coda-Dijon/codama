@@ -39,7 +39,6 @@ const notice = `  - type: markdown
 const kataField = (list: Kata[]) => field('dropdown', 'kata', FIELDS.kata, { options: options(list.map((k) => k.title)) }, true);
 
 const common = [
-  field('input', 'seance', FIELDS.session, { description: q('La date de la séance (AAAA-MM-JJ), ou « hors séance ».'), placeholder: q('2027-01-14') }),
   field('input', 'langage', FIELDS.language, { placeholder: q('Java') }),
   field('input', 'binome', FIELDS.partners, { description: q('Login GitHub de la ou des personnes avec qui tu as travaillé, sans @. Vide si tu étais seul·e.'), placeholder: q('zoe-dupont') }),
 ];
@@ -53,7 +52,8 @@ const forms: Record<string, string> = {
       kataField(katas),
       ...common,
       field('input', 'episode', FIELDS.part, { description: q('Pour les katas à épisodes ou à étapes.'), placeholder: q('Épisode 3') }),
-      field('input', 'gestes', FIELDS.gestures, { description: q(`Séparés par des virgules : ${GESTURES.flatMap((g) => g.option ?? []).join(', ')}.`) }),
+      field('dropdown', 'gestes', FIELDS.gestures, { description: q('Facultatif, plusieurs choix possibles.'), multiple: 'true', options: options(GESTURES.flatMap((g) => g.option ?? [])) }),
+      field('dropdown', 'anime', FIELDS.hosted, { description: q('Seulement si tu l\'as présenté aux autres : il donne un fruit.'), options: options(['Oui']) }),
       field('input', 'appris', FIELDS.learned, { description: q('Une phrase, facultative et publique.') }),
       field('input', 'code', FIELDS.code, { placeholder: q('https://github.com/mon-login/mon-kata') }),
       promo,

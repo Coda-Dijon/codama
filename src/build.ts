@@ -4,7 +4,7 @@ import { loadReferenceData } from './data.ts';
 import { fetchIssues } from './github.ts';
 import { page, type PageOptions } from './render/layout.ts';
 import {
-  badgesPage, declarePage, declareSprites, deckPage, forestPage, katasPage, mePage, notebookPage, notFoundPage, rulesPage, sessionPage, treePage, type SiteContext,
+  badgesPage, deckPage, forestPage, katasPage, mePage, notebookPage, notFoundPage, rulesPage, treePage, type SiteContext,
 } from './render/pages.ts';
 import { classifyIssues, computePeople, enroll } from './rules.ts';
 import { parisDay } from './text.ts';
@@ -21,7 +21,6 @@ const ctx: SiteContext = {
   people,
   forest: people.filter((p) => p.participant.active),
   today,
-  next: data.sessions.find((s) => s.date >= today),
 };
 
 function write(path: string, content: string) {
@@ -38,8 +37,6 @@ write('.nojekyll', '');
 
 html({ path: '', title: 'La forêt', description: PITCH, nav: 'foret', body: forestPage(ctx) });
 html({ path: 'katas/', title: 'Les katas', description: `${ctx.katas.length} katas rangés en ${ctx.branches.length} branches.`, nav: 'katas', scripts: ['katas.js'], body: katasPage(ctx) });
-html({ path: 'declarer/', title: 'Déclarer un kata', description: 'Déclare ta séance en moins d\'une minute.', nav: 'none', bare: true, scripts: ['declarer.js'], extraSprites: declareSprites(ctx), body: declarePage(ctx) });
-html({ path: 'seance/', title: 'Écran de clôture', description: 'Le déroulé de la séance et le QR code pour la déclarer.', nav: 'none', body: sessionPage(ctx) });
 html({ path: 'moi/', title: 'Mon arbre', description: 'Retrouve ton arbre depuis cet appareil.', nav: 'none', body: mePage(ctx) });
 html({ path: 'regles/', title: 'Comment jouer', description: 'Ce qui pousse, les degrés, les badges, ce qui est public et comment le retirer.', nav: 'none', body: rulesPage(readFileSync('regles.md', 'utf8')) });
 html({ path: '404.html', title: 'Page introuvable', description: 'Page introuvable', nav: 'none', body: notFoundPage() });
@@ -48,10 +45,10 @@ for (const deck of ctx.decks) {
 }
 for (const p of people) {
   const path = `arbre/${p.key}/`;
-  html({ path, title: `L'arbre de ${p.name}`, description: `L'arbre de ${p.name} : ${p.tree.sessions} séance(s) de kata.`, nav: 'arbre', person: p.key, body: treePage(ctx, p) });
+  html({ path, title: `L'arbre de ${p.name}`, description: `L'arbre de ${p.name} : ${p.tree.practices} kata(s) pratiqué(s).`, nav: 'arbre', person: p.key, body: treePage(ctx, p) });
   html({ path: `${path}badges/`, title: `Les badges de ${p.name}`, description: `Ema et omamori de ${p.name}.`, nav: 'badges', person: p.key, body: badgesPage(ctx, p) });
-  html({ path: `${path}carnet/`, title: `Le carnet de ${p.name}`, description: `Le chemin parcouru par ${p.name}, séance par séance.`, nav: 'carnet', person: p.key, body: notebookPage(ctx, p) });
-  // Lu par la page des katas et le formulaire, pour la personne retenue sur l'appareil.
+  html({ path: `${path}carnet/`, title: `Le carnet de ${p.name}`, description: `Le chemin parcouru par ${p.name}, kata après kata.`, nav: 'carnet', person: p.key, body: notebookPage(ctx, p) });
+  // Lu par la page des katas, pour la personne retenue sur l'appareil.
   write(`${path}moi.json`, JSON.stringify({
     katas: p.tree.katas,
     branches: Object.fromEntries(p.tree.branches.map((b) => [b.branch.id, { degree: b.degree, done: b.done.length }])),
@@ -62,7 +59,6 @@ for (const p of people) {
 write('data.json', JSON.stringify({
   builtAt: new Date().toISOString(),
   katas: ctx.katas.map(({ id, branchId, title, url }) => ({ id, branchId, title, url })),
-  sessions: ctx.sessions,
   people: ctx.forest.map((p) => ({
     login: p.participant.login,
     promo: p.participant.promo,

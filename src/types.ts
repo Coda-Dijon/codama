@@ -39,14 +39,6 @@ export interface Participant {
   since?: string;
 }
 
-export interface Session {
-  date: string; // 2027-01-14
-  kata: string;
-  host?: string; // login GitHub
-  constraint?: string;
-  mirror?: boolean;
-}
-
 export interface MirrorConfig {
   kata: string;
   extensions: number;
@@ -81,7 +73,6 @@ export interface Issue {
 }
 
 export interface MirrorRun {
-  edition: number;
   rulesReached?: number;
   tests?: number;
   commits?: number;
@@ -93,9 +84,8 @@ export interface MirrorRun {
 export interface KataRequest {
   number: number;
   login: string;
-  date: string; // date de la séance, sinon de la demande (AAAA-MM-JJ, heure de Paris)
+  date: string; // jour de la déclaration (AAAA-MM-JJ, heure de Paris)
   kataId: string;
-  session?: Session;
   part?: string;
   language?: string;
   partners: string[];
@@ -104,23 +94,22 @@ export interface KataRequest {
   codeUrl?: string;
   promo?: string;
   hidden: boolean;
+  /** La personne a animé ce kata pour les autres. */
+  hosted: boolean;
   mirror?: MirrorRun;
   status: 'pending' | 'to-review' | 'validated';
-  sentAt: string; // AAAA-MM-JJ
   issueUrl: string;
 }
 
-/** leaf : première fois · flower : refait autrement · fruit : animé · again : repris à l'identique (compte comme séance). */
+/** leaf : première fois · flower : refait autrement · fruit : animé · again : repris à l'identique (compte pour les degrés). */
 export type GrowthKind = 'leaf' | 'flower' | 'fruit' | 'again';
 
 export interface Growth extends KataRequest {
-  n: number; // numéro de séance de la personne
+  n: number; // 1 pour son premier kata, puis 2, 3…
   branchId: string;
   kind: GrowthKind;
-  /** Séance précédente sur le même kata, pour l'avant / après. */
+  /** Fois précédente sur le même kata, pour l'avant / après. */
   previous?: number;
-  /** Personnes présentes, si la personne animait. */
-  audience?: number;
 }
 
 export type Degree = 0 | 1 | 2 | 3;
@@ -129,7 +118,7 @@ export type Stage = 'graine' | 'pousse' | 'arbuste' | 'arbre' | 'grand-arbre';
 export interface BranchState {
   branch: Branch;
   degree: Degree;
-  sessions: number;
+  practices: number;
   flowers: number;
   fruits: number;
   /** Katas pratiqués, dans l'ordre où ils ont poussé. */
@@ -140,12 +129,11 @@ export interface BranchState {
 export interface EarnedBadge {
   id: string;
   date: string;
-  n: number;
 }
 
 export interface Tree {
   stage: Stage;
-  sessions: number;
+  practices: number;
   katas: Record<string, 'leaf' | 'flower' | 'fruit'>;
   branches: BranchState[];
   emas: EarnedBadge[]; // id : <branche>-<degré>

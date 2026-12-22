@@ -15,7 +15,6 @@ const day = (iso: string, options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', ...options }).format(new Date(`${iso}T12:00:00Z`));
 
 export const shortDate = (iso: string) => day(iso, { day: 'numeric', month: 'short', year: 'numeric' });
-export const longDate = (iso: string) => day(iso, { weekday: 'long', day: 'numeric', month: 'long' });
 
 /** Date à Paris (AAAA-MM-JJ) d'un instant ISO. */
 export const parisDay = (instant: string | Date) =>

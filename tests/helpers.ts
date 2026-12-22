@@ -1,7 +1,7 @@
 import type { ReferenceData } from '../src/data.ts';
 import { FIELDS, LABELS } from '../src/config.ts';
 import { classifyIssues, computePeople, enroll } from '../src/rules.ts';
-import type { Issue, Participant, Session } from '../src/types.ts';
+import type { Issue, Participant } from '../src/types.ts';
 import { loadReferenceData } from '../src/data.ts';
 
 export const data: ReferenceData = await loadReferenceData();
@@ -14,8 +14,8 @@ export const issue = (date: string, f: F, over: Partial<Issue> = {}): Issue => (
   createdAt: `${date}T12:00:00Z`, ...over,
 });
 /** Issues → personne, avec les vraies règles. */
-export function play(issues: Issue[], sessions: Session[] = [], participants: Participant[] = []) {
-  const { requests, warnings } = classifyIssues(issues, { ...data, sessions });
+export function play(issues: Issue[], participants: Participant[] = []) {
+  const { requests, warnings } = classifyIssues(issues, data);
   const people = computePeople(enroll(participants, requests), requests, data.branches, data.katas);
   return { people, warnings, alice: people.find((p) => p.key === 'alice')!, kinds: people.find((p) => p.key === 'alice')?.growth.map((g) => g.kind) };
 }

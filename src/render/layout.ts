@@ -15,8 +15,6 @@ export interface PageOptions {
   person?: string;
   scripts?: string[];
   /** Sprites affichés plus tard par le JavaScript. */
-  extraSprites?: string[];
-  bare?: boolean;
 }
 
 export const THEMES = [
@@ -70,11 +68,11 @@ export const typography = (html: string) =>
     .join('');
 
 export function page(o: PageOptions): string {
-  const content = typography(`${o.bare ? '' : header(o)}
+  const content = typography(`${header(o)}
 <main id="contenu">
 ${o.body}
 </main>
-${o.bare ? '' : `<footer><a href="${BASE}regles/">Comment jouer</a><a href="${BASE}regles/#ce-qui-est-public">Ce qui est public</a><a href="${BASE}seance/">Écran de clôture</a><a href="${KATAS_REPO_URL}">coda-katas</a><a href="${REPO_URL}">Code du site</a></footer>`}`);
+<footer><a href="${BASE}regles/">Comment jouer</a><a href="${BASE}regles/#ce-qui-est-public">Ce qui est public</a><a href="${KATAS_REPO_URL}">coda-katas</a><a href="${REPO_URL}">Code du site</a></footer>`);
   return `<!doctype html>
 <html lang="fr" data-theme="couchant">
 <head>
@@ -90,8 +88,8 @@ ${social(o)}
 </head>
 <body data-base="${esc(BASE)}"${o.person ? ` data-person="${esc(o.person)}"` : ''}>
 <a class="skip" href="#contenu">Aller au contenu</a>
-${spriteSheet(content, o.extraSprites)}
-<div class="${o.bare ? 'wrap narrow' : 'wrap'}">
+${spriteSheet(content)}
+<div class="wrap">
 ${content}
 </div>
 <script src="${BASE}assets/js/app.js" defer></script>
@@ -101,6 +99,3 @@ ${(o.scripts ?? []).map((s) => `<script src="${BASE}assets/js/${s}" defer></scri
 `;
 }
 
-/** JSON embarqué dans une page, sans pouvoir fermer la balise script. */
-export const embed = (id: string, data: unknown) =>
-  `<script type="application/json" id="${id}">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;

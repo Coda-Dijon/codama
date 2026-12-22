@@ -5,7 +5,7 @@ import { typography } from '../src/render/layout.ts';
 import { data, issue } from './helpers.ts';
 
 describe('issues', () => {
-  const ctx = { ...data, sessions: [{ date: '2026-10-15', kata: 'stringcalculator', mirror: true }] };
+  const ctx = data;
   it('binômes : @, virgules, doublons et soi-même', () =>
     expect(parseIssue(issue('2026-09-10', { kata: 'Pricing', partners: '@Bob, carl et bob alice' }), ctx).request!.partners).toEqual(['bob', 'carl']));
   it('un lien javascript: est ignoré', () =>
@@ -14,15 +14,12 @@ describe('issues', () => {
     const f = sections('### Kata pratiqué\n\nPricing\n\n### Ton code\n\n```text\n### Kata pratiqué\nx\n```');
     expect(f['Kata pratiqué']).toBe('Pricing');
   });
-  it('miroir : édition, chiffres bornés et code', () =>
-    expect(parseIssue(issue('2026-10-15', { kata: 'String Calculator', session: '2026-10-15', rules: '9', tests: '4', source: '```text\na\n```' }), ctx).request!.mirror)
-      .toMatchObject({ edition: 1, rulesReached: 5, tests: 4, code: 'a' }));
+  it('miroir : chiffres bornés et code', () =>
+    expect(parseIssue(issue('2026-10-15', { kata: 'String Calculator', rules: '9', tests: '4', source: '```text\na\n```' }), ctx).request!.mirror)
+      .toMatchObject({ rulesReached: 5, tests: 4, code: 'a' }));
   it('kata inconnu : un avertissement, pas une erreur', () => expect(parseIssue(issue('2026-09-10', { kata: 'Rien' }), ctx).warning).toContain('kata inconnu'));
-  it('séance inconnue : comptée hors séance, avec avertissement', () => {
-    const r = parseIssue(issue('2026-09-10', { kata: 'Pricing', session: '2026-01-01' }), ctx);
-    expect(r.request!.session).toBeUndefined();
-    expect(r.warning).toContain('2026-01-01');
-  });
+  it('le kata miroir déclaré avec le formulaire ordinaire reste un kata comme un autre', () =>
+    expect(parseIssue(issue('2026-10-15', { kata: 'String Calculator' }), ctx).request!.mirror).toBeUndefined());
 });
 
 describe('flashcards', () => {

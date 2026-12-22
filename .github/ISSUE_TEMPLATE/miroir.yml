@@ -16,14 +16,6 @@ body:
     validations:
       required: true
   - type: input
-    id: seance
-    attributes:
-      label: "Séance"
-      description: "La date de la séance (AAAA-MM-JJ), ou « hors séance »."
-      placeholder: "2027-01-14"
-    validations:
-      required: false
-  - type: input
     id: langage
     attributes:
       label: "Langage"
