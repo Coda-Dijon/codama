@@ -55,14 +55,23 @@ Donner le rôle **Triage** (ou plus) aux personnes qui valident, et à elles seu
 |---|---|
 | Valider | Poser **✅ validé** sur l'issue. Le bot commente, ferme et inscrit la personne si besoin |
 | Valider tout un midi | *Issues*, filtrer sur ⏳, tout cocher, puis *Label → ✅ validé* |
+| Déclarer pour tout un groupe | *Issues → New issue → Kata du midi (formateur)*, un login par ligne. Relire le résumé du bot, puis poser ✅ |
 | Demander une correction | Commenter, puis poser **🔁 à revoir**. La personne répond « corrigé » et repasse en ⏳ |
 | Accorder un badge caché | Poser **🔮 badge caché** en plus de ✅ |
 | Annuler une validation | Retirer ✅ de l'issue |
 | Refuser | Fermer l'issue sans ✅ |
-| Ajouter un prénom, changer une promo | Modifier `data/participants.json` |
+| Inscrire quelqu'un, ajouter un prénom, changer une promo | Modifier `data/participants.json` |
 | Sortir quelqu'un de la forêt | `"active": false` : sa page et son historique restent |
 
 Le site se reconstruit à chaque action, et chaque nuit.
+
+### Une déclaration pour tout un groupe
+
+Les personnes listées n'ont rien à faire : leurs arbres poussent, et les nouvelles sont inscrites avec la promo choisie. **Les prévenir avant**, car tout est public.
+
+- Seule l'issue d'un formateur compte pour un groupe : le bot y pose « 👥 groupe ». Ne pas poser ce label à la main sur l'issue d'un étudiant, qui pourrait ensuite en changer la liste.
+- Retirer ✅ annule le kata pour tout le groupe. 🔮 accorde le badge caché à tout le groupe.
+- Si quelqu'un déclare aussi ce kata le même jour, il compte une fois et sa phrase est gardée. Un autre jour, il compte comme un kata refait.
 
 ### Le badge de profil GitHub
 
@@ -86,7 +95,7 @@ Les cartes d'un kata se révisent sur sa page. La page `/flashcards/` les regrou
 
 1. Supprimer ses issues (*Delete issue*, droit administrateur). C'est définitif.
 2. Retirer son entrée de `data/participants.json`.
-3. Dans les issues des autres, retirer son login du champ binôme.
+3. Dans les issues des autres, retirer son login du champ binôme et des listes de groupe.
 4. Vérifier que *Actions → Forêt* est passé et que sa page répond 404.
 
 L'historique Git garde l'ancienne liste ; le réécrire si la personne le demande.

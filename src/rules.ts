@@ -9,9 +9,9 @@ export function classifyIssues(issues: Issue[], context: ParseContext) {
   const warnings: string[] = [];
   for (const issue of issues) {
     if (issue.state === 'closed' && !issue.labels.includes(LABELS.validated)) continue;
-    const { request, warning } = parseIssue(issue, context);
+    const { requests: found, warning } = parseIssue(issue, context);
     if (warning) warnings.push(warning);
-    if (request) requests.push(request);
+    requests.push(...found);
   }
   return { requests, warnings };
 }
@@ -44,7 +44,14 @@ export function grow(requests: KataRequest[], katas: Kata[]): Growth[] {
   const growth: Growth[] = [];
   for (const r of sorted) {
     const twin = growth.find((g) => g.date === r.date && g.kataId === r.kataId && same(g.part, r.part));
-    if (twin) continue;
+    if (twin) {
+      // Déclaré par le formateur pour le groupe et par la personne : sa phrase, son code et son binôme sont gardés.
+      twin.learned ??= r.learned;
+      twin.codeUrl ??= r.codeUrl;
+      twin.partners = [...new Set([...twin.partners, ...r.partners])];
+      twin.hidden ||= r.hidden;
+      continue;
+    }
     const previous = growth.findLast((g) => g.kataId === r.kataId && same(g.part, r.part))?.n;
     growth.push({ ...r, n: growth.length + 1, branchId: branchOf.get(r.kataId)!, kind: kindOf(r, growth), ...(previous ? { previous } : {}) });
   }

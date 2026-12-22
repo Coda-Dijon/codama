@@ -35,14 +35,29 @@ export interface ParseContext {
   katas: Kata[];
 }
 
-export type ParsedIssue = { request: KataRequest; warning?: string } | { request?: undefined; warning: string };
+export interface ParsedIssue {
+  /** Une demande, ou une par personne pour une déclaration de groupe. */
+  requests: KataRequest[];
+  warning?: string;
+}
 
-/** Transforme une issue du formulaire en demande ; explique dans `warning` ce qui n'a pas été compris. */
+const LOGIN = /^[a-z\d][a-z\d-]{0,38}$/;
+/** Une personne par ligne (ou séparées par des virgules). Même lecture que scripts/triage.cjs. */
+export const readLogins = (s = '') => [...new Set(s.split(/[\n,;]+/).map((l) => l.replace(/^[\s@*-]+/, '').trim().toLowerCase()).filter((l) => LOGIN.test(l)))];
+/** « 14/01/2027 » ou « 2027-01-14 » → 2027-01-14, s'il existe et ne dépasse pas `last`. */
+export function readDay(s: string, last: string): string | undefined {
+  const [, d, m, y] = s.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/) ?? [];
+  const day = y ? `${y}-${m!.padStart(2, '0')}-${d!.padStart(2, '0')}` : s.trim();
+  const date = new Date(`${day}T12:00:00Z`);
+  return /^\d{4}-\d\d-\d\d$/.test(day) && !Number.isNaN(date.getTime()) && date.toISOString().startsWith(day) && day <= last ? day : undefined;
+}
+
+/** Transforme une issue du formulaire en demandes ; explique dans `warning` ce qui n'a pas été compris. */
 export function parseIssue(issue: Issue, { katas }: ParseContext): ParsedIssue {
   const f = sections(issue.body);
   const label = oneLine(f[FIELDS.kata]) ?? '';
   const kata = katas.find((k) => k.title === label || k.id === label || k.aliases?.includes(label));
-  if (!kata) return { warning: `Issue #${issue.number} ignorée : kata inconnu (${label || 'illisible'})` };
+  if (!kata) return { requests: [], warning: `Issue #${issue.number} ignorée : kata inconnu (${label || 'illisible'})` };
 
   const part = oneLine(f[FIELDS.part]);
   const promo = oneLine(f[FIELDS.promo]);
@@ -53,7 +68,7 @@ export function parseIssue(issue: Issue, { katas }: ParseContext): ParsedIssue {
     date: parisDay(issue.createdAt),
     kataId: kata.id,
     part: part && (kata.parts?.find((p) => slugify(p) === slugify(part)) ?? part),
-    partners: [...new Set((f[FIELDS.partners] ?? '').split(/[\s,;&]+/).map((p) => p.replace(/^@/, '').toLowerCase()).filter((p) => /^[a-z\d][a-z\d-]{0,38}$/.test(p) && p !== 'et'))]
+    partners: [...new Set((f[FIELDS.partners] ?? '').split(/[\s,;&]+/).map((p) => p.replace(/^@/, '').toLowerCase()).filter((p) => LOGIN.test(p) && p !== 'et'))]
       .filter((p) => p !== issue.author.toLowerCase()),
     learned: oneLine(f[FIELDS.learned]),
     codeUrl: httpUrl(f[FIELDS.code]),
@@ -64,5 +79,14 @@ export function parseIssue(issue: Issue, { katas }: ParseContext): ParsedIssue {
       issue.state === 'closed' ? 'validated' : issue.labels.includes(LABELS.toReview) ? 'to-review' : 'pending',
     issueUrl: issue.url,
   };
-  return { request };
+  if (!issue.labels.includes(LABELS.group)) return { requests: [request] };
+
+  const hosts = readLogins(f[FIELDS.hosts]);
+  const people = [...new Set([...readLogins(f[FIELDS.group]), ...hosts])];
+  const day = f[FIELDS.day] ? readDay(f[FIELDS.day]!, request.date) : request.date;
+  if (!people.length || !day) return { requests: [], warning: `Issue #${issue.number} ignorée : ${day ? 'aucune personne lisible' : 'date illisible'} dans la déclaration de groupe` };
+  const newcomers = oneLine(f[FIELDS.newcomers]);
+  return {
+    requests: people.map((login) => ({ ...request, login, date: day, partners: [], learned: undefined, codeUrl: undefined, promo: PROMOS.find((p) => p === newcomers), hosted: hosts.includes(login) })),
+  };
 }

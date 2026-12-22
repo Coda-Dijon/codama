@@ -1,12 +1,38 @@
 // Suites des labels posés sur les déclarations, exécutées par actions/github-script (voir site.yml).
 // Le formateur reste la seule source de vérité : ce script ne valide jamais rien tout seul.
-const LABELS = { pending: '⏳ en attente', validated: '✅ validé', toReview: '🔁 à revoir', first: '🌱 première demande', hidden: '🔮 badge caché' };
+const LABELS = { pending: '⏳ en attente', validated: '✅ validé', toReview: '🔁 à revoir', first: '🌱 première demande', hidden: '🔮 badge caché', group: '👥 groupe' };
 const TRAINER_ROLES = ['admin', 'maintain', 'write', 'triage'];
 const PROMOS = ['B1', 'B2', 'B3', 'M1', 'M2'];
 const FILE = 'data/participants.json';
 
 /** Même présentation que le fichier d'origine : une personne par ligne, pour des diffs lisibles. */
 const serialize = (list) => (list.length ? `[\n${list.map((p) => `  ${JSON.stringify(p)}`).join(',\n')}\n]\n` : '[]\n');
+
+const field = (body, name) => {
+  const value = (body.replace(/\r/g, '').split(`### ${name}\n`)[1] || '').split('\n### ')[0].trim();
+  return ['_No response_', 'None'].includes(value) ? '' : value;
+};
+const parisDay = (iso) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Paris' }).format(new Date(iso));
+
+/** Déclaration de groupe → personnes, date, et ce qui empêche de la valider. Même lecture que src/parse/issue.ts. */
+function readGroup(body, createdAt) {
+  const problems = [];
+  const read = (name) => field(body, name).split(/[\n,;]+/).map((l) => l.replace(/^[\s@*-]+/, '').trim()).filter(Boolean);
+  const listed = [...read('Participant·es'), ...read('Animé par')];
+  const bad = listed.filter((l) => !/^[a-z\d][a-z\d-]{0,38}$/i.test(l));
+  if (bad.length) problems.push(`pas un login GitHub : ${bad.map((l) => `« ${l.replace(/[`@<>[\]]/g, '').slice(0, 60)} »`).join(', ')}`);
+  const people = listed.filter((l, i) => !bad.includes(l) && listed.findIndex((o) => o.toLowerCase() === l.toLowerCase()) === i);
+  if (!people.length) problems.push('aucune personne dans la liste');
+
+  const last = parisDay(createdAt);
+  const typed = field(body, 'Date du kata');
+  const [, d, m, y] = typed.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/) || [];
+  const day = y ? `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}` : typed || last;
+  const date = new Date(`${day}T12:00:00Z`);
+  if (!/^\d{4}-\d\d-\d\d$/.test(day) || Number.isNaN(date.getTime()) || !date.toISOString().startsWith(day)) problems.push('date illisible, écris-la comme 14/01/2027');
+  else if (day > last) problems.push("la date est après l'ouverture de cette issue");
+  return { people, day, problems };
+}
 
 module.exports = async ({ github, context, core, wait = (ms) => new Promise((r) => setTimeout(r, ms)) }) => {
   const { owner, repo } = context.repo;
@@ -36,21 +62,29 @@ module.exports = async ({ github, context, core, wait = (ms) => new Promise((r) 
     const { data } = await github.rest.repos.getContent({ owner, repo, path: FILE });
     return { sha: data.sha, list: JSON.parse(Buffer.from(data.content, 'base64').toString('utf8')) };
   };
-  const isKnown = (list) => list.some((p) => p.login.toLowerCase() === author.toLowerCase());
+  const isKnown = (list, login = author) => list.some((p) => p.login.toLowerCase() === login.toLowerCase());
+  const names = (list) => list.map((l) => `\`${l}\``).join(', '); // pas de @ : personne n'est notifié
 
-  /** IN-02 : la première demande validée inscrit la personne. Réessaie si une autre validation vient d'écrire le fichier. */
+  // Une liste de personnes ne compte que dans l'issue d'un formateur : l'auteur peut toujours modifier son texte.
+  const hasGroup = issue.body.includes('### Participant·es');
+  const isGroup = hasGroup && (labels().includes(LABELS.group) || (await isTrainer(author)));
+  const group = isGroup ? readGroup(issue.body, issue.created_at) : undefined;
+
+  /** IN-02 : la première demande validée inscrit la personne, ou toutes celles du groupe. Rend le nombre de graines plantées. Réessaie si une autre validation vient d'écrire le fichier. */
   const enroll = async () => {
     for (let attempt = 1; ; attempt++) {
       const { sha, list } = await readParticipants();
-      if (isKnown(list)) return false;
-      const answer = (issue.body.match(/### Ta promo\s+([^\n#]+)/) || [])[1]?.trim();
+      const added = (group ? group.people : [author]).filter((login) => !isKnown(list, login));
+      if (!added.length) return 0;
+      const answer = field(issue.body, group ? 'Promo des nouvelles personnes' : 'Ta promo');
       const promo = PROMOS.includes(answer) ? answer : 'Autre';
-      const next = [...list, { login: author, promo, active: true, since: issue.created_at.slice(0, 10) }];
+      const since = group ? group.day : issue.created_at.slice(0, 10);
+      const next = [...list, ...added.map((login) => ({ login, promo, active: true, since }))];
       try {
         await github.rest.repos.createOrUpdateFileContents({
-          owner, repo, path: FILE, sha, message: `Plante la graine de ${author}`, content: Buffer.from(serialize(next)).toString('base64'),
+          owner, repo, path: FILE, sha, message: added.length > 1 ? `Plante ${added.length} graines` : `Plante la graine de ${added[0]}`, content: Buffer.from(serialize(next)).toString('base64'),
         });
-        return true;
+        return added.length;
       } catch (e) {
         if (e.status !== 409 || attempt >= 6) throw e;
         await wait(400 * attempt + Math.random() * 600);
@@ -61,13 +95,31 @@ module.exports = async ({ github, context, core, wait = (ms) => new Promise((r) 
   // Le titre de l'issue est le nom du kata : GitHub ne sait pas le reprendre d'un champ du formulaire.
   if (context.eventName === 'issues' && ['opened', 'edited'].includes(context.payload.action)) {
     const kata = issue.body.match(/### Kata pratiqué\s+([^\r\n]+)/)?.[1].trim();
-    if (kata && kata !== issue.title) await github.rest.issues.update({ owner, repo, issue_number: number, title: kata });
+    const title = kata && (group ? `${kata}, en groupe` : kata);
+    if (title && title !== issue.title) await github.rest.issues.update({ owner, repo, issue_number: number, title });
+    if (group && !labels().includes(LABELS.group)) await addLabel(LABELS.group);
   }
 
   if (context.eventName === 'issues' && context.payload.action === 'opened') {
     // Le formulaire pose déjà ⏳ ; on le garantit si l'issue a été créée autrement.
     if (!labels().includes(LABELS.pending)) await addLabel(LABELS.pending);
     const { list } = await readParticipants();
+    if (group) {
+      const fresh = group.people.filter((login) => !isKnown(list, login));
+      const lost = [];
+      for (const username of fresh) {
+        await github.rest.users.getByUsername({ username }).catch((e) => { if (e.status === 404) lost.push(username); });
+      }
+      const promo = field(issue.body, 'Promo des nouvelles personnes');
+      await comment([
+        `👥 Kata du ${group.day.split('-').reverse().join('/')}, ${group.people.length} personne(s) : ${names(group.people)}.`,
+        fresh.length && `🌱 À inscrire en ${PROMOS.includes(promo) ? promo : '« Autre », faute de promo'} : ${names(fresh)}.`,
+        lost.length && `🔎 Aucun compte GitHub à ce nom, vérifie l'orthographe : ${names(lost)}.`,
+        group.problems.length ? `⚠️ À corriger dans l'issue avant de valider : ${group.problems.join(' ; ')}.` : 'Tout est bon ? Pose ✅ et tous leurs arbres poussent.',
+      ].filter(Boolean).join('\n\n'));
+      return;
+    }
+    if (hasGroup) await comment('👥 Ce formulaire est réservé au formateur : cette déclaration ne compte que pour toi.');
     if (!isKnown(list)) {
       await addLabel(LABELS.first);
       await comment(`🌱 Bienvenue @${author} ! C'est ta première demande : dès que le formateur la valide, ta graine est plantée et tu rejoins la forêt.`);
@@ -87,16 +139,23 @@ module.exports = async ({ github, context, core, wait = (ms) => new Promise((r) 
     }
     // SE-05 : valider.
     if (label === LABELS.validated) {
+      if (group?.problems.length) {
+        await removeLabel(label);
+        await comment(`⚠️ Pas encore : ${group.problems.join(' ; ')}. Modifie l'issue, puis repose ✅.`);
+        return;
+      }
+      if (group && !labels().includes(LABELS.group)) await addLabel(LABELS.group);
       await removeLabel(LABELS.pending);
       await removeLabel(LABELS.toReview);
-      let planted = false;
+      let planted = 0;
       try {
         planted = await enroll();
       } catch (e) {
         // Le site inscrit aussi la personne d'après cette issue : la liste pourra être complétée à la main.
-        core.warning(`Inscription de ${author} dans ${FILE} impossible : ${e.message}`);
+        core.warning(`Inscription de ${group ? 'ce groupe' : author} dans ${FILE} impossible : ${e.message}`);
       }
-      await comment(`🌳 Validé par @${sender} ! ${planted ? 'Ta graine est plantée. ' : ''}Ton arbre et tes badges seront à jour dans quelques minutes.`);
+      if (group) await comment(`🌳 Validé par @${sender} ! ${group.people.length} arbre(s) à jour dans quelques minutes${planted ? `, dont ${planted} nouvelle(s) graine(s)` : ''}.`);
+      else await comment(`🌳 Validé par @${sender} ! ${planted ? 'Ta graine est plantée. ' : ''}Ton arbre et tes badges seront à jour dans quelques minutes.`);
       if (issue.state === 'open') await github.rest.issues.update({ owner, repo, issue_number: number, state: 'closed', state_reason: 'completed' });
       return;
     }
@@ -118,3 +177,4 @@ module.exports = async ({ github, context, core, wait = (ms) => new Promise((r) 
     }
   }
 };
+module.exports.readGroup = readGroup;

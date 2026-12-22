@@ -22,6 +22,8 @@ export const LABELS = {
   first: '🌱 première demande',
   hidden: '🔮 badge caché',
   host: '🎤 animer',
+  /** Posé par le bot, seulement si un formateur a ouvert l'issue : sans lui, la liste des personnes est ignorée. */
+  group: '👥 groupe',
 } as const;
 
 /** Titres des champs des formulaires d'issue : ils reviennent tels quels dans le corps de l'issue. */
@@ -33,6 +35,11 @@ export const FIELDS = {
   learned: "Qu'est-ce que j'ai principalement appris ?",
   code: 'Lien vers ton code',
   promo: 'Ta promo',
+  // Formulaire du formateur, pour tout un groupe.
+  group: 'Participant·es',
+  day: 'Date du kata',
+  hosts: 'Animé par',
+  newcomers: 'Promo des nouvelles personnes',
 } as const;
 
 const issueUrl = (template: string, params: Record<string, string | undefined>) => {

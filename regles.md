@@ -2,7 +2,7 @@
 
 1. **Viens.** Une heure, le midi, quand tu peux. Une absence ne coûte rien.
 2. **Pratique.** 40 minutes sur un kata, souvent à deux. Il n'a pas besoin d'être terminé.
-3. **Déclare.** Remplis le formulaire GitHub. Le formateur valide, et ton arbre pousse.
+3. **Déclare.** Remplis le formulaire GitHub. Le formateur valide, et ton arbre pousse. Il peut aussi déclarer un kata du midi pour tout le groupe : tu n'as alors rien à faire.
 
 Il te faut seulement un compte GitHub. Ta première déclaration validée vaut inscription. Rien n'est noté : aucun lien avec une note ou un bulletin.
 
@@ -63,6 +63,6 @@ Demande-le au formateur, de vive voix ou par message, sans avoir à te justifier
 1. ton entrée dans la liste des participant·es ;
 2. toutes tes issues, supprimées définitivement ;
 3. ta page, tes badges, ton carnet et l'image du badge pour ton profil, qui disparaissent à la mise à jour suivante du site ;
-4. ton login dans les déclarations où tu étais binôme.
+4. ton login dans les déclarations où tu étais binôme, et dans celles faites pour un groupe.
 
 L'historique Git du dépôt peut garder une trace de ton login dans l'ancienne liste. Dis-le au formateur si tu veux qu'elle soit effacée aussi.

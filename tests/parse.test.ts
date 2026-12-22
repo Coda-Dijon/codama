@@ -7,9 +7,9 @@ import { data, issue } from './helpers.ts';
 describe('issues', () => {
   const ctx = data;
   it('binômes : @, virgules, doublons et soi-même', () =>
-    expect(parseIssue(issue('2026-09-10', { kata: 'Pricing', partners: '@Bob, carl et bob alice' }), ctx).request!.partners).toEqual(['bob', 'carl']));
+    expect(parseIssue(issue('2026-09-10', { kata: 'Pricing', partners: '@Bob, carl et bob alice' }), ctx).requests[0]!.partners).toEqual(['bob', 'carl']));
   it('un lien javascript: est ignoré', () =>
-    expect(parseIssue(issue('2026-09-10', { kata: 'Pricing', code: 'javascript:alert(1)' }), ctx).request!.codeUrl).toBeUndefined());
+    expect(parseIssue(issue('2026-09-10', { kata: 'Pricing', code: 'javascript:alert(1)' }), ctx).requests[0]!.codeUrl).toBeUndefined());
   it('un « ### » dans le code collé n\'est pas un champ', () => {
     const f = sections('### Kata pratiqué\n\nPricing\n\n### Lien vers ton code\n\n```text\n### Kata pratiqué\nx\n```');
     expect(f['Kata pratiqué']).toBe('Pricing');

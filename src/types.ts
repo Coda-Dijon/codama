@@ -69,7 +69,7 @@ export interface Issue {
 export interface KataRequest {
   number: number;
   login: string;
-  date: string; // jour de la déclaration (AAAA-MM-JJ, heure de Paris)
+  date: string; // jour de la déclaration, ou du kata pour un groupe (AAAA-MM-JJ, heure de Paris)
   kataId: string;
   part?: string;
   partners: string[];

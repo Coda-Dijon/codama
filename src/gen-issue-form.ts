@@ -49,6 +49,20 @@ const forms: Record<string, string> = {
       field('input', 'code', FIELDS.code, { placeholder: q('https://github.com/mon-login/mon-kata') }),
       field('dropdown', 'promo', FIELDS.promo, { description: q('Seulement si c\'est ta première déclaration : elle vaut inscription.'), options: options(PROMOS) }),
     ].join(''),
+  'groupe.yml':
+    head('Kata du midi (formateur)', 'Une seule déclaration pour tout un groupe. Réservé au formateur.', 'Kata du midi', [LABELS.pending]) +
+    [
+      `  - type: markdown
+    attributes:
+      value: ${q('👀 **Cette déclaration est publique**, et inscrit les nouvelles personnes. Préviens-les d\'abord : leur login, leur promo et leurs katas seront visibles de tous. Envoie, relis le résumé du bot, puis pose ✅.')}
+`,
+      field('dropdown', 'kata', FIELDS.kata, { options: options(katas.map((k) => k.title)) }, true),
+      field('textarea', 'groupe', FIELDS.group, { description: q('Un login GitHub par ligne, sans @.'), placeholder: q('zoe-dupont\nmalo-martin') }, true),
+      field('input', 'date', FIELDS.day, { description: q('Vide : aujourd\'hui.'), placeholder: q('14/01/2027') }),
+      field('input', 'episode', FIELDS.part, { description: q('Pour les katas à épisodes ou à étapes.'), placeholder: q('Épisode 3') }),
+      field('input', 'animateur', FIELDS.hosts, { description: q('Login de l\'étudiant·e qui a animé, s\'il y en a un·e : ce kata lui donne un fruit.') }),
+      field('dropdown', 'promo', FIELDS.newcomers, { description: q('Pour les personnes qui ne sont pas encore dans la forêt.'), options: options(PROMOS) }),
+    ].join(''),
   'animer.yml':
     head('Proposer d\'animer un kata', 'Ouvert dès le degré Découvrir sur la branche.', '[Animer] ', [LABELS.host]) +
     [
