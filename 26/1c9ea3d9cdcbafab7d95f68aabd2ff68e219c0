@@ -1,0 +1,44 @@
+assets/codama.css
+  s_44cfeaab4cbe36::t_816a2faa1208d2 6
+  s_44cfeaab4cbe36::t_7575612a8d4e44 13,145,179
+  s_44cfeaab4cbe36::t_9ff1570fbebcb1 180-181
+README.md
+  s_44cfeaab4cbe36::t_816a2faa1208d2 3-4,10,19-20,23-31,87
+package.json
+  s_44cfeaab4cbe36::t_7cafde22b9a318 19-20
+  s_44cfeaab4cbe36::t_a28842a76fa13a 28-29
+playwright.config.ts
+  s_44cfeaab4cbe36::t_7cafde22b9a318 1-14
+tests/a11y/helpers.ts
+  s_44cfeaab4cbe36::t_816a2faa1208d2 26,35,37-38
+  s_44cfeaab4cbe36::t_7cafde22b9a318 1-23,27-32,39-40
+  s_44cfeaab4cbe36::t_dc217cb449eb1d 24-25,33-34,36
+.github/workflows/ci.yml
+  s_44cfeaab4cbe36::t_816a2faa1208d2 29-41
+tests/a11y/pages.a11y.ts
+  s_44cfeaab4cbe36::t_7cafde22b9a318 1-17
+tests/a11y/parcours.a11y.ts
+  s_44cfeaab4cbe36::t_7575612a8d4e44 95-103
+  s_44cfeaab4cbe36::t_7cafde22b9a318 1-25,30-35,38-94,104-136
+  s_44cfeaab4cbe36::t_816a2faa1208d2 26-29,36-37
+.gitignore
+  s_44cfeaab4cbe36::t_7cafde22b9a318 5
+package-lock.json
+  s_44cfeaab4cbe36::t_e83d3464290d0b 16-17,27-42,686-701,1146-1155,1677-1705
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "261c9ea3d9cdcbafab7d95f68aabd2ff68e219c0",
+  "prompts": {},
+  "sessions": {
+    "s_44cfeaab4cbe36": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6e9656cd-c98e-4668-8c7f-f6045bb8049b",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Yoan Thirion <yoan.thirion@gmail.com>"
+    }
+  }
+}
