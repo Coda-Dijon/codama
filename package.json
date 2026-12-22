@@ -2,6 +2,7 @@
   "name": "codama",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "description": "Codama, le dojo des kodama : un arbre par personne pour les Code Katas du midi (Coda).",
   "type": "module",
   "engines": {

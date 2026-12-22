@@ -112,4 +112,6 @@ L'historique Git garde l'ancienne liste ; le réécrire si la personne le demand
 | `scripts/triage.cjs` | Le bot, lancé par `.github/workflows/site.yml` |
 | `tests/` | Tests et données fictives (`npm run gen:fixtures`), accessibilité dans `tests/a11y/` |
 
-Polices : Lexend et JetBrains Mono, licence SIL OFL (textes dans `assets/fonts/`).
+## Licence
+
+[MIT](LICENSE), sauf les polices Lexend et JetBrains Mono, sous licence SIL OFL (textes dans `assets/fonts/`).
