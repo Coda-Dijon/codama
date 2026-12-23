@@ -82,7 +82,7 @@ describe('kata hors catalogue', () => {
 describe('déclaration de groupe', () => {
   const body = (list: string, day = '09/09/2026') => `### Kata pratiqué\n\nPricing\n\n### Participant·es\n\n${list}\n\n### Date du kata\n\n${day}\n\n### Animé par\n\n_No response_`;
   const valid = { action: 'labeled', label: LABELS.validated, role: 'admin' };
-  it('ouverte par un formateur : un résumé, sans notifier personne', async () => {
+  it('ouverte par un·e jardinier·e : un résumé, sans notifier personne', async () => {
     const { log } = await run({ action: 'opened', role: 'admin', full: true, known: ['bob'], ghosts: ['zoo'], body: body('bob\nzoe\nzoo') });
     expect(log.slice(0, 2)).toEqual(['titre Pricing, en groupe', `+${LABELS.group}`]);
     expect(log[2]).toContain('09/09/2026, 3 personne(s) : `bob`, `zoe`, `zoo`');

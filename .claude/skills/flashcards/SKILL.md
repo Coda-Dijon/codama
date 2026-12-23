@@ -1,6 +1,6 @@
 ---
 name: flashcards
-description: Rédige un paquet de flashcards Codama à partir du README d'un kata de coda-katas. À utiliser quand le formateur demande « génère les flashcards de <kata> », « crée un paquet pour <kata> » ou « quels katas n'ont pas de cartes ? ».
+description: Rédige un paquet de flashcards Codama à partir du README d'un kata de coda-katas. À utiliser quand un·e jardinier·e (qui organise les katas) demande « génère les flashcards de <kata> », « crée un paquet pour <kata> » ou « quels katas n'ont pas de cartes ? ».
 ---
 
 # Générer un paquet de flashcards
@@ -9,7 +9,7 @@ description: Rédige un paquet de flashcards Codama à partir du README d'un kat
 2. **Lis son README**, en local dans `coda-katas` si le dépôt est cloné, sinon sur `https://raw.githubusercontent.com/Coda-Dijon/coda-katas/main/<dossier>/README.md`. N'invente aucune règle absente de l'énoncé.
 3. **Écris** `data/flashcards/<identifiant>.md`, 12 cartes au maximum. Mieux vaut 4 bonnes cartes que 12 cartes liées à l'énoncé. Modèle : `data/flashcards/gilded-rose.md`.
 4. **Vérifie** : `npm run build:demo` échoue avec le fichier et la ligne si le format est cassé.
-5. **Rends la main.** Montre le paquet au formateur et demande-lui de le relire. Ne commite pas sans son accord.
+5. **Rends la main.** Montre le paquet à la personne qui l'a demandé et demande-lui de le relire. Ne commite pas sans son accord.
 
 ## Format
 

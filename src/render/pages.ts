@@ -87,7 +87,8 @@ ${(recent.length ? recent : all).slice(0, 3).map(({ p, g }) => `<div class="stac
 const HOW_TO: [string, string, string][] = [
   ['motif-baby-steps', 'Viens', 'Une heure, le midi, quand tu peux. Une absence ne coûte rien.'],
   ['motif-basics', 'Pratique', "40 minutes de kata, souvent à deux. Pas besoin de le terminer."],
-  ['motif-algorithmique', 'Déclare', 'Remplis le formulaire GitHub. Le formateur valide, ton arbre pousse.'],
+  ['motif-algorithmique', 'Déclare', 'Remplis le formulaire GitHub. Un·e jardinier·e valide, ton arbre pousse.'],
+  ['kodama-jeune-plant', 'Grandis', "Ton kodama, l'esprit de ton arbre, évolue avec toi : de la graine à l'arbre ancien, en 8 niveaux."],
 ];
 
 export function forestPage(ctx: SiteContext): string {
@@ -102,7 +103,7 @@ export function forestPage(ctx: SiteContext): string {
 ${filter ? `<div class="seg" role="group" aria-label="Filtrer la forêt" data-filter><button type="button" data-forest="actifs" aria-pressed="true">Actifs</button><button type="button" data-forest="tous" aria-pressed="false">Toute la forêt</button></div>` : ''}</div>
 ${cards ? `<ul class="forest">${cards}</ul>` : `<p class="card">La forêt attend sa première graine. <a href="${esc(REQUEST_URL)}">Déclare ton premier kata</a> pour planter la tienne.</p>`}</section>
 <div class="row">${together(ctx)}${learned(ctx)}</div>
-<section class="card stack" aria-labelledby="jouer"><h2 id="jouer" style="font-size:24px">Comment jouer</h2><ol class="plain steps">${HOW_TO.map(([s, t, d]) => `<li>${sprite(s, 64)}<div><h3>${t}</h3><p>${d}</p></div></li>`).join('')}</ol><a class="tap" href="${BASE}regles/">Toutes les règles, et ce qui est public</a></section>`;
+<section class="card stack" aria-labelledby="jouer"><h2 id="jouer" style="font-size:24px">Comment jouer</h2><ol class="plain steps">${HOW_TO.map(([s, t, d]) => `<li>${sprite(s, 64)}<div><h3>${t}</h3><p>${d}</p></div></li>`).join('')}</ol><a class="tap" href="${BASE}regles/">Toutes les règles, en images</a></section>`;
 }
 
 /* ---------- Mon arbre ---------- */
@@ -159,7 +160,7 @@ function requestsCard(ctx: SiteContext, requests: KataRequest[]): string {
   const item = (r: KataRequest) => {
     const title = esc(kataOf(ctx, r.kataId).title);
     return r.status === 'to-review'
-      ? `<li><b>${title}, à revoir</b><p class="mut" style="font-size:15px">Le formateur t'a laissé un retour. Corrige, puis réponds « corrigé ».</p><a class="tap" style="font-size:15px" href="${esc(r.issueUrl)}">Lire le retour</a></li>`
+      ? `<li><b>${title}, à revoir</b><p class="mut" style="font-size:15px">Un·e jardinier·e t'a laissé un retour. Corrige, puis réponds « corrigé ».</p><a class="tap" style="font-size:15px" href="${esc(r.issueUrl)}">Lire le retour</a></li>`
       : `<li><b>${title}, en attente</b><p class="mut" style="font-size:15px">Envoyée le ${shortDate(r.date)}. <a href="${esc(r.issueUrl)}">Voir la demande</a></p></li>`;
   };
   const sorted = [...requests.filter((r) => r.status === 'to-review'), ...requests.filter((r) => r.status === 'pending')];
@@ -351,7 +352,5 @@ const homeless = (ctx: SiteContext) => [...(ctx.forest.length ? [] : ['sql', 'av
 export const mePage = (ctx: SiteContext) => `<h1>Quel est ton arbre ?</h1><p class="lead">Ton choix est retenu sur cet appareil, et nulle part ailleurs.</p>
 ${ctx.forest.length ? `<ul class="people">${ctx.forest.map((p) => `<li><button type="button" data-me="${esc(p.key)}">${esc(p.name)}</button></li>`).join('')}</ul>` : ''}
 <section class="card stack" style="align-items:flex-start">${homeless(ctx).map(cachette).join('')}<h2>Pas encore d'arbre ?</h2><p>Ta première déclaration validée plante ta graine. Il te faut seulement un compte GitHub.</p><a class="btn" href="${esc(REQUEST_URL)}">Déclarer mon premier kata</a></section>`;
-
-export const rulesPage = (markdown: string) => `<article class="card prose">${cachette('baby-steps')}${md(markdown)}</article>`;
 
 export const notFoundPage = () => `<section class="card stack" style="align-items:center;text-align:center;padding:60px 24px">${cachette('http')}${sprite('kodama-graine', 84)}<h1>Ce sentier ne mène nulle part</h1><p>La page n'existe pas, ou plus.</p><a class="btn" href="${BASE}">Retour à la forêt</a></section>`;

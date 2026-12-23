@@ -47,7 +47,7 @@ export function grow(requests: KataRequest[], katas: Kata[]): Growth[] {
   for (const r of sorted) {
     const twin = growth.find((g) => g.date === r.date && g.kataId === r.kataId && same(g.part, r.part));
     if (twin) {
-      // Déclaré par le formateur pour le groupe et par la personne : sa phrase, son code et son binôme sont gardés.
+      // Déclaré par un·e jardinier·e pour le groupe et par la personne : sa phrase, son code et son binôme sont gardés.
       twin.learned ??= r.learned;
       twin.codeUrl ??= r.codeUrl;
       twin.partners = [...new Set([...twin.partners, ...r.partners])];

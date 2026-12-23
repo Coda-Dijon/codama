@@ -78,7 +78,7 @@ export function page(o: PageOptions): string {
 <main id="contenu">
 ${o.body}
 </main>
-<footer><div><a href="${BASE}regles/">Comment jouer</a><a href="${BASE}regles/#ce-qui-est-public">Ce qui est public</a><a href="${KATAS_REPO_URL}">coda-katas</a><a href="${REPO_URL}">Code du site</a></div>${ecoBadge(o.ecoindex)}</footer>`);
+<footer><div><a href="${BASE}regles/">Comment jouer</a><a href="${KATAS_REPO_URL}">coda-katas</a><a href="${REPO_URL}">Code du site</a></div>${ecoBadge(o.ecoindex)}</footer>`);
   return `<!doctype html>
 <html lang="fr" data-theme="couchant">
 <head>

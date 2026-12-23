@@ -20,7 +20,7 @@ export const LABELS = {
   first: '🌱 première demande',
   hidden: '🔮 badge caché',
   host: '🎤 animer',
-  /** Posé par le bot, seulement si un formateur a ouvert l'issue : sans lui, la liste des personnes est ignorée. */
+  /** Posé par le bot, seulement si un·e jardinier·e a ouvert l'issue : sans lui, la liste des personnes est ignorée. */
   group: '👥 groupe',
 } as const;
 
@@ -34,7 +34,7 @@ export const FIELDS = {
   hosted: 'As-tu animé ce kata ?',
   learned: "Qu'est-ce que j'ai principalement appris ?",
   code: 'Lien vers ton code',
-  // Formulaire du formateur, pour tout un groupe.
+  // Formulaire des jardinier·es, pour tout un groupe.
   group: 'Participant·es',
   day: 'Date du kata',
   hosts: 'Animé par',

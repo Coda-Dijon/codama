@@ -53,7 +53,7 @@ body:
   - type: textarea
     id: message
     attributes:
-      label: "Un mot pour le formateur"
+      label: "Un mot pour les jardinier·es"
       description: "Facultatif : à deux, avec une contrainte, à une date précise…"
     validations:
       required: false

@@ -56,7 +56,7 @@ const forms: Record<string, string> = {
       field('input', 'code', FIELDS.code, { description: q('Un dépôt ou un gist public. Une fois ta déclaration validée, le lien s\'affiche dans ton carnet.'), placeholder: q('https://github.com/mon-login/mon-kata') }, true),
     ].join(''),
   'groupe.yml':
-    head('Kata du midi (formateur)', 'Une seule déclaration pour tout un groupe. Réservé au formateur.', 'Kata du midi', [LABELS.pending]) +
+    head('Kata du midi (jardinier·es)', 'Une seule déclaration pour tout un groupe. Réservé aux jardinier·es.', 'Kata du midi', [LABELS.pending]) +
     [
       `  - type: markdown
     attributes:
@@ -73,7 +73,7 @@ const forms: Record<string, string> = {
     [
       field('dropdown', 'kata', 'Kata à animer', { options: options(katas.map((k) => k.title)) }, true),
       field('input', 'date', 'Midis possibles', { placeholder: q('Les jeudis de février') }, true),
-      field('textarea', 'message', 'Un mot pour le formateur', { description: q('Facultatif : à deux, avec une contrainte, à une date précise…') }),
+      field('textarea', 'message', 'Un mot pour les jardinier·es', { description: q('Facultatif : à deux, avec une contrainte, à une date précise…') }),
     ].join(''),
   'config.yml': 'blank_issues_enabled: true\n',
 };

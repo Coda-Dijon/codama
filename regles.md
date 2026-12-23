@@ -1,53 +1,68 @@
 # Comment jouer
 
+Un **kata** est un petit exercice de code que l'on refait pour progresser, comme un geste d'art martial. Ici, chaque kata que tu pratiques fait pousser ton arbre. Rien n'est noté, et aucune feuille ne tombe.
+
+## Trois gestes, et ton arbre pousse
+
 1. **Viens.** Une heure, le midi, quand tu peux. Une absence ne coûte rien.
 2. **Pratique.** 40 minutes sur un kata, souvent à deux. Il n'a pas besoin d'être terminé.
-3. **Déclare.** Remplis le formulaire GitHub. Le formateur valide, et ton arbre pousse. Il peut aussi déclarer un kata du midi pour tout le groupe : tu n'as alors rien à faire.
+3. **Déclare.** Remplis le formulaire GitHub, avec le lien vers ton code. Un·e jardinier·e valide, et ton arbre pousse.
 
-Le lien vers ton code est obligatoire. Une fois ta déclaration validée, il s'affiche dans ton carnet.
+Les **jardinier·es** sont les personnes qui organisent les katas du midi et prennent soin de la forêt. Si l'une d'elles déclare le kata pour tout le groupe, tu n'as rien à faire. Sinon, il te faut seulement un compte GitHub : ta première déclaration validée vaut inscription.
 
-Ton kata n'est pas dans la liste ? Choisis « Autre kata (hors catalogue) », puis donne son nom et sa catégorie : il compte comme les autres.
-
-Il te faut seulement un compte GitHub. Ta première déclaration validée vaut inscription. Rien n'est noté : aucun lien avec une note ou un bulletin.
-
-## Ce qui pousse
+## Ce qui pousse sur ton arbre
 
 | Élément | Quand |
 |---|---|
-| **Feuille** | Un kata, un épisode ou une étape travaillé pour la première fois |
-| **Fleur** | Un kata refait un autre jour |
-| **Fruit** | Un kata que tu as animé pour les autres. Indique-le dans le formulaire |
+| **Une feuille** | Tu travailles un kata, un épisode ou une étape pour la première fois. |
+| **Une fleur** | Tu refais un kata un autre jour. |
+| **Un fruit** | Tu animes un kata pour les autres. |
 
 Chaque déclaration donne un seul élément, le plus élevé des trois. Au midi ou en dehors, tout compte. Un même kata ne compte qu'une fois par jour.
 
-## Les degrés d'une branche
+## Les trois degrés d'une branche
 
-| Degré | Condition |
+Ton arbre a 8 branches, une par thématique : Baby Steps, SQL, Refactoring… Ton premier kata dans une thématique ouvre sa branche. Elle monte ensuite de degré, et sa plaque passe du bois à la laque rouge, puis à l'or.
+
+| Degré | Comment l'atteindre |
 |---|---|
-| **Découvrir** | 1 kata dans la thématique |
-| **Pratiquer** | 3 katas dans la thématique, dont au moins 1 fleur |
-| **Transmettre** | Pratiquer atteint, et au moins 1 fruit dans la thématique |
+| **Découvrir** | Fais 1 kata de la branche. Par exemple Pricing. |
+| **Pratiquer** | Fais 3 katas de la branche, dont 1 refait un autre jour. Par exemple Pricing, Prime numbers, puis Pricing à nouveau la semaine suivante. |
+| **Transmettre** | Atteins Pratiquer, et anime 1 kata de la branche pour les autres. |
 
-## Les niveaux du kodama
+## Transmettre : comment animer un kata ?
 
-| Niveau | Condition |
+Animer, c'est présenter un kata aux autres, puis les aider pendant qu'ils le pratiquent. Tu n'as pas besoin de tout savoir, et tu peux le faire à deux.
+
+1. **Choisis.** Sur la page de ton arbre, ouvre le détail d'une branche, puis « Proposer d'animer un kata de cette branche ». C'est possible dès le degré Découvrir.
+2. **Propose.** Indique le kata et les midis qui te vont dans le formulaire, puis fixe la date avec un·e jardinier·e.
+3. **Anime.** Le jour venu, présente le kata, et passe voir les autres pendant qu'ils codent.
+4. **Déclare.** Déclare ce kata en répondant « Oui » à « As-tu animé ce kata ? ». Une fois validé, il donne un fruit.
+
+Tu as animé avant d'atteindre Pratiquer ? Ton fruit est gardé : la branche passera à Transmettre dès que les autres conditions seront remplies.
+
+## Ton kodama et ses 8 niveaux
+
+Au Japon, un **kodama** est l'esprit d'un arbre. Le tien vit au pied de ton arbre et grandit avec lui : plus tu ouvres de branches et plus elles montent de degré, plus il évolue. Il ne recule jamais, même après une longue pause.
+
+| Niveau | Ce qui le débloque |
 |---|---|
-| **1. Graine** | Inscription |
-| **2. Pousse** | Premier kata |
-| **3. Jeune plant** | Deuxième kata |
-| **4. Arbuste** | 3 branches ouvertes |
-| **5. Arbuste en fleur** | Niveau Arbuste, et 1 branche au degré Pratiquer |
-| **6. Arbre** | 3 branches au degré Pratiquer |
-| **7. Grand arbre** | Niveau Arbre, et 1 branche au degré Transmettre |
-| **8. Arbre ancien** | 3 branches au degré Transmettre |
+| **1. Graine** | Inscris-toi. |
+| **2. Pousse** | Fais ton premier kata. |
+| **3. Jeune plant** | Fais un deuxième kata. |
+| **4. Arbuste** | Ouvre 3 branches. |
+| **5. Arbuste en fleur** | 1 branche au degré Pratiquer, et 3 ouvertes. |
+| **6. Arbre** | 3 branches au degré Pratiquer. |
+| **7. Grand arbre** | 1 branche au degré Transmettre, et 3 à Pratiquer. |
+| **8. Arbre ancien** | 3 branches au degré Transmettre. |
 
-## Si le formateur demande une correction
+## Si ton kata n'est pas dans la liste
 
-Ta demande passe « à revoir ». Lis son retour sur GitHub, corrige, puis réponds simplement « corrigé » : elle repart en attente.
+Choisis « Autre kata (hors catalogue) », puis donne son nom et sa catégorie : il compte comme les autres.
 
-## Proposer d'animer
+## Si on te demande une correction
 
-Dès qu'une branche est ouverte, tu peux proposer d'animer l'un de ses katas, depuis le détail de la branche sur ta page.
+Ta déclaration passe « à revoir ». Lis le retour des jardinier·es sur GitHub, corrige, puis réponds simplement « corrigé » : elle repart en attente.
 
 ## Montrer ton arbre sur GitHub
 
@@ -57,7 +72,7 @@ En bas de ta page « Mes badges », copie le code du badge et colle-le dans le R
 
 Le site et le dépôt GitHub sont publics, sans connexion. Sont visibles de tous :
 
-- ton login GitHub, et ton prénom si le formateur l'a ajouté ;
+- ton login GitHub, et ton prénom si un·e jardinier·e l'a ajouté ;
 - ton arbre, tes badges et ton carnet ;
 - ton binôme, ta phrase, et le code ou les liens que tu donnes.
 
@@ -65,11 +80,11 @@ Tes réponses aux flashcards, ton thème, le choix de ton arbre et tes petites d
 
 ## Retirer tes données
 
-Demande-le au formateur, de vive voix ou par message, sans avoir à te justifier. Il retire alors :
+Demande-le à un·e jardinier·e, de vive voix ou par message, sans avoir à te justifier. Sont alors retirés :
 
 1. ton entrée dans la liste des participant·es ;
-2. toutes tes issues, supprimées définitivement ;
+2. toutes tes issues, définitivement ;
 3. ta page, tes badges, ton carnet et l'image du badge pour ton profil, qui disparaissent à la mise à jour suivante du site ;
 4. ton login dans les déclarations où tu étais binôme, et dans celles faites pour un groupe.
 
-L'historique Git du dépôt peut garder une trace de ton login dans l'ancienne liste. Dis-le au formateur si tu veux qu'elle soit effacée aussi.
+L'historique Git du dépôt peut garder une trace de ton login dans l'ancienne liste. Dis-le aussi si tu veux qu'elle soit effacée.

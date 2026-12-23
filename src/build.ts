@@ -5,10 +5,11 @@ import { fetchEcoindex } from './ecoindex.ts';
 import { fetchIssues } from './github.ts';
 import { page, type PageOptions } from './render/layout.ts';
 import {
-  badgesPage, flashcardsPage, forestPage, kataPage, katasPage, mePage, notebookPage, notFoundPage, rulesPage, treePage, type SiteContext,
+  badgesPage, flashcardsPage, forestPage, kataPage, katasPage, mePage, notebookPage, notFoundPage, treePage, type SiteContext,
 } from './render/pages.ts';
 import { animalsFile, cachettes } from './render/jeu.ts';
 import { BADGE_COLORS, badgeFile, profileBadge } from './render/profile-badge.ts';
+import { rulesPage } from './render/regles.ts';
 import { classifyIssues, computePeople, enroll } from './rules.ts';
 import { parisDay } from './text.ts';
 
@@ -46,7 +47,7 @@ html({ path: '', title: 'La forêt', description: PITCH, nav: 'foret', body: for
 html({ path: 'katas/', title: 'Les katas', description: `${ctx.katas.length} katas rangés en ${ctx.branches.length} branches.`, nav: 'katas', scripts: ['katas.js'], body: katasPage(ctx) });
 html({ path: 'flashcards/', title: 'Flashcards', description: 'Toutes les cartes des katas, rangées par thématique, pour réviser sans pression.', nav: 'flashcards', scripts: ['cartes.js'], body: flashcardsPage(ctx) });
 html({ path: 'moi/', title: 'Mon arbre', description: 'Retrouve ton arbre depuis cet appareil.', nav: 'none', body: mePage(ctx) });
-html({ path: 'regles/', title: 'Comment jouer', description: 'Ce qui pousse, les degrés, les badges, ce qui est public et comment le retirer.', nav: 'none', body: rulesPage(readFileSync('regles.md', 'utf8')) });
+html({ path: 'regles/', title: 'Comment jouer', description: 'Ce qui pousse, les degrés d\'une branche, les 8 niveaux du kodama, ce qui est public et comment le retirer.', nav: 'none', body: rulesPage(readFileSync('regles.md', 'utf8')) });
 html({ path: '404.html', title: 'Page introuvable', description: 'Page introuvable', nav: 'none', body: notFoundPage() });
 for (const kata of ctx.katas) {
   const deck = ctx.decks.some((d) => d.kataId === kata.id);

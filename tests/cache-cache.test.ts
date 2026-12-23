@@ -1,7 +1,9 @@
+import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { fetchIssues } from '../src/github.ts';
 import { animalsFile, cachettes } from '../src/render/jeu.ts';
-import { badgesPage, flashcardsPage, forestPage, kataPage, katasPage, mePage, notebookPage, notFoundPage, rulesPage, treePage } from '../src/render/pages.ts';
+import { badgesPage, flashcardsPage, forestPage, kataPage, katasPage, mePage, notebookPage, notFoundPage, treePage } from '../src/render/pages.ts';
+import { rulesPage } from '../src/render/regles.ts';
 import { classifyIssues, computePeople, enroll } from '../src/rules.ts';
 import { data } from './helpers.ts';
 
@@ -12,7 +14,7 @@ const empty = { ...data, outside, people: [], forest: [], today: '2027-01-14' };
 const ids = data.branches.map((b) => b.id).sort();
 const spots = (...pages: string[]) => pages.flatMap((html) => [...html.matchAll(/data-cachette="([^"]+)"/g)].map((m) => m[1]!)).sort();
 const shared = (ctx: typeof demo) => [
-  rulesPage('# Règles'), flashcardsPage(ctx), forestPage(ctx), katasPage(ctx), notFoundPage(), mePage(ctx), ...ctx.katas.map((k) => kataPage(ctx, k)),
+  rulesPage(readFileSync('regles.md', 'utf8')), flashcardsPage(ctx), forestPage(ctx), katasPage(ctx), notFoundPage(), mePage(ctx), ...ctx.katas.map((k) => kataPage(ctx, k)),
 ];
 
 it('chaque branche a une cachette, un indice et une réplique, et aucune en trop', () => {

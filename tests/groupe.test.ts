@@ -11,7 +11,7 @@ const midi = (f: Parameters<typeof issue>[1], over = {}) => issue('2026-10-02', 
 const grown = (people: ReturnType<typeof play>['people']) => Object.fromEntries(people.map((p) => [p.key, p.growth.map((g) => `${g.date} ${g.kind}`)]));
 
 describe('une déclaration pour tout un groupe', () => {
-  it('fait pousser chaque arbre de la liste, à la date du kata, et pas celui du formateur', () =>
+  it('fait pousser chaque arbre de la liste, à la date du kata, et pas celui de l\'auteur·e', () =>
     expect(grown(play([midi({ group: 'Alice\n@bob\n- carl\nALICE', day: '1/10/2026' })]).people)).toEqual({ alice: ['2026-10-01 leaf'], bob: ['2026-10-01 leaf'], carl: ['2026-10-01 leaf'] }));
   it("sans date : le jour de l'issue ; la personne qui a animé reçoit un fruit, même absente de la liste", () =>
     expect(grown(play([midi({ group: 'alice', hosts: 'bob' })]).people)).toEqual({ alice: ['2026-10-02 leaf'], bob: ['2026-10-02 fruit'] }));

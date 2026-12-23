@@ -1,6 +1,6 @@
 # Fichier généré par `npm run gen:issue-form` depuis le catalogue : ne pas modifier à la main.
-name: "Kata du midi (formateur)"
-description: "Une seule déclaration pour tout un groupe. Réservé au formateur."
+name: "Kata du midi (jardinier·es)"
+description: "Une seule déclaration pour tout un groupe. Réservé aux jardinier·es."
 title: "Kata du midi"
 labels: ["⏳ en attente"]
 body:

@@ -1,5 +1,5 @@
 // Suites des labels posés sur les déclarations, exécutées par actions/github-script (voir site.yml).
-// Le formateur reste la seule source de vérité : ce script ne valide jamais rien tout seul.
+// Les jardinier·es restent la seule source de vérité : ce script ne valide jamais rien tout seul.
 const LABELS = { pending: '⏳ en attente', validated: '✅ validé', toReview: '🔁 à revoir', first: '🌱 première demande', hidden: '🔮 badge caché', group: '👥 groupe' };
 const TRAINER_ROLES = ['admin', 'maintain', 'write', 'triage'];
 const OTHER_KATA = 'Autre kata (hors catalogue)';
@@ -77,7 +77,7 @@ module.exports = async ({ github, context, core, wait = (ms) => new Promise((r) 
   const isKnown = (list, login = author) => list.some((p) => p.login.toLowerCase() === login.toLowerCase());
   const names = (list) => list.map((l) => `\`${l}\``).join(', '); // pas de @ : personne n'est notifié
 
-  // Une liste de personnes ne compte que dans l'issue d'un formateur : l'auteur peut toujours modifier son texte.
+  // Une liste de personnes ne compte que dans l'issue d'un·e jardinier·e : l'auteur peut toujours modifier son texte.
   const hasGroup = issue.body.includes('### Participant·es');
   const isGroup = hasGroup && (labels().includes(LABELS.group) || (await isTrainer(author)));
   const group = isGroup ? readGroup(issue.body, issue.created_at) : undefined;
@@ -130,11 +130,11 @@ module.exports = async ({ github, context, core, wait = (ms) => new Promise((r) 
       ].filter(Boolean).join('\n\n'));
       return;
     }
-    if (hasGroup) await comment('👥 Ce formulaire est réservé au formateur : cette déclaration ne compte que pour toi.');
-    if (problems.length) await comment(`⚠️ Il manque une information : ${problems.join(' ; ')}. Modifie ta déclaration, puis le formateur pourra la valider.`);
+    if (hasGroup) await comment('👥 Ce formulaire est réservé aux jardinier·es : cette déclaration ne compte que pour toi.');
+    if (problems.length) await comment(`⚠️ Il manque une information : ${problems.join(' ; ')}. Modifie ta déclaration, puis un·e jardinier·e pourra la valider.`);
     if (!isKnown(list)) {
       await addLabel(LABELS.first);
-      await comment(`🌱 Bienvenue @${author} ! C'est ta première demande : dès que le formateur la valide, ta graine est plantée et tu rejoins la forêt.`);
+      await comment(`🌱 Bienvenue @${author} ! C'est ta première demande : dès qu'un·e jardinier·e la valide, ta graine est plantée et tu rejoins la forêt.`);
     }
     return;
   }
@@ -143,10 +143,10 @@ module.exports = async ({ github, context, core, wait = (ms) => new Promise((r) 
     const label = context.payload.label.name;
     if (![LABELS.validated, LABELS.toReview, LABELS.hidden].includes(label)) return;
 
-    // SE-09 : seul le formateur (droit Triage ou plus) peut valider, renvoyer ou accorder un badge caché.
+    // SE-09 : seul·es les jardinier·es (droit Triage ou plus) peuvent valider, renvoyer ou accorder un badge caché.
     if (!(await isTrainer(sender))) {
       await removeLabel(label);
-      await comment(`⛔ Seul le formateur peut poser le label « ${label} ».`);
+      await comment(`⛔ Seul·es les jardinier·es peuvent poser le label « ${label} ».`);
       return;
     }
     // SE-05 : valider.
@@ -174,7 +174,7 @@ module.exports = async ({ github, context, core, wait = (ms) => new Promise((r) 
     // SE-08 : demander une correction.
     if (label === LABELS.toReview) {
       await removeLabel(LABELS.pending);
-      await comment(`🔁 @${author}, le formateur te propose une correction (son message est juste au-dessus). Corrige, puis réponds simplement « corrigé ».`);
+      await comment(`🔁 @${author}, un·e jardinier·e te propose une correction (son message est juste au-dessus). Corrige, puis réponds simplement « corrigé ».`);
     }
     return;
   }
