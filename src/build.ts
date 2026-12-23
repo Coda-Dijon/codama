@@ -10,6 +10,7 @@ import {
 import { animalsFile, cachettes } from './render/jeu.ts';
 import { BADGE_COLORS, badgeFile, profileBadge } from './render/profile-badge.ts';
 import { rulesPage } from './render/regles.ts';
+import { visitScript, visitStyles } from './render/visite.ts';
 import { classifyIssues, computePeople, enroll } from './rules.ts';
 import { parisDay } from './text.ts';
 
@@ -42,6 +43,8 @@ cpSync('assets', join(OUT, 'assets'), { recursive: true });
 write('.nojekyll', '');
 write('assets/jeu/animaux.svg', animalsFile(ctx.branches));
 write('assets/jeu/cachettes.json', JSON.stringify(cachettes));
+write('assets/visite/visite.js', visitScript());
+write('assets/visite/visite.css', visitStyles());
 
 html({ path: '', title: 'La forêt', description: PITCH, nav: 'foret', body: forestPage(ctx) });
 html({ path: 'katas/', title: 'Les katas', description: `${ctx.katas.length} katas rangés en ${ctx.branches.length} branches.`, nav: 'katas', scripts: ['katas.js'], body: katasPage(ctx) });

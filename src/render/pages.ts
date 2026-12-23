@@ -98,7 +98,7 @@ export function forestPage(ctx: SiteContext): string {
   const cards = ctx.forest
     .map((p) => `<li${filter && resting.includes(p) ? ' data-resting' : ''}><a href="${personUrl(p)}">${kodamaCard(p.tree.stage)}<span class="who"><b>${esc(p.name)}</b><span>${STAGE[p.tree.stage]}</span></span></a></li>`)
     .join('');
-  return `<div class="row"><section class="hero"><h1>Chaque midi, la forêt pousse</h1><p class="lead">Viens pratiquer une heure, déclare ton kata, regarde ton arbre grandir. Rien n'est noté, et aucune feuille ne tombe.</p></section>${declareCard()}</div>
+  return `<div class="row"><section class="hero"><h1>Chaque midi, la forêt pousse</h1><p class="lead">Viens pratiquer une heure, déclare ton kata, regarde ton arbre grandir. Rien n'est noté, et aucune feuille ne tombe.</p><button type="button" class="btn2" style="align-self:flex-start" data-visite hidden>Faire la visite guidée</button></section>${declareCard()}</div>
 <section class="stack" aria-labelledby="foret"><div class="between" style="align-items:center"><h2 id="foret" style="font-size:28px">Une seule forêt</h2>
 ${filter ? `<div class="seg" role="group" aria-label="Filtrer la forêt" data-filter><button type="button" data-forest="actifs" aria-pressed="true">Actifs</button><button type="button" data-forest="tous" aria-pressed="false">Toute la forêt</button></div>` : ''}</div>
 ${cards ? `<ul class="forest">${cards}</ul>` : `<p class="card">La forêt attend sa première graine. <a href="${esc(REQUEST_URL)}">Déclare ton premier kata</a> pour planter la tienne.</p>`}</section>

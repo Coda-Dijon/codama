@@ -110,6 +110,7 @@ L'historique Git garde l'ancienne liste ; le réécrire si la personne le demand
 | `src/render/` | Pages, arbres et pixel art (SVG) |
 | `assets/` | CSS, polices, JavaScript du navigateur |
 | `data/` | Participants, métadonnées, flashcards, dessins |
+| `data/visite.json` | Les étapes de la visite guidée de l'accueil (driver.js) |
 | `scripts/triage.cjs` | Le bot, lancé par `.github/workflows/site.yml` |
 | `tests/` | Tests et données fictives (`npm run gen:fixtures`), accessibilité dans `tests/a11y/` |
 

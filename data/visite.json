@@ -1,0 +1,11 @@
+[
+  {"kodama": "graine", "titre": "Bienvenue dans Codama", "texte": "Un kata est un petit exercice de code que l'on refait pour progresser. À Coda, on en pratique ensemble le midi. Ici, chaque kata fait pousser ton arbre : tu vois ce que tu as appris, à ton rythme, et rien n'est noté."},
+  {"cible": ".next", "kodama": "pousse", "titre": "Comment ça marche ?", "texte": "Pratique un kata, au midi ou en dehors. Déclare-le avec ce bouton : il te faut seulement un compte GitHub. Un·e jardinier·e valide, et ton arbre pousse."},
+  {"cible": ".forest li:not([data-resting])", "kodama": "jeune-plant", "titre": "La forêt", "texte": "Un arbre par personne. Clique sur celui de quelqu'un pour le visiter et voir quels katas l'ont fait grandir."},
+  {"cible": "nav [data-mine=\"\"]", "kodama": "arbuste", "titre": "Mon arbre", "texte": "Ton arbre a 8 branches, une par thématique. Il y pousse une feuille par kata pratiqué, une fleur quand tu le refais, un fruit quand tu l'animes. À son pied, ton kodama évolue en 8 niveaux."},
+  {"cible": "nav [data-mine=\"badges/\"]", "kodama": "arbuste-en-fleur", "titre": "Mes badges", "texte": "Des plaques à gagner quand tes branches montent de degré, et des porte-bonheur quand tu pratiques avec les autres."},
+  {"cible": "nav [data-mine=\"carnet/\"]", "kodama": "arbre", "titre": "Mon carnet", "texte": "Tous tes katas, du plus récent au plus ancien : ce que tu as appris, ton code, et les moments où ton kodama a évolué."},
+  {"cible": "nav a[href$=\"katas/\"]", "kodama": "grand-arbre", "titre": "Les katas", "texte": "Tout le catalogue, rangé par thématique. Chaque kata a sa page, avec un lien vers son énoncé."},
+  {"cible": "nav a[href$=\"flashcards/\"]", "kodama": "arbre-ancien", "titre": "Flashcards", "texte": "Des questions et leurs réponses, pour retenir ce que les katas t'ont appris. Quelques minutes suffisent."},
+  {"cible": "[aria-labelledby=jouer]", "titre": "À toi de jouer", "texte": "L'essentiel est résumé ici, et toutes les règles sont expliquées en images. Tu peux relancer la visite quand tu veux, en haut de cette page."}
+]

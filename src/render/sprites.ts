@@ -105,6 +105,12 @@ export function sprite(id: string, width: number, label?: string, className = ''
   return `<svg class="px${className ? ` ${className}` : ''}" viewBox="${viewBox}" ${a11y} style="width:${width}px"><use href="#${id}"/></svg>`;
 }
 
+/** Un dessin complet, sans renvoi vers la feuille de la page : pour ce qui se charge après elle. */
+export function drawing(id: string, width: number): string {
+  const { viewBox, body } = cached(id);
+  return `<svg class="px" viewBox="${viewBox}" aria-hidden="true" style="width:${width}px"><g shape-rendering="crispEdges">${body}</g></svg>`;
+}
+
 const cache = new Map<string, Symbol>();
 const cached = (id: string) => {
   if (!cache.has(id)) cache.set(id, resolve(id));

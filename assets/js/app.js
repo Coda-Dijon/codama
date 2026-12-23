@@ -91,6 +91,27 @@
     });
   });
 
+  // La visite guidée ne se charge qu'au premier clic.
+  all('[data-visite]').forEach(function (b) {
+    var asked = false;
+    function add(tag, values, next) {
+      var el = document.createElement(tag);
+      Object.keys(values).forEach(function (k) { el[k] = values[k]; });
+      el.onload = next;
+      el.onerror = function () { asked = false; };
+      document.head.appendChild(el);
+    }
+    b.hidden = false;
+    b.addEventListener('click', function () {
+      if (window.codamaVisite) return window.codamaVisite(b);
+      if (asked) return;
+      asked = true;
+      add('link', { rel: 'stylesheet', href: base + 'assets/visite/visite.css' }, function () {
+        add('script', { src: base + 'assets/visite/visite.js' }, function () { window.codamaVisite(b); });
+      });
+    });
+  });
+
   // Un vieux code dort ici. Le reste n'est chargé que si on le trouve, ou si la partie est en cours.
   var CODE = 'arrowup arrowup arrowdown arrowdown arrowleft arrowright arrowleft arrowright b a', typed = [], taps = [], game;
   function script(name, code) {
