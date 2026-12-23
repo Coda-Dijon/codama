@@ -1,6 +1,6 @@
 import { CHARMS, DEGREES } from '../badges.ts';
 import { BASE, hostUrl, kataUrl, KATAS_REPO_URL, REQUEST_URL } from '../config.ts';
-import { milestones, treeOf } from '../rules.ts';
+import { isActive, milestones, treeOf } from '../rules.ts';
 import { esc, listFr, plural, shortDate } from '../text.ts';
 import type { Branch, BranchState, Card, Deck, Degree, EarnedBadge, Growth, GrowthKind, Kata, KataRequest, Person, Stage } from '../types.ts';
 import { cachette } from './jeu.ts';
@@ -91,13 +91,15 @@ const HOW_TO: [string, string, string][] = [
 ];
 
 export function forestPage(ctx: SiteContext): string {
-  const promos = [...new Set(ctx.forest.map((p) => p.participant.promo))].sort();
+  // Le filtre n'existe que s'il sert : sans personne d'active, ou sans personne à cacher, toute la forêt se montre.
+  const resting = ctx.forest.filter((p) => !isActive(p, ctx.today));
+  const filter = resting.length > 0 && resting.length < ctx.forest.length;
   const cards = ctx.forest
-    .map((p) => `<li data-promo="${esc(p.participant.promo)}"><a href="${personUrl(p)}">${kodamaCard(p.tree.stage)}<span class="who"><b>${esc(p.name)}</b><span>${esc(p.participant.promo)}, ${STAGE[p.tree.stage]}</span></span></a></li>`)
+    .map((p) => `<li${filter && resting.includes(p) ? ' data-resting' : ''}><a href="${personUrl(p)}">${kodamaCard(p.tree.stage)}<span class="who"><b>${esc(p.name)}</b><span>${STAGE[p.tree.stage]}</span></span></a></li>`)
     .join('');
   return `<div class="row"><section class="hero"><h1>Chaque midi, la forêt pousse</h1><p class="lead">Viens pratiquer une heure, déclare ton kata, regarde ton arbre grandir. Rien n'est noté, et aucune feuille ne tombe.</p></section>${declareCard()}</div>
-<section class="stack" aria-labelledby="foret"><div class="between" style="align-items:center"><h2 id="foret" style="font-size:28px">Toutes les promos, une seule forêt</h2>
-${promos.length > 1 ? `<div class="seg" role="group" aria-label="Filtrer par promo" data-filter><button type="button" data-promo-pick="" aria-pressed="true">Toutes</button>${promos.map((p) => `<button type="button" data-promo-pick="${esc(p)}" aria-pressed="false">${esc(p)}</button>`).join('')}</div>` : ''}</div>
+<section class="stack" aria-labelledby="foret"><div class="between" style="align-items:center"><h2 id="foret" style="font-size:28px">Une seule forêt</h2>
+${filter ? `<div class="seg" role="group" aria-label="Filtrer la forêt" data-filter><button type="button" data-forest="actifs" aria-pressed="true">Actifs</button><button type="button" data-forest="tous" aria-pressed="false">Toute la forêt</button></div>` : ''}</div>
 ${cards ? `<ul class="forest">${cards}</ul>` : `<p class="card">La forêt attend sa première graine. <a href="${esc(REQUEST_URL)}">Déclare ton premier kata</a> pour planter la tienne.</p>`}</section>
 <div class="row">${together(ctx)}${learned(ctx)}</div>
 <section class="card stack" aria-labelledby="jouer"><h2 id="jouer" style="font-size:24px">Comment jouer</h2><ol class="plain steps">${HOW_TO.map(([s, t, d]) => `<li>${sprite(s, 64)}<div><h3>${t}</h3><p>${d}</p></div></li>`).join('')}</ol><a class="tap" href="${BASE}regles/">Toutes les règles, et ce qui est public</a></section>`;
@@ -243,7 +245,7 @@ export function badgesPage(ctx: SiteContext, p: Person): string {
     return `<div class="badge${mine ? '' : ' locked'}">${sprite(`charm-cache${mine ? '' : '-locked'}`, 88)}<b>${found ? esc(h.name) : '???'}</b>${found ? `<small>${esc(k.title)} : ${esc(h.condition)}</small>` : ''}${mine ? when(mine) : ''}</div>`;
   });
   return `${personBar(p)}
-<div class="between"><div class="stack" style="gap:10px"><h1>Tes badges</h1><p class="lead">${p.tree.emas.length} ema sur ${ctx.branches.length * 3}, ${charms} porte-bonheur sur ${CHARMS.length}. Les plaques passent du bois à la laque rouge, puis à l'or quand tu transmets.</p></div><a class="btn" href="${esc(REQUEST_URL)}">Demander un badge</a></div>
+<div class="between"><div class="stack" style="gap:10px"><h1>Tes badges</h1><p class="lead">${p.tree.emas.length} ema sur ${ctx.branches.length * 3}, ${charms} porte-bonheur sur ${CHARMS.length}. Les plaques passent du bois à la laque rouge, puis à l'or quand tu transmets.</p></div><a class="btn" href="${esc(REQUEST_URL)}">Déclarer un kata</a></div>
 <section class="stack"><h2>Les ema, une par degré de branche</h2><p class="mut">Découvrir : un kata. Pratiquer : trois katas, dont un refait un autre jour. Transmettre : animer un kata, une fois Pratiquer atteint.</p><div class="emas">${emas.join('')}</div></section>
 <section class="card stack" style="gap:20px">${cachette('avance')}<h2>Les omamori, porte-bonheur du dojo</h2><div class="charms">${omamori.join('')}</div></section>
 <section class="soft stack" style="gap:20px"><h2>Cachés dans les katas</h2><div class="charms">${hidden.join('')}</div></section>
@@ -347,7 +349,7 @@ ${cardReader(NO_PRESSURE, topics.map(({ branch: b, cards }) => `<noscript data-t
 const homeless = (ctx: SiteContext) => [...(ctx.forest.length ? [] : ['sql', 'avance']), ...(ctx.katas.some((k) => k.id === HUNT) ? [] : ['refactoring'])];
 
 export const mePage = (ctx: SiteContext) => `<h1>Quel est ton arbre ?</h1><p class="lead">Ton choix est retenu sur cet appareil, et nulle part ailleurs.</p>
-${ctx.forest.length ? `<ul class="people">${ctx.forest.map((p) => `<li><button type="button" data-me="${esc(p.key)}">${esc(p.name)} <span class="small" style="font-weight:400">${esc(p.participant.promo)}</span></button></li>`).join('')}</ul>` : ''}
+${ctx.forest.length ? `<ul class="people">${ctx.forest.map((p) => `<li><button type="button" data-me="${esc(p.key)}">${esc(p.name)}</button></li>`).join('')}</ul>` : ''}
 <section class="card stack" style="align-items:flex-start">${homeless(ctx).map(cachette).join('')}<h2>Pas encore d'arbre ?</h2><p>Ta première déclaration validée plante ta graine. Il te faut seulement un compte GitHub.</p><a class="btn" href="${esc(REQUEST_URL)}">Déclarer mon premier kata</a></section>`;
 
 export const rulesPage = (markdown: string) => `<article class="card prose">${cachette('baby-steps')}${md(markdown)}</article>`;

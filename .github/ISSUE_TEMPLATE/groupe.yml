@@ -6,7 +6,7 @@ labels: ["⏳ en attente"]
 body:
   - type: markdown
     attributes:
-      value: "👀 **Cette déclaration est publique**, et inscrit les nouvelles personnes. Préviens-les d'abord : leur login, leur promo et leurs katas seront visibles de tous. Envoie, relis le résumé du bot, puis pose ✅."
+      value: "👀 **Cette déclaration est publique**, et inscrit les nouvelles personnes. Préviens-les d'abord : leur login et leurs katas seront visibles de tous. Envoie, relis le résumé du bot, puis pose ✅."
   - type: dropdown
     id: kata
     attributes:
@@ -101,18 +101,5 @@ body:
     attributes:
       label: "Animé par"
       description: "Login de l'étudiant·e qui a animé, s'il y en a un·e : ce kata lui donne un fruit."
-    validations:
-      required: false
-  - type: dropdown
-    id: promo
-    attributes:
-      label: "Promo des nouvelles personnes"
-      description: "Pour les personnes qui ne sont pas encore dans la forêt."
-      options:
-        - "B1"
-        - "B2"
-        - "B3"
-        - "M1"
-        - "M2"
     validations:
       required: false

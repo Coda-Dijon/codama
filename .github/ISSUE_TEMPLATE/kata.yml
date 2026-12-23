@@ -112,16 +112,3 @@ body:
       placeholder: "https://github.com/mon-login/mon-kata"
     validations:
       required: true
-  - type: dropdown
-    id: promo
-    attributes:
-      label: "Ta promo"
-      description: "Seulement si c'est ta première déclaration : elle vaut inscription."
-      options:
-        - "B1"
-        - "B2"
-        - "B3"
-        - "M1"
-        - "M2"
-    validations:
-      required: false

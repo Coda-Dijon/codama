@@ -38,7 +38,6 @@ export interface Kata extends KataMeta {
 export interface Participant {
   login: string;
   name?: string;
-  promo: string;
   active: boolean;
   since?: string;
 }
@@ -77,7 +76,6 @@ export interface KataRequest {
   partners: string[];
   learned?: string;
   codeUrl?: string;
-  promo?: string;
   hidden: boolean;
   /** La personne a animé ce kata pour les autres. */
   hosted: boolean;

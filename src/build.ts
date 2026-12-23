@@ -71,7 +71,6 @@ write('data.json', JSON.stringify({
   katas: [...ctx.katas, ...ctx.outside].map(({ id, branchId, title, url, outside }) => ({ id, branchId, title, url: url || undefined, outside })),
   people: ctx.forest.map((p) => ({
     login: p.participant.login,
-    promo: p.participant.promo,
     stage: p.tree.stage,
     growth: p.growth.map((g) => ({ n: g.n, date: g.date, kata: g.kataId, part: g.part, kind: g.kind })),
     badges: [...p.tree.emas, ...p.charms, ...p.hidden],

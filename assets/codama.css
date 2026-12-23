@@ -91,6 +91,8 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
 .forest .px{width:100%}
 .who{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 8px;padding:10px 14px 14px;overflow-wrap:anywhere}
 .who span{font-size:14px}
+/* data-js est posé par le script d'en-tête : sans JavaScript, tous les arbres restent visibles et le filtre disparaît. */
+[data-js] .forest:not(.tous) [data-resting],:root:not([data-js]) [data-filter]{display:none}
 .half{flex:1 1 380px}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px}
 .steps li{display:flex;gap:16px;align-items:flex-start}

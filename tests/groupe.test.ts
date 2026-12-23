@@ -15,9 +15,9 @@ describe('une déclaration pour tout un groupe', () => {
     expect(grown(play([midi({ group: 'Alice\n@bob\n- carl\nALICE', day: '1/10/2026' })]).people)).toEqual({ alice: ['2026-10-01 leaf'], bob: ['2026-10-01 leaf'], carl: ['2026-10-01 leaf'] }));
   it("sans date : le jour de l'issue ; la personne qui a animé reçoit un fruit, même absente de la liste", () =>
     expect(grown(play([midi({ group: 'alice', hosts: 'bob' })]).people)).toEqual({ alice: ['2026-10-02 leaf'], bob: ['2026-10-02 fruit'] }));
-  it('inscrit les nouvelles personnes avec la promo du formulaire, sans toucher aux autres', () => {
-    const { people } = play([midi({ group: 'alice\nbob', newcomers: 'B3' })], [{ login: 'Alice', name: 'Alice', promo: 'B1', active: true }]);
-    expect(people.map((p) => [p.name, p.participant.promo])).toEqual([['Alice', 'B1'], ['bob', 'B3']]);
+  it('inscrit les nouvelles personnes sans toucher aux autres', () => {
+    const { people } = play([midi({ group: 'alice\nbob' })], [{ login: 'Alice', name: 'Alice', active: true }]);
+    expect(people.map((p) => p.name)).toEqual(['Alice', 'bob']);
   });
   it('sans le label du bot, la liste est ignorée : un étudiant ne peut pas déclarer pour les autres', () =>
     expect(grown(play([midi({ group: 'bob\ncarl', hosts: 'alice' }, { author: 'Alice', labels: [LABELS.validated] })]).people)).toEqual({ alice: ['2026-10-02 leaf'] }));
@@ -33,6 +33,13 @@ describe('une déclaration pour tout un groupe', () => {
   });
 });
 
+it('une ancienne issue garde sa promo : elle est ignorée, sans déborder sur le champ voisin', () => {
+  const old = (i: ReturnType<typeof issue>, title: string) => ({ ...i, body: `${i.body}\n\n### ${title}\n\nB3` });
+  const { people } = play([old(midi({ group: 'alice', hosts: 'bob' }), 'Promo des nouvelles personnes'), old(issue('2026-10-09', { kata: 'Bowling', code: 'github.com/a/b' }), 'Ta promo')]);
+  expect(people.map((p) => p.key)).toEqual(['alice', 'bob']);
+  expect(people[0]!.growth[1]!.codeUrl).toBe('https://github.com/a/b');
+});
+
 describe('le bot et le site lisent la même chose', () => {
   it.each(['alice\nBob', '@alice, bob;carl', '- alice\n* bob\n\n', 'zoé dupont\nalice', 'alice\nAlice', '', '-x-\r\nalice'])('liste %j', (list) =>
     expect(readGroup(`### ${FIELDS.group}\n\n${list}`, '2026-10-02T12:00:00Z').people.map((p: string) => p.toLowerCase())).toEqual(readLogins(list.replace(/\r/g, ''))));
@@ -43,7 +50,7 @@ describe('le bot et le site lisent la même chose', () => {
   it('mêmes titres de champs que le formulaire', () => {
     const form = readFileSync('.github/ISSUE_TEMPLATE/groupe.yml', 'utf8');
     const bot = readFileSync('scripts/triage.cjs', 'utf8');
-    for (const name of [FIELDS.group, FIELDS.day, FIELDS.hosts, FIELDS.newcomers]) {
+    for (const name of [FIELDS.group, FIELDS.day, FIELDS.hosts]) {
       expect(form).toContain(`label: "${name}"`);
       expect(bot).toContain(name);
     }

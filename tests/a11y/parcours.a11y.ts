@@ -104,11 +104,20 @@ test('Mon arbre retenu : visite d\'un autre arbre et catalogue personnel', async
   await expectAccessible(page, 'Catalogue personnel');
 });
 
-test('Le filtre par promo et le thème se choisissent au clavier (RGAA 7.3)', async ({ page }) => {
+test('Le filtre de la forêt et le thème se choisissent au clavier (RGAA 7.3)', async ({ page }) => {
   await page.goto('/');
-  const promo = page.locator('[data-promo-pick]').nth(1);
-  await promo.press('Enter');
-  await expect(promo).toHaveAttribute('aria-pressed', 'true');
+  const trees = page.locator('.forest li');
+  const total = await trees.count();
+  const active = await page.locator('.forest li:not([data-resting])').count();
+  expect(active).toBeLessThan(total);
+  await expect(page.locator('.forest li:visible')).toHaveCount(active);
+  const everyone = page.getByRole('button', { name: 'Toute la forêt' });
+  await everyone.press('Enter');
+  await expect(everyone).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.forest li:visible')).toHaveCount(total);
+  await page.getByRole('button', { name: 'Actifs' }).press('Enter');
+  await expect(everyone).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('.forest li:visible')).toHaveCount(active);
   const themes = page.getByRole('combobox', { name: 'Thème', exact: true });
   await expect(themes).toHaveValue('couchant');
   await themes.focus();
@@ -222,4 +231,13 @@ test('RGAA 3.2, 3.3 : le texte et le focus se détachent des décors de l\'arbre
     expect(ratios.text.filter(([, r]) => r < 4.5), `Texte de l'arbre, ${theme}`).toEqual([]);
     expect(ratios.focus.filter(([, r]) => r < 3), `Contour du focus, ${theme}`).toEqual([]);
   }
+});
+
+test('Sans JavaScript, toute la forêt se voit, sans filtre inutile', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, baseURL: baseURL! });
+  const page = await context.newPage();
+  await page.goto('/');
+  await expect(page.locator('[data-filter]')).toBeHidden();
+  await expect(page.locator('.forest [data-resting]').first()).toBeVisible();
+  await context.close();
 });

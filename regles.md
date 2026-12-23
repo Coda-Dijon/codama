@@ -57,7 +57,7 @@ En bas de ta page « Mes badges », copie le code du badge et colle-le dans le R
 
 Le site et le dépôt GitHub sont publics, sans connexion. Sont visibles de tous :
 
-- ton login GitHub, ton prénom si le formateur l'a ajouté, et ta promo ;
+- ton login GitHub, et ton prénom si le formateur l'a ajouté ;
 - ton arbre, tes badges et ton carnet ;
 - ton binôme, ta phrase, et le code ou les liens que tu donnes.
 

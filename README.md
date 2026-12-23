@@ -60,14 +60,14 @@ Donner le rôle **Triage** (ou plus) aux personnes qui valident, et à elles seu
 | Accorder un badge caché | Poser **🔮 badge caché** en plus de ✅ |
 | Annuler une validation | Retirer ✅ de l'issue |
 | Refuser | Fermer l'issue sans ✅ |
-| Inscrire quelqu'un, ajouter un prénom, changer une promo | Modifier `data/participants.json` |
-| Sortir quelqu'un de la forêt | `"active": false` : sa page et son historique restent |
+| Inscrire quelqu'un, ajouter un prénom | Modifier `data/participants.json` |
+| Sortir quelqu'un de la forêt | `"active": false` : sa page et son historique restent. Inutile pour un départ : après 4 mois sans kata, la personne quitte d'elle-même la vue « Actifs » |
 
 Le site se reconstruit à chaque action, et chaque nuit.
 
 ### Une déclaration pour tout un groupe
 
-Les personnes listées n'ont rien à faire : leurs arbres poussent, et les nouvelles sont inscrites avec la promo choisie. **Les prévenir avant**, car tout est public.
+Les personnes listées n'ont rien à faire : leurs arbres poussent, et les nouvelles sont inscrites. **Les prévenir avant**, car tout est public.
 
 - Seule l'issue d'un formateur compte pour un groupe : le bot y pose « 👥 groupe ». Ne pas poser ce label à la main sur l'issue d'un étudiant, qui pourrait ensuite en changer la liste.
 - Retirer ✅ annule le kata pour tout le groupe. 🔮 accorde le badge caché à tout le groupe.

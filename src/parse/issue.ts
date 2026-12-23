@@ -1,8 +1,8 @@
-import { FIELDS, LABELS, OTHER_KATA, PROMOS } from '../config.ts';
+import { FIELDS, LABELS, OTHER_KATA, RETIRED_FIELDS } from '../config.ts';
 import { parisDay, slugify } from '../text.ts';
 import type { Branch, Issue, Kata, KataRequest } from '../types.ts';
 
-const FIELD_NAMES = new Set<string>(Object.values(FIELDS));
+const FIELD_NAMES = new Set<string>([...Object.values(FIELDS), ...RETIRED_FIELDS]);
 
 /** Corps d'une issue de formulaire → { titre du champ : valeur }. Un « ### » dans un bloc de code n'est pas un champ. */
 export function sections(body: string): Record<string, string> {
@@ -85,7 +85,6 @@ export function parseIssue(issue: Issue, context: ParseContext): ParsedIssue {
   const outside = kata.outside && { outside: kata };
 
   const part = oneLine(f[FIELDS.part]);
-  const promo = oneLine(f[FIELDS.promo]);
 
   const request: KataRequest = {
     number: issue.number,
@@ -97,7 +96,6 @@ export function parseIssue(issue: Issue, context: ParseContext): ParsedIssue {
       .filter((p) => p !== issue.author.toLowerCase()),
     learned: oneLine(f[FIELDS.learned]),
     codeUrl: httpUrl(f[FIELDS.code]),
-    promo: PROMOS.find((p) => p === promo),
     hosted: f[FIELDS.hosted] === 'Oui',
     hidden: issue.labels.includes(LABELS.hidden),
     status:
@@ -110,9 +108,8 @@ export function parseIssue(issue: Issue, context: ParseContext): ParsedIssue {
   const people = [...new Set([...readLogins(f[FIELDS.group]), ...hosts])];
   const day = f[FIELDS.day] ? readDay(f[FIELDS.day]!, request.date) : request.date;
   if (!people.length || !day) return { requests: [], warning: `Issue #${issue.number} ignorée : ${day ? 'aucune personne lisible' : 'date illisible'} dans la déclaration de groupe` };
-  const newcomers = oneLine(f[FIELDS.newcomers]);
   return {
     ...outside,
-    requests: people.map((login) => ({ ...request, login, date: day, partners: [], learned: undefined, codeUrl: undefined, promo: PROMOS.find((p) => p === newcomers), hosted: hosts.includes(login) })),
+    requests: people.map((login) => ({ ...request, login, date: day, partners: [], learned: undefined, codeUrl: undefined, hosted: hosts.includes(login) })),
   };
 }

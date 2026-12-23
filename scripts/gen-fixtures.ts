@@ -7,10 +7,10 @@ type Fields = Partial<Record<keyof typeof FIELDS, string>>;
 interface Fake { login: string; date: string; f: Fields; labels?: string[]; open?: boolean }
 
 const participants = [
-  ['camille', 'Camille', 'B2'], ['noe', 'Noé', 'B1'], ['ines', 'Inès', 'M1'], ['malo', 'Malo', 'B1'], ['jade', 'Jade', 'B3'], ['sacha', 'Sacha', 'B2'],
-  ['lina', 'Lina', 'B1'], ['theo', 'Théo', 'B3'], ['aya', 'Aya', 'M1'], ['hugo', 'Hugo', 'B1'], ['zoe', 'Zoé', 'B2'], ['elias', 'Elias', 'B3'],
-].map(([login, name, promo]) => ({ login, name, promo, active: true, since: '2026-09-07' }));
-participants.push({ login: 'ancien', name: 'Ancien', promo: 'B3', active: false, since: '2025-09-01' });
+  ['camille', 'Camille'], ['noe', 'Noé'], ['ines', 'Inès'], ['malo', 'Malo'], ['jade', 'Jade'], ['sacha', 'Sacha'],
+  ['lina', 'Lina'], ['theo', 'Théo'], ['aya', 'Aya'], ['hugo', 'Hugo'], ['zoe', 'Zoé'], ['elias', 'Elias'],
+].map(([login, name]) => ({ login, name, active: true, since: '2026-09-07' }));
+participants.push({ login: 'ancien', name: 'Ancien', active: false, since: '2025-09-01' });
 
 const KATAS = {
   pricing: 'Pricing', prime: 'Prime numbers', tests: 'Écrire ses premiers tests', buzz: 'CodaBuzz', calc: 'String Calculator', bowling: 'Bowling', avengers: 'Avengers: CDays',
@@ -70,7 +70,7 @@ add('aya', '2026-06-04', KATAS.avengers, { hosted: 'Oui' });
 for (const date of ['2026-11-26', '2027-01-13']) add('sacha', date, OTHER_KATA, { outside: 'Tennis Refactoring', category: 'Refactoring' });
 add('ines', '2026-06-11', OTHER_KATA, { outside: 'Mob programming sur le code du BDE', category: 'Baby Steps' });
 // Une nouvelle personne : sa première demande attend.
-add('nouvelle-tete', d[12]!, KATAS.buzz, { promo: 'B1' }, { open: true, labels: [LABELS.pending, LABELS.first] });
+add('nouvelle-tete', d[12]!, KATAS.buzz, {}, { open: true, labels: [LABELS.pending, LABELS.first] });
 
 function titleOf(id: string): string {
   const byId: Record<string, string> = { pricing: KATAS.pricing, 'unit-tests': KATAS.tests, 'coda-buzz': KATAS.buzz, prime: KATAS.prime, stringcalculator: KATAS.calc, 'algos-avengers': KATAS.avengers, 'wtf-http': KATAS.wtf, 'goat-numeral': KATAS.goat, 'sql-murder-mystery': KATAS.mystery, 'bowling-kata': KATAS.bowling };

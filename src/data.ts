@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { KATAS_README_URL, PROMOS } from './config.ts';
+import { KATAS_README_URL } from './config.ts';
 import { parseCatalogue } from './parse/catalogue.ts';
 import { parseDeck } from './parse/flashcards.ts';
 import type { Branch, Deck, Kata, KataMeta, Participant } from './types.ts';
@@ -34,7 +34,6 @@ export function checkParticipants(participants: Participant[]): string[] {
       errors.push(`participants.json [${i}] : login GitHub valide et active (true ou false) sont obligatoires`);
       return;
     }
-    if (!p.promo) errors.push(`participants.json : « ${p.login} » n'a pas de promo (${PROMOS.join(', ')}…)`);
     const key = p.login.toLowerCase();
     if (seen.has(key)) errors.push(`participants.json : « ${p.login} » apparaît deux fois`);
     seen.add(key);

@@ -39,8 +39,8 @@ describe('validation et vie privée', () => {
     expect(play([issue('2026-09-10', { kata: P }, { labels: [] })]).people).toEqual([]);
     expect(play([issue('2026-09-10', { kata: P }, { state: 'open' })]).people).toEqual([]);
   });
-  it('la première demande validée inscrit, avec sa promo', () =>
-    expect(play([issue('2026-09-10', { kata: P, promo: 'B1' })]).alice.participant).toMatchObject({ login: 'alice', promo: 'B1', active: true }));
+  it('la première demande validée inscrit', () =>
+    expect(play([issue('2026-09-10', { kata: P })]).alice.participant).toMatchObject({ login: 'alice', active: true }));
   it('un badge caché demande le label du formateur', () => {
     const hidden = (labels: string[]) => play([issue('2026-09-10', { kata: 'Goat Numeral' }, { labels })]).alice.hidden.length;
     expect([hidden([LABELS.validated]), hidden([LABELS.validated, LABELS.hidden])]).toEqual([0, 1]);

@@ -25,7 +25,7 @@ export function enroll(participants: Participant[], requests: KataRequest[]): Pa
   for (const r of [...requests].sort(byDate)) {
     if (r.status !== 'validated' || known.has(r.login)) continue;
     known.add(r.login);
-    added.push({ login: r.login, promo: r.promo ?? 'Autre', active: true, since: r.date });
+    added.push({ login: r.login, active: true, since: r.date });
   }
   return [...participants, ...added];
 }
@@ -133,6 +133,14 @@ export function computePeople(participants: Participant[], requests: KataRequest
       };
     })
     .sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+}
+
+/** Active : au moins un kata dans les 4 derniers mois, jour pour jour. Les dates se comparent comme des textes, même un « 30 février ». */
+export function isActive(p: Person, today: string): boolean {
+  const [year, month, day] = today.split('-').map(Number) as [number, number, number];
+  const months = year * 12 + month - 1 - 4;
+  const limit = `${Math.floor(months / 12)}-${String((months % 12) + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  return p.growth.some((g) => g.date >= limit);
 }
 
 /** Étapes de « remonter le temps » : le premier kata, deux étapes, et aujourd'hui. */

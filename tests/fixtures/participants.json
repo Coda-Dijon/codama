@@ -1,15 +1,15 @@
 [
-  {"login":"camille","name":"Camille","promo":"B2","active":true,"since":"2026-09-07"},
-  {"login":"noe","name":"Noé","promo":"B1","active":true,"since":"2026-09-07"},
-  {"login":"ines","name":"Inès","promo":"M1","active":true,"since":"2026-09-07"},
-  {"login":"malo","name":"Malo","promo":"B1","active":true,"since":"2026-09-07"},
-  {"login":"jade","name":"Jade","promo":"B3","active":true,"since":"2026-09-07"},
-  {"login":"sacha","name":"Sacha","promo":"B2","active":true,"since":"2026-09-07"},
-  {"login":"lina","name":"Lina","promo":"B1","active":true,"since":"2026-09-07"},
-  {"login":"theo","name":"Théo","promo":"B3","active":true,"since":"2026-09-07"},
-  {"login":"aya","name":"Aya","promo":"M1","active":true,"since":"2026-09-07"},
-  {"login":"hugo","name":"Hugo","promo":"B1","active":true,"since":"2026-09-07"},
-  {"login":"zoe","name":"Zoé","promo":"B2","active":true,"since":"2026-09-07"},
-  {"login":"elias","name":"Elias","promo":"B3","active":true,"since":"2026-09-07"},
-  {"login":"ancien","name":"Ancien","promo":"B3","active":false,"since":"2025-09-01"}
+  {"login":"camille","name":"Camille","active":true,"since":"2026-09-07"},
+  {"login":"noe","name":"Noé","active":true,"since":"2026-09-07"},
+  {"login":"ines","name":"Inès","active":true,"since":"2026-09-07"},
+  {"login":"malo","name":"Malo","active":true,"since":"2026-09-07"},
+  {"login":"jade","name":"Jade","active":true,"since":"2026-09-07"},
+  {"login":"sacha","name":"Sacha","active":true,"since":"2026-09-07"},
+  {"login":"lina","name":"Lina","active":true,"since":"2026-09-07"},
+  {"login":"theo","name":"Théo","active":true,"since":"2026-09-07"},
+  {"login":"aya","name":"Aya","active":true,"since":"2026-09-07"},
+  {"login":"hugo","name":"Hugo","active":true,"since":"2026-09-07"},
+  {"login":"zoe","name":"Zoé","active":true,"since":"2026-09-07"},
+  {"login":"elias","name":"Elias","active":true,"since":"2026-09-07"},
+  {"login":"ancien","name":"Ancien","active":false,"since":"2025-09-01"}
 ]

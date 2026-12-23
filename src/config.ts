@@ -13,8 +13,6 @@ export const SOCIAL_IMAGE = { path: 'assets/social-preview.png', width: 1280, he
 export const KATAS_REPO_URL = 'https://github.com/Coda-Dijon/coda-katas';
 export const KATAS_README_URL = 'https://raw.githubusercontent.com/Coda-Dijon/coda-katas/main/README.md';
 
-export const PROMOS = ['B1', 'B2', 'B3', 'M1', 'M2'];
-
 export const LABELS = {
   pending: '⏳ en attente',
   validated: '✅ validé',
@@ -36,13 +34,14 @@ export const FIELDS = {
   hosted: 'As-tu animé ce kata ?',
   learned: "Qu'est-ce que j'ai principalement appris ?",
   code: 'Lien vers ton code',
-  promo: 'Ta promo',
   // Formulaire du formateur, pour tout un groupe.
   group: 'Participant·es',
   day: 'Date du kata',
   hosts: 'Animé par',
-  newcomers: 'Promo des nouvelles personnes',
 } as const;
+
+/** Champs retirés des formulaires : les anciennes issues les contiennent encore, et leur réponse ne doit pas déborder sur le champ d'avant. */
+export const RETIRED_FIELDS = ['Ta promo', 'Promo des nouvelles personnes'];
 
 /** Choix de la liste des katas, pour un kata absent de coda-katas : son nom et sa catégorie suivent. */
 export const OTHER_KATA = 'Autre kata (hors catalogue)';

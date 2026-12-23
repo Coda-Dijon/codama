@@ -2,7 +2,6 @@
 // Le formateur reste la seule source de vérité : ce script ne valide jamais rien tout seul.
 const LABELS = { pending: '⏳ en attente', validated: '✅ validé', toReview: '🔁 à revoir', first: '🌱 première demande', hidden: '🔮 badge caché', group: '👥 groupe' };
 const TRAINER_ROLES = ['admin', 'maintain', 'write', 'triage'];
-const PROMOS = ['B1', 'B2', 'B3', 'M1', 'M2'];
 const OTHER_KATA = 'Autre kata (hors catalogue)';
 const CATEGORIES = require('../data/branches.json').map((b) => b.title);
 const FILE = 'data/participants.json';
@@ -92,10 +91,8 @@ module.exports = async ({ github, context, core, wait = (ms) => new Promise((r) 
       const { sha, list } = await readParticipants();
       const added = (group ? group.people : [author]).filter((login) => !isKnown(list, login));
       if (!added.length) return 0;
-      const answer = field(issue.body, group ? 'Promo des nouvelles personnes' : 'Ta promo');
-      const promo = PROMOS.includes(answer) ? answer : 'Autre';
       const since = group ? group.day : issue.created_at.slice(0, 10);
-      const next = [...list, ...added.map((login) => ({ login, promo, active: true, since }))];
+      const next = [...list, ...added.map((login) => ({ login, active: true, since }))];
       try {
         await github.rest.repos.createOrUpdateFileContents({
           owner, repo, path: FILE, sha, message: added.length > 1 ? `Plante ${added.length} graines` : `Plante la graine de ${added[0]}`, content: Buffer.from(serialize(next)).toString('base64'),
@@ -125,10 +122,9 @@ module.exports = async ({ github, context, core, wait = (ms) => new Promise((r) 
       for (const username of fresh) {
         await github.rest.users.getByUsername({ username }).catch((e) => { if (e.status === 404) lost.push(username); });
       }
-      const promo = field(issue.body, 'Promo des nouvelles personnes');
       await comment([
         `👥 Kata du ${group.day.split('-').reverse().join('/')}, ${group.people.length} personne(s) : ${names(group.people)}.`,
-        fresh.length && `🌱 À inscrire en ${PROMOS.includes(promo) ? promo : '« Autre », faute de promo'} : ${names(fresh)}.`,
+        fresh.length && `🌱 À inscrire : ${names(fresh)}.`,
         lost.length && `🔎 Aucun compte GitHub à ce nom, vérifie l'orthographe : ${names(lost)}.`,
         problems.length ? `⚠️ À corriger dans l'issue avant de valider : ${problems.join(' ; ')}.` : 'Tout est bon ? Pose ✅ et tous leurs arbres poussent.',
       ].filter(Boolean).join('\n\n'));

@@ -84,10 +84,10 @@
     themes.addEventListener('change', function () { paint(themes.value); });
   });
 
-  all('[data-promo-pick]').forEach(function (b) {
+  all('[data-forest]').forEach(function (b) {
     b.addEventListener('click', function () {
-      all('[data-promo-pick]').forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
-      all('.forest [data-promo]').forEach(function (li) { li.hidden = Boolean(b.dataset.promoPick) && li.dataset.promo !== b.dataset.promoPick; });
+      all('[data-forest]').forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+      document.querySelector('.forest').classList.toggle('tous', b.dataset.forest === 'tous');
     });
   });
 
