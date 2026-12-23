@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { fetchIssues } from '../src/github.ts';
-import { treePage } from '../src/render/pages.ts';
+import { notebookPage, treePage } from '../src/render/pages.ts';
 import { classifyIssues, computePeople, enroll } from '../src/rules.ts';
 import { data } from './helpers.ts';
 
@@ -20,3 +20,23 @@ it.each([['malo', 1, 'Graine'], ['hugo', 2, 'Pousse'], ['noe', 3, 'Jeune plant']
     // Seuls les niveaux à venir sont estompés.
     expect(steps.map((s) => s.attributes.includes('later'))).toEqual(steps.map((_, i) => i >= level));
   });
+
+const levelsIn = (key: string) => {
+  const html = notebookPage(demo, people.find((p) => p.key === key)!);
+  const entries = [...html.matchAll(/<li>.*?<\/li>/gs)].map((m) => m[0]).reverse(); // du premier kata au dernier
+  return { html, levels: entries.flatMap((e, i) => [...e.matchAll(/<p class="level">.*?#kodama-([\w-]+)".*?<b>Niveau (\d)<\/b>/gs)].map((m) => [i + 1, m[1], +m[2]!])) };
+};
+
+it('le carnet montre chaque évolution, avec son dessin, sur le kata qui l\'a provoquée', () => {
+  expect(levelsIn('malo').levels).toEqual([]);
+  expect(levelsIn('hugo').levels).toEqual([[1, 'pousse', 2]]);
+  expect(levelsIn('noe').levels).toEqual([[1, 'pousse', 2], [2, 'jeune-plant', 3]]);
+});
+it.each(people.map((p) => [p.key, p] as const))('carnet de %s : les niveaux montent, jusqu\'au niveau actuel', (key, p) => {
+  const { html, levels } = levelsIn(key);
+  const numbers = levels.map((l) => l[2] as number);
+  expect(numbers).toEqual([...new Set(numbers)].sort());
+  expect(levels.at(-1)?.[1] ?? 'graine').toBe(p.tree.stage);
+  const folded = levels.filter(([n]) => (n as number) <= p.growth.length - 4).length;
+  expect(html.match(/, dont (\d+) évolutions?<\/summary>/)?.[1]).toBe(folded ? String(folded) : undefined);
+});

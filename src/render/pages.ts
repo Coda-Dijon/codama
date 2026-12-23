@@ -252,25 +252,33 @@ ${profileCard(p)}`;
 
 /* ---------- Mon carnet ---------- */
 
-/** « https://www.github.com/moi/mon-kata/ » → « github.com/moi/mon-kata » : le lien dit où il mène. */
-function codeLink(url: string, label = 'Voir le code'): string {
-  const where = url.replace(/^https?:\/\/(www\.)?/, '').replace(/(\.git)?\/?$/, '');
-  return `<a href="${esc(url)}">${label} : ${esc(where.length > 60 ? `${where.slice(0, 59)}…` : where)}</a>`;
+const codeLink = (url: string, label = 'Mon Code') => `<a href="${esc(url)}">${label}</a>`;
+
+/** Les katas qui ont fait monter le kodama d'un niveau : leur numéro, et le niveau atteint. */
+function levelUps(ctx: SiteContext, p: Person): Map<number, Stage> {
+  const stages = [0, ...p.growth.map((g) => g.n)].map((n) => treeOf(p.growth.slice(0, n), ctx.branches, ctx.katas).stage);
+  return new Map(p.growth.flatMap((g, i) => (stages[i + 1] === stages[i] ? [] : [[g.n, stages[i + 1]!] as const])));
 }
 
-function logEntry(ctx: SiteContext, p: Person, g: Growth): string {
+const levelUp = (s: Stage) =>
+  `<p class="level"><span>${sprite(kodamaId(s), kodamaSize(s).width * 2)}</span><span><b>Niveau ${STAGE_STEPS.findIndex(([x]) => x === s) + 1}</b><br>Ton kodama devient ${s === 'pousse' ? 'une' : 'un'} ${STAGE[s]}.</span></p>`;
+
+function logEntry(ctx: SiteContext, p: Person, g: Growth, reached?: Stage): string {
   const before = g.previous ? p.growth[g.previous - 1] : undefined;
   return `<li>${icon(g.kind, 42)}<div><span class="kata-name">${kataLink(kataOf(ctx, g.kataId))}</span><span class="small mut">${shortDate(g.date)}, ${esc(how(ctx, g))}</span>${g.learned ? `<span>${quote(g.learned)}</span>` : ''}${g.codeUrl ? codeLink(g.codeUrl) : ''}
-${before && g.kind === 'flower' ? `<p class="before"><b>Avant</b>, ${shortDate(before.date)}, ${esc(how(ctx, before))}${before.learned ? ` : ${quote(before.learned)}` : ''}${before.codeUrl ? `<br>${codeLink(before.codeUrl, "Voir le code d'avant")}` : ''}</p>` : ''}</div></li>`;
+${before && g.kind === 'flower' ? `<p class="before"><b>Avant</b>, ${shortDate(before.date)}, ${esc(how(ctx, before))}${before.learned ? ` : ${quote(before.learned)}` : ''}${before.codeUrl ? `<br>${codeLink(before.codeUrl, "Mon Code d'avant")}` : ''}</p>` : ''}${reached ? levelUp(reached) : ''}</div></li>`;
 }
 
 export function notebookPage(ctx: SiteContext, p: Person): string {
-  const entries = [...p.growth].reverse().map((g) => logEntry(ctx, p, g));
+  const levels = levelUps(ctx, p);
+  const recent = [...p.growth].reverse();
+  const entries = recent.map((g) => logEntry(ctx, p, g, levels.get(g.n)));
   const older = entries.slice(4);
+  const folded = recent.slice(4).filter((g) => levels.has(g.n)).length;
   return `${personBar(p)}<h1>Regarde le chemin parcouru</h1>
 <section class="card stack" style="gap:8px">${cachette('sql')}<h2 style="font-size:28px">${p.growth.length > 1 ? `Tes ${p.growth.length} katas pratiqués` : p.growth.length ? 'Ton premier kata' : 'Ton carnet est prêt'}</h2>
 ${entries.length ? `<ul class="log">${entries.slice(0, 4).join('')}</ul>` : `<p>Il se remplira dès que ton premier kata sera validé.</p>`}
-${older.length ? `<details><summary class="btn2">Voir ${older.length > 1 ? `les ${older.length} katas précédents` : 'le kata précédent'}</summary><ul class="log" style="margin-top:8px">${older.join('')}</ul></details>` : ''}</section>`;
+${older.length ? `<details><summary class="btn2">Voir ${older.length > 1 ? `les ${older.length} katas précédents` : 'le kata précédent'}${folded ? `, dont ${plural(folded, 'évolution')}` : ''}</summary><ul class="log" style="margin-top:8px">${older.join('')}</ul></details>` : ''}</section>`;
 }
 
 /* ---------- Les katas ---------- */

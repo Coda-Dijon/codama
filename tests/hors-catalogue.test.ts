@@ -38,8 +38,8 @@ describe('le lien vers le code, dans le carnet', () => {
   const pricing = (date: string, code: string, over = {}) => issue(date, { kata: 'Pricing', code }, over);
   it('chaque kata validé montre le sien, y compris refait', () => {
     const { notebook } = site([pricing('2026-09-10', 'https://github.com/a/un.git'), pricing('2026-09-17', 'github.com/a/deux')]);
-    expect(notebook).toContain('<a href="https://github.com/a/deux">Voir le code : github.com/a/deux</a>');
-    expect(notebook).toContain(`<a href="https://github.com/a/un.git">Voir le code d'avant : github.com/a/un</a>`);
+    expect(notebook).toContain('<a href="https://github.com/a/deux">Mon Code</a>');
+    expect(notebook).toContain(`<a href="https://github.com/a/un.git">Mon Code d'avant</a>`);
   });
   it('rien avant la validation', () => {
     const { notebook } = site([pricing('2026-09-10', 'https://x.fr/ok'), pricing('2026-09-17', 'https://x.fr/attente', { state: 'open', labels: [LABELS.pending] })]);
