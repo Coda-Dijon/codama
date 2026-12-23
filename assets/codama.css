@@ -147,6 +147,8 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
 /* Carnet */
 .log li{display:flex;gap:16px;padding:18px 0;border-top:2px solid var(--bg)}
 .log li>div{display:flex;flex-direction:column;gap:4px;min-width:0;overflow-wrap:anywhere}
+.learned{margin:4px 0;padding-left:14px;border-left:4px solid var(--us)}
+.learned b{font-size:14px}
 .level{display:flex;align-items:center;gap:12px;align-self:flex-start;margin-top:8px;padding:10px 16px 10px 10px;background:var(--soft)}
 .level>:first-child{flex:none;display:flex;justify-content:center;width:60px}
 .before{padding:10px 14px;background:var(--code);font-size:15px}

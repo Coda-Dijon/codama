@@ -38,5 +38,12 @@ it.each(people.map((p) => [p.key, p] as const))('carnet de %s : les niveaux mont
   expect(numbers).toEqual([...new Set(numbers)].sort());
   expect(levels.at(-1)?.[1] ?? 'graine').toBe(p.tree.stage);
   const folded = levels.filter(([n]) => (n as number) <= p.growth.length - 4).length;
-  expect(html.match(/, dont (\d+) évolutions?<\/summary>/)?.[1]).toBe(folded ? String(folded) : undefined);
+  expect(html.match(/, dont (\d+) évolutions?\b.*?<\/summary>/)?.[1]).toBe(folded ? String(folded) : undefined);
+});
+
+it.each(people.map((p) => [p.key, p] as const))('carnet de %s : ce qui a été appris est nommé, seulement là où une réponse existe', (key, p) => {
+  const { html } = levelsIn(key);
+  expect(html.match(/<p class="learned"><b>Ce que j'ai appris<\/b>/g) ?? []).toHaveLength(p.growth.filter((g) => g.learned).length);
+  const lessons = p.growth.slice(0, -4).filter((g) => g.learned).length;
+  expect(html.match(/<summary.*?(\d+) choses? apprises?<\/summary>/)?.[1]).toBe(lessons ? String(lessons) : undefined);
 });

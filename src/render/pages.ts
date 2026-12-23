@@ -273,7 +273,7 @@ const levelUp = (s: Stage) =>
 
 function logEntry(ctx: SiteContext, p: Person, g: Growth, reached?: Stage): string {
   const before = g.previous ? p.growth[g.previous - 1] : undefined;
-  return `<li>${icon(g.kind, 42)}<div><span class="kata-name">${kataLink(kataOf(ctx, g.kataId))}</span><span class="small mut">${shortDate(g.date)}, ${esc(how(ctx, g))}</span>${g.learned ? `<span>${quote(g.learned)}</span>` : ''}${g.codeUrl ? codeLink(g.codeUrl) : ''}
+  return `<li>${icon(g.kind, 42)}<div><span class="kata-name">${kataLink(kataOf(ctx, g.kataId))}</span><span class="small mut">${shortDate(g.date)}, ${esc(how(ctx, g))}</span>${g.learned ? `<p class="learned"><b>Ce que j'ai appris</b><br>${quote(g.learned)}</p>` : ''}${g.codeUrl ? codeLink(g.codeUrl) : ''}
 ${before && g.kind === 'flower' ? `<p class="before"><b>Avant</b>, ${shortDate(before.date)}, ${esc(how(ctx, before))}${before.learned ? ` : ${quote(before.learned)}` : ''}${before.codeUrl ? `<br>${codeLink(before.codeUrl, "Mon Code d'avant")}` : ''}</p>` : ''}${reached ? levelUp(reached) : ''}</div></li>`;
 }
 
@@ -282,11 +282,14 @@ export function notebookPage(ctx: SiteContext, p: Person): string {
   const recent = [...p.growth].reverse();
   const entries = recent.map((g) => logEntry(ctx, p, g, levels.get(g.n)));
   const older = entries.slice(4);
-  const folded = recent.slice(4).filter((g) => levels.has(g.n)).length;
+  const folded = recent.slice(4);
+  const evolutions = folded.filter((g) => levels.has(g.n)).length;
+  const lessons = folded.filter((g) => g.learned).length;
+  const inside = [evolutions && plural(evolutions, 'évolution'), lessons && plural(lessons, 'chose apprise', 'choses apprises')].filter((x) => x !== 0);
   return `${personBar(p)}<h1>Regarde le chemin parcouru</h1>
 <section class="card stack" style="gap:8px">${cachette('sql')}<h2 style="font-size:28px">${p.growth.length > 1 ? `Tes ${p.growth.length} katas pratiqués` : p.growth.length ? 'Ton premier kata' : 'Ton carnet est prêt'}</h2>
 ${entries.length ? `<ul class="log">${entries.slice(0, 4).join('')}</ul>` : `<p>Il se remplira dès que ton premier kata sera validé.</p>`}
-${older.length ? `<details><summary class="btn2">Voir ${older.length > 1 ? `les ${older.length} katas précédents` : 'le kata précédent'}${folded ? `, dont ${plural(folded, 'évolution')}` : ''}</summary><ul class="log" style="margin-top:8px">${older.join('')}</ul></details>` : ''}</section>`;
+${older.length ? `<details><summary class="btn2">Voir ${older.length > 1 ? `les ${older.length} katas précédents` : 'le kata précédent'}${inside.length ? `, dont ${listFr(inside)}` : ''}</summary><ul class="log" style="margin-top:8px">${older.join('')}</ul></details>` : ''}</section>`;
 }
 
 /* ---------- Les katas ---------- */

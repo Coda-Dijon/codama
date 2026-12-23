@@ -54,21 +54,21 @@ add('hugo', d[0]!, KATAS.pricing, { partners: 'camille' });
 for (const [who, idx] of [['lina', [1, 6, 10, 12]], ['sacha', [5, 7, 11, 12]], ['zoe', [0, 1, 2, 4, 8, 12]], ['elias', [1, 5, 7, 8, 10, 12]], ['theo', [0, 1, 2, 6, 9, 11, 12]]] as const)
   for (const i of idx) add(who, d[i]!, titleOf(days[i]!.kata), { ...(who === 'theo' && i === 11 ? { hosted: 'Oui' } : {}), ...(who === 'theo' && i === 12 ? { learned: 'Un commit toutes les deux minutes, et plus jamais peur de revenir en arrière.' } : {}) });
 // Arbres bien fournis : des katas refaits deux mois plus tard, et des katas animés.
-const rich = (login: string, titles: string[], twice: number) => {
-  titles.forEach((t, i) => add(login, `2025-${String(9 + (i % 4)).padStart(2, '0')}-${String(2 + i).padStart(2, '0')}`, t));
+const rich = (login: string, titles: string[], twice: number, lessons: string[] = []) => {
+  titles.forEach((t, i) => add(login, `2025-${String(9 + (i % 4)).padStart(2, '0')}-${String(2 + i).padStart(2, '0')}`, t, lessons[i] ? { learned: lessons[i] } : {}));
   titles.slice(0, twice).forEach((t, i) => add(login, `2026-${String(3 + (i % 3)).padStart(2, '0')}-${String(2 + i).padStart(2, '0')}`, t));
 };
 rich('theo', [KATAS.pricing, KATAS.buzz, KATAS.goat], 3);
 rich('jade', [KATAS.pricing, KATAS.prime, KATAS.buzz, KATAS.calc, KATAS.goat, KATAS.luhn, KATAS.gilded, KATAS.tell], 8);
 rich('aya', [KATAS.manhattan, KATAS.pricing, KATAS.tests, KATAS.loops, KATAS.buzz, KATAS.rover, KATAS.goat, KATAS.doom, KATAS.gilded, KATAS.wtf], 8);
-rich('ines', Object.values(KATAS), 14);
+rich('ines', Object.values(KATAS), 14, ['Un petit pas à la fois, même quand la suite paraît évidente.', 'Les cas limites se cachent dans les arrondis.']);
 rich('ancien', [KATAS.pricing, KATAS.sages, KATAS.zombies], 0);
 add('jade', '2026-05-21', KATAS.buzz, { hosted: 'Oui' });
-add('ines', '2026-05-28', KATAS.goat, { hosted: 'Oui' });
+add('ines', '2026-05-28', KATAS.goat, { hosted: 'Oui', learned: "Expliquer un kata, c'est le refaire une troisième fois." });
 add('aya', '2026-06-04', KATAS.avengers, { hosted: 'Oui' });
 // Des katas hors catalogue, dont un refait.
 for (const date of ['2026-11-26', '2027-01-13']) add('sacha', date, OTHER_KATA, { outside: 'Tennis Refactoring', category: 'Refactoring' });
-add('ines', '2026-06-11', OTHER_KATA, { outside: 'Mob programming sur le code du BDE', category: 'Baby Steps' });
+add('ines', '2026-06-11', OTHER_KATA, { outside: 'Mob programming sur le code du BDE', category: 'Baby Steps', learned: 'À cinq sur un clavier, on se met vite d\'accord sur les noms.' });
 // Une nouvelle personne : sa première demande attend.
 add('nouvelle-tete', d[12]!, KATAS.buzz, {}, { open: true, labels: [LABELS.pending, LABELS.first] });
 
