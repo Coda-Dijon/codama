@@ -1,0 +1,67 @@
+tests/triage.test.ts
+  s_3f2b1d5539f104::t_30196d299fedf9 3,9,12-13,36,46,83,89,97
+src/data.ts
+  s_3f2b1d5539f104::t_30196d299fedf9 3
+tests/groupe.test.ts
+  s_3f2b1d5539f104::t_14d25676c40d29 38,40
+  s_3f2b1d5539f104::t_30196d299fedf9 18-20,36-37,39,41-42,53
+src/render/layout.ts
+  s_3f2b1d5539f104::t_239cf40ebe5637 29
+src/config.ts
+  s_3f2b1d5539f104::t_30196d299fedf9 43-44
+  s_3f2b1d5539f104::t_f4aba67777d4f0 45
+src/rules.ts
+  s_3f2b1d5539f104::t_30196d299fedf9 28,138-143
+  s_3f2b1d5539f104::t_cd49eae9d4de68 144-145
+src/gen-issue-form.ts
+  s_3f2b1d5539f104::t_30196d299fedf9 5,63
+regles.md
+  s_3f2b1d5539f104::t_30196d299fedf9 60
+tests/fixtures/issues.json
+  s_3f2b1d5539f104::t_14d25676c40d29 128
+scripts/triage.cjs
+  s_3f2b1d5539f104::t_30196d299fedf9 95,127
+src/render/pages.ts
+  s_3f2b1d5539f104::t_c83117c0c655dd 248
+  s_3f2b1d5539f104::t_30196d299fedf9 94-96,98,101-102,352
+  s_3f2b1d5539f104::t_14d25676c40d29 3
+assets/codama.css
+  s_3f2b1d5539f104::t_239cf40ebe5637 94-95
+assets/js/app.js
+  s_3f2b1d5539f104::t_30196d299fedf9 87,89-90
+tests/fixtures/participants.json
+  s_3f2b1d5539f104::t_14d25676c40d29 2-14
+src/parse/issue.ts
+  s_3f2b1d5539f104::t_30196d299fedf9 1,5,113
+tests/rules.test.ts
+  s_3f2b1d5539f104::t_30196d299fedf9 42-43
+tests/a11y/parcours.a11y.ts
+  s_3f2b1d5539f104::t_30196d299fedf9 107,109-120,235-242
+  s_3f2b1d5539f104::t_74c763fdcdd297 243
+README.md
+  s_3f2b1d5539f104::t_30196d299fedf9 63-64,70
+tests/profile-badge.test.ts
+  s_3f2b1d5539f104::t_30196d299fedf9 13,20
+tests/foret.test.ts
+  s_3f2b1d5539f104::t_30196d299fedf9 1-32
+scripts/gen-fixtures.ts
+  s_3f2b1d5539f104::t_30196d299fedf9 10-13,73
+.github/ISSUE_TEMPLATE/groupe.yml
+  s_3f2b1d5539f104::t_14d25676c40d29 9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "05f6f86fb3134e44ecc61e0f9a92baee8db023b4",
+  "prompts": {},
+  "sessions": {
+    "s_3f2b1d5539f104": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0c905006-e269-421b-9869-40478d63548a",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Yoan Thirion <yoan.thirion@gmail.com>"
+    }
+  }
+}
