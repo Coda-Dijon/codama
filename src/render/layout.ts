@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { BASE, KATAS_REPO_URL, REPO_URL, SITE_URL, SOCIAL_IMAGE } from '../config.ts';
 import { type Ecoindex, readResult } from '../ecoindex.ts';
 import { esc } from '../text.ts';
@@ -30,13 +32,16 @@ export const THEMES = [
 /** Appliqué avant l'affichage, donc sans flash (UI-02). */
 const THEME_SCRIPT = `(function(){var t,s;try{t=localStorage.getItem('codama:theme');s=localStorage.getItem('codama:secret')}catch(e){}if(['sakura','couchant','nuit'].concat(s?'cartouche':[]).indexOf(t)<0)t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'nuit':'couchant';document.documentElement.dataset.theme=t;document.documentElement.dataset.js=1})()`;
 
-const ALT = "Codama, « C'est en pratiquant qu'on grandit » : de nuit, un grand bonsaï en pixel art, une branche par thématique de katas.";
+const ALT = "Codama, « C'est en pratiquant qu'on grandit » : de nuit, un grand bonsaï en pixel art, une branche et un animal par thématique de katas. À son pied, les 8 niveaux du kodama.";
+
+/** Les réseaux sociaux gardent une image selon son adresse : celle-ci change avec le dessin, et l'aperçu suit. */
+const IMAGE_URL = `${SITE_URL}${SOCIAL_IMAGE.path}?v=${createHash('sha256').update(readFileSync(SOCIAL_IMAGE.path)).digest('hex').slice(0, 8)}`;
 
 const FAVICON = `data:image/svg+xml,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 15' shape-rendering='crispEdges'><path fill='#4d9e3f' d='M2 1h2v1h-2zM5 1h2v1h-2zM8 1h2v1h-2zM1 2h9v1h-9zM2 3h8v1h-8zM3 4h5v1h-5zM5 5h1v1h-1z'/><path fill='#e6ff55' d='M3 6h6v1h-6zM2 7h8v1h-8zM1 8h10v5h-10z'/><path fill='#3a0c22' d='M3 9h1v2h-1zM8 9h1v2h-1zM5 11h2v1h-2zM3 14h1v1h-1zM8 14h1v1h-1z'/><path fill='#b9d62f' d='M1 13h10v1h-10z'/></svg>")}`;
 
 function social(o: PageOptions): string {
   const url = esc(SITE_URL + o.path);
-  const image = esc(SITE_URL + SOCIAL_IMAGE.path);
+  const image = esc(IMAGE_URL);
   const title = esc(o.path === '' ? 'Codama · le dojo des kodama' : `${o.title} · Codama`);
   return `<link rel="canonical" href="${url}">
 <meta property="og:type" content="website">
@@ -46,10 +51,12 @@ function social(o: PageOptions): string {
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${esc(o.description)}">
 <meta property="og:image" content="${image}">
+<meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="${SOCIAL_IMAGE.width}">
 <meta property="og:image:height" content="${SOCIAL_IMAGE.height}">
 <meta property="og:image:alt" content="${esc(ALT)}">
-<meta name="twitter:card" content="summary_large_image">`;
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image:alt" content="${esc(ALT)}">`;
 }
 
 function header(o: PageOptions): string {
