@@ -1,6 +1,6 @@
 # 🌳 Codama, le dojo des kodama
 
-[![Codama, « C'est en pratiquant qu'on grandit » : de nuit, un grand bonsaï en pixel art dont chaque branche est une thématique de katas. Une feuille pour un premier kata, une fleur pour un kata refait, un fruit pour un kata animé, et des badges.](.github/cover.png)](https://coda-dijon.github.io/codama/)
+[![Codama, « C'est en pratiquant qu'on grandit » : de nuit, un grand bonsaï en pixel art dont chaque branche est une thématique de katas, avec son animal. À son pied, les 8 niveaux du kodama, de la graine à l'arbre ancien. Une feuille pour un premier kata, une fleur pour un kata refait, un fruit pour un kata animé, et des badges.](.github/cover.png)](https://coda-dijon.github.io/codama/)
 
 Un arbre par personne, qui pousse à chaque kata du midi à Coda. Rien n'est noté, et aucune feuille ne tombe.
 
