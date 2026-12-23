@@ -4,7 +4,7 @@ import { kataUrl } from '../config.ts';
 import { esc, plural } from '../text.ts';
 import type { BranchState, Degree, GrowthKind, Kata, Stage, Tree } from '../types.ts';
 import { Canvas, smooth } from './pixel.ts';
-import { type Grid, kodamaId, sprites } from './sprites.ts';
+import { type Grid, kodamaId, kodamaSize, sprites } from './sprites.ts';
 
 const BARK = { o: '#8a3a4c', '+': '#b0596a', '#': '#5e1f33' };
 const LEAF = { g: '#8fd12f', d: '#3f8f3a', l: '#d8f552', '-': '#6fb52a', '+': '#b4e44a' };
@@ -389,8 +389,9 @@ export function bigTree(tree: Tree, katas: Kata[], label: string): string {
     c.stamp(166, SOIL - 11, SPROUT, SPROUT_COLORS);
   }
   drawPot(c);
-  const kodama = sprites.kodama[kodamaId(tree.stage).slice('kodama-'.length)]!;
-  kodama.rows.forEach((row, y) => [...row].forEach((ch, x) => ch !== '.' && c.rect(252 + x * 2, 158 + y * 2, 2, 2, kodama.palette[ch]!)));
+  // À droite du pot, les pieds au sol : le plus grand kodama passe sous le nom de la branche basse et à côté de sa dernière étiquette.
+  const size = kodamaSize(tree.stage);
+  const kodama = `x="${313 - size.width * 0.75}" y="${188 - size.height * 1.5}" width="${size.width * 1.5}" height="${size.height * 1.5}"`;
 
   const cards: string[] = [];
   const words: string[] = [];
@@ -410,12 +411,14 @@ export function bigTree(tree: Tree, katas: Kata[], label: string): string {
   }
   // Au-dessus de la cime, la scène a déjà un peu de ciel : le cadre ne grandit que de ce qui manque.
   const sky = Math.max(0, lift - 14, ...drawn.map((b) => (b.animal ? Math.ceil(4 - b.y - b.animal.y) : 0)));
-  return `<svg class="tree" viewBox="0 ${-sky} 340 ${204 + sky}" role="group" aria-label="${esc(label)}"><use href="#bg-scene" width="340" height="204"/><g shape-rendering="crispEdges">${c.toSvg()}</g>${drawn.map(drawAnimal).join('')}<g aria-hidden="true"><g class="tags">${cards.join('')}</g><g class="words">${words.join('')}</g></g><g class="links">${count ? drawn.map((b) => kataLinks(b, tree, titles, outside)).join('') : ''}</g><rect data-kodama="" x="252" y="158" width="24" height="30" fill="none" pointer-events="all"/></svg>`;
+  return `<svg class="tree" viewBox="0 ${-sky} 340 ${204 + sky}" role="group" aria-label="${esc(label)}"><use href="#bg-scene" width="340" height="204"/><g shape-rendering="crispEdges">${c.toSvg()}</g>${drawn.map(drawAnimal).join('')}<use href="#${kodamaId(tree.stage)}" ${kodama}/><g aria-hidden="true"><g class="tags">${cards.join('')}</g><g class="words">${words.join('')}</g></g><g class="links">${count ? drawn.map((b) => kataLinks(b, tree, titles, outside)).join('') : ''}</g><rect data-kodama="" ${kodama} fill="none" pointer-events="all"/></svg>`;
 }
 
-/** Vignette de la forêt : le kodama de la personne, à son stade. */
-export const kodamaCard = (stage: Stage) =>
-  `<svg class="px" viewBox="0 14 60 50" aria-hidden="true"><use href="#bg-card" width="60" height="64"/><use href="#${kodamaId(stage)}" x="18" y="29" width="24" height="30"/></svg>`;
+/** Vignette de la forêt : le kodama de la personne, à son niveau. */
+export const kodamaCard = (stage: Stage) => {
+  const { width, height } = kodamaSize(stage);
+  return `<svg class="px" viewBox="0 14 60 50" aria-hidden="true"><use href="#bg-card" width="60" height="64"/><use href="#${kodamaId(stage)}" x="${30 - width * 0.75}" y="${59 - height * 1.5}" width="${width * 1.5}" height="${height * 1.5}"/></svg>`;
+};
 
 /** Équivalent texte de l'arbre (UI-03). */
 export const describeTree = (name: string, tree: Tree, when: string) =>

@@ -7,7 +7,7 @@ import { cachette } from './jeu.ts';
 import { THEMES } from './layout.ts';
 import { md, mdInline } from './md.ts';
 import { badgeFile, profileMarkdown } from './profile-badge.ts';
-import { kodamaId, sprite } from './sprites.ts';
+import { kodamaId, kodamaSize, sprite } from './sprites.ts';
 import { bigTree, describeTree, kodamaCard } from './tree.ts';
 
 export interface SiteContext {
@@ -57,9 +57,9 @@ function how(ctx: SiteContext, g: Growth): string {
 
 /* ---------- La forêt ---------- */
 
-const declareCard = () => `<section class="card next"><span data-kodama>${sprite('kodama-pousse', 96)}</span><div class="stack"><h2>Tu viens de faire un kata ?</h2><p>Au midi ou en dehors, tout compte.</p><a class="btn" href="${esc(REQUEST_URL)}">Déclarer un kata</a></div></section>`;
+const declareCard = () => `<section class="card next"><span data-kodama>${sprite('kodama-pousse', 72)}</span><div class="stack"><h2>Tu viens de faire un kata ?</h2><p>Au midi ou en dehors, tout compte.</p><a class="btn" href="${esc(REQUEST_URL)}">Déclarer un kata</a></div></section>`;
 
-const STAGE: Record<Stage, string> = { graine: 'graine', pousse: 'pousse', arbuste: 'arbuste', arbre: 'arbre', 'grand-arbre': 'grand arbre' };
+const STAGE: Record<Stage, string> = { 'graine': 'graine', 'pousse': 'pousse', 'jeune-plant': 'jeune plant', 'arbuste': 'arbuste', 'arbuste-en-fleur': 'arbuste en fleur', 'arbre': 'arbre', 'grand-arbre': 'grand arbre', 'arbre-ancien': 'arbre ancien' };
 
 function together(ctx: SiteContext): string {
   const explored = new Set(ctx.people.flatMap((p) => Object.keys(p.tree.katas)));
@@ -105,7 +105,7 @@ ${cards ? `<ul class="forest">${cards}</ul>` : `<p class="card">La forêt attend
 
 /* ---------- Mon arbre ---------- */
 
-const POSSESSIVE: Record<Stage, string> = { graine: 'ta graine', pousse: 'ta pousse', arbuste: 'ton arbuste', arbre: 'ton arbre', 'grand-arbre': 'ton grand arbre' };
+const POSSESSIVE: Record<Stage, string> = { 'graine': 'ta graine', 'pousse': 'ta pousse', 'jeune-plant': 'ton jeune plant', 'arbuste': 'ton arbuste', 'arbuste-en-fleur': 'ton arbuste en fleur', 'arbre': 'ton arbre', 'grand-arbre': 'ton grand arbre', 'arbre-ancien': 'ton arbre ancien' };
 
 function treeTitle(p: Person): string {
   const open = p.tree.branches.filter((b) => b.degree).length;
@@ -119,9 +119,12 @@ function nextStage(p: Person): string {
   const practised = p.tree.branches.filter((b) => b.degree >= 2).length;
   switch (p.tree.stage) {
     case 'graine': return 'Un premier kata, et elle devient une pousse.';
-    case 'pousse': return `Encore ${branches(3 - open)} à ouvrir et elle devient un arbuste.`;
-    case 'arbuste': return `Encore ${branches(3 - practised)} au degré Pratiquer et il devient un arbre.`;
+    case 'pousse': return 'Un deuxième kata, et elle devient un jeune plant.';
+    case 'jeune-plant': return `Encore ${branches(3 - open)} à ouvrir et il devient un arbuste.`;
+    case 'arbuste': return 'Une branche au degré Pratiquer, et il fleurit.';
+    case 'arbuste-en-fleur': return `Encore ${branches(3 - practised)} au degré Pratiquer et il devient un arbre.`;
     case 'arbre': return 'Une branche au degré Transmettre et il devient un grand arbre.';
+    case 'grand-arbre': return `Encore ${branches(3 - p.tree.branches.filter((b) => b.degree === 3).length)} au degré Transmettre et il devient un arbre ancien.`;
     default: return "Il fait de l'ombre à toute la forêt.";
   }
 }
@@ -171,8 +174,13 @@ function nextCard(ctx: SiteContext, p: Person): string {
   return `<section class="card stack"><h2>Prochaine pousse</h2>${target ? `<p class="mut">${close ? `Ta branche ${esc(target.branch.title)} est la plus proche du degré suivant.` : `Et si tu ouvrais la branche ${esc(target.branch.title)} ?`} Par exemple avec ${kataLink(kata!)}.</p>` : ''}${button}</section>`;
 }
 
-const STAGE_STEPS: [Stage, string][] = [['graine', 'Graine'], ['pousse', 'Pousse'], ['arbuste', 'Arbuste'], ['arbre', 'Arbre']];
-const STAGE_ORDER: Stage[] = ['graine', 'pousse', 'arbuste', 'arbre', 'grand-arbre'];
+const STAGE_STEPS: [Stage, string, string][] = [['graine', 'Graine', 'Inscris-toi.'], ['pousse', 'Pousse', 'Fais ton premier kata.'], ['jeune-plant', 'Jeune plant', 'Fais un deuxième kata.'], ['arbuste', 'Arbuste', 'Ouvre 3 branches.'], ['arbuste-en-fleur', 'Arbuste en fleur', '1 branche au degré Pratiquer.'], ['arbre', 'Arbre', '3 branches au degré Pratiquer.'], ['grand-arbre', 'Grand arbre', '1 branche au degré Transmettre.'], ['arbre-ancien', 'Arbre ancien', '3 branches au degré Transmettre.']];
+
+function growthCard(p: Person): string {
+  const at = STAGE_STEPS.findIndex(([s]) => s === p.tree.stage);
+  return `<section class="card stack" aria-labelledby="kodama"><div class="between"><div class="stack tight"><h2 id="kodama">Ton kodama grandit avec toi</h2><p class="mut">Niveau ${at + 1} sur ${STAGE_STEPS.length}. ${nextStage(p)}</p></div><a class="tap" href="${personUrl(p, 'badges/#profil-github')}">L'afficher sur ton profil GitHub</a></div>
+<ol class="plain stages">${STAGE_STEPS.map(([s, name, how], i) => `<li${i > at ? ' class="later"' : i === at ? ' aria-current="step"' : ''}><span class="ground">${sprite(kodamaId(s), kodamaSize(s).width * 4)}</span><b>${name}</b><span>${how}</span></li>`).join('')}</ol></section>`;
+}
 
 /** Bandeau des pages personnelles : retenir son arbre, ou se repérer dans celui de quelqu'un d'autre. */
 const personBar = (p: Person) => `<div class="row" style="gap:4px 24px" data-visitor hidden><span class="tap">Tu visites l'arbre de ${esc(p.name)}</span><a class="tap" href="${personUrl(p)}">Arbre</a><a class="tap" href="${personUrl(p, 'badges/')}">Badges</a><a class="tap" href="${personUrl(p, 'carnet/')}">Carnet</a></div>
@@ -188,16 +196,15 @@ export function treePage(ctx: SiteContext, p: Person): string {
     return { id: `pousse-${n}`, label, now, svg: bigTree(tree, katas, describeTree(p.name, tree, label.toLowerCase())) };
   });
   const shown = Math.max(0, p.tree.branches.findIndex((b) => b.branch.id === p.growth.at(-1)?.branchId));
-  const at = STAGE_ORDER.indexOf(p.tree.stage);
   return `${personBar(p)}
 <div class="between"><div class="stack" style="gap:8px"><h1 style="font-size:clamp(30px,5vw,42px)">${esc(treeTitle(p))}</h1><p class="lead">Aujourd'hui : ${plural(p.tree.practices, 'kata pratiqué', 'katas pratiqués')}, dont ${plural(Object.keys(p.tree.katas).length, 'différent')}. ${nextStage(p)}</p></div>
 ${frames.length > 1 ? `<div class="seg big" role="group" aria-label="Remonter le temps">${frames.map((f) => `<button type="button" data-show="${f.id}" data-group="pousse" aria-pressed="${f.now}">${f.label}</button>`).join('')}</div>` : ''}</div>
 <section class="card stack" style="padding:12px;gap:12px" aria-label="Arbre"><div class="scroll" tabindex="0" role="region" aria-label="Arbre, à faire défiler sur petit écran">${frames.map((f) => `<div id="${f.id}" data-panel="pousse"${f.now ? '' : ' hidden'}>${f.svg}</div>`).join('')}</div>
 <div class="legend"><span>${sprite('icon-leaf', 34)}Kata pratiqué</span><span>${sprite('icon-flower', 34)}Refait</span><span>${sprite('icon-fruit', 34)}Animé</span><span>${sprite('icon-bud', 28)}Kata à explorer</span><span><i class="sq d1"></i><i class="sq d2"></i><i class="sq d3"></i>Découvrir, Pratiquer, Transmettre</span></div></section>
+${growthCard(p)}
 <section class="card stack" style="padding:20px;gap:14px"><h2 style="font-size:24px">Choisis une branche pour voir son détail</h2><div class="picker" role="group" aria-label="Branches">${p.tree.branches.map((b, i) => `<button type="button" data-show="branche-${b.branch.id}" data-group="branche" aria-pressed="${i === shown}">${ema(b.branch, b.degree, 96)}<span>${esc(b.branch.title)}</span></button>`).join('')}</div></section>
 <div class="row" style="align-items:flex-start"><section class="card detail" aria-live="polite">${p.tree.branches.map((b, i) => branchDetail(ctx, p, b, i === shown)).join('')}</section>
 <aside class="side">${requestsCard(ctx, p.requests)}
-<section class="soft stack"><h2>Ton kodama grandit avec toi</h2><ol class="plain stages">${STAGE_STEPS.map(([s, label], i) => `<li${i > at ? ' class="later"' : ''}>${sprite(kodamaId(s), 60)}<span>${label}</span></li>`).join('')}</ol><a class="tap" href="${personUrl(p, 'badges/#profil-github')}">L'afficher sur ton profil GitHub</a></section>
 ${nextCard(ctx, p)}</aside></div>`;
 }
 
@@ -207,7 +214,7 @@ ${nextCard(ctx, p)}</aside></div>`;
 function profileCard(p: Person): string {
   const login = esc(p.participant.login);
   return `<section class="card stack" id="profil-github"><h2>Ton arbre sur ton profil GitHub</h2>
-<div class="row" style="align-items:flex-start"><div class="stack" style="gap:14px"><img data-badge loading="lazy" src="${personUrl(p, badgeFile('couchant'))}" width="340" height="104" alt="Aperçu du badge : ton stade, tes katas et tes branches" style="max-width:100%;height:auto">
+<div class="row" style="align-items:flex-start"><div class="stack" style="gap:14px"><img data-badge loading="lazy" src="${personUrl(p, badgeFile('couchant'))}" width="340" height="104" alt="Aperçu du badge : ton niveau, tes katas et tes branches" style="max-width:100%;height:auto">
 <label class="liste" data-badge-pick hidden><span>Thème du badge</span><select autocomplete="off">${THEMES.map((t) => `<option value="${t.id}">${t.name}</option>`).join('')}</select></label></div>
 <div class="stack" style="flex:1 1 380px;min-width:0"><p>Ce badge suit ta progression tout seul, et mène à ton arbre.</p>
 <ol style="padding-left:24px"><li>Copie ce code.</li><li>Ouvre le README de ton dépôt <strong>${login}/${login}</strong>. Pas encore de dépôt à ton nom ? <a href="https://github.com/new?name=${encodeURIComponent(p.participant.login)}">Crée-le</a>, public et avec un README.</li><li>Colle le code et enregistre.</li></ol>
@@ -291,7 +298,7 @@ function cardReader(heading: string, cards: string, hiding = ''): string {
   return `<div class="stack tight" id="cartes">${heading}</div>
 ${hiding && `<div>${hiding}`}<section class="card deck" data-run><span class="mut" style="font-size:15px;font-weight:600" aria-live="polite" data-position></span>${cards}
 <div class="bar" data-controls hidden><div><button type="button" class="btn2" data-prev>Précédente</button><button type="button" class="btn2" data-mix>Mélanger</button></div><button type="button" class="btn" data-reveal>Voir la réponse</button><div data-rate hidden><button type="button" class="btn2" data-value="review">À revoir</button><button type="button" class="btn" data-value="known">Je savais</button></div></div></section>
-<section class="card deck end" data-end hidden>${sprite('kodama-arbuste', 120)}<h3 tabindex="-1" data-score></h3><div class="row" style="gap:8px;justify-content:center"><button type="button" class="btn" data-redo>Revoir celles-là</button><button type="button" class="btn2" data-restart>Tout reprendre</button></div></section>${hiding && '</div>'}
+<section class="card deck end" data-end hidden>${sprite('kodama-arbuste', 114)}<h3 tabindex="-1" data-score></h3><div class="row" style="gap:8px;justify-content:center"><button type="button" class="btn" data-redo>Revoir celles-là</button><button type="button" class="btn2" data-restart>Tout reprendre</button></div></section>${hiding && '</div>'}
 <p class="small mut">Tes réponses restent dans ce navigateur.</p>`;
 }
 
@@ -337,4 +344,4 @@ ${ctx.forest.length ? `<ul class="people">${ctx.forest.map((p) => `<li><button t
 
 export const rulesPage = (markdown: string) => `<article class="card prose">${cachette('baby-steps')}${md(markdown)}</article>`;
 
-export const notFoundPage = () => `<section class="card stack" style="align-items:center;text-align:center;padding:60px 24px">${cachette('http')}${sprite('kodama-graine', 120)}<h1>Ce sentier ne mène nulle part</h1><p>La page n'existe pas, ou plus.</p><a class="btn" href="${BASE}">Retour à la forêt</a></section>`;
+export const notFoundPage = () => `<section class="card stack" style="align-items:center;text-align:center;padding:60px 24px">${cachette('http')}${sprite('kodama-graine', 84)}<h1>Ce sentier ne mène nulle part</h1><p>La page n'existe pas, ou plus.</p><a class="btn" href="${BASE}">Retour à la forêt</a></section>`;

@@ -28,15 +28,18 @@ Chaque déclaration donne un seul élément, le plus élevé des trois. Au midi 
 | **Pratiquer** | 3 katas dans la thématique, dont au moins 1 fleur |
 | **Transmettre** | Pratiquer atteint, et au moins 1 fruit dans la thématique |
 
-## Les stades de l'arbre
+## Les niveaux du kodama
 
-| Stade | Condition |
+| Niveau | Condition |
 |---|---|
-| **Graine** | Inscription |
-| **Pousse** | Premier kata |
-| **Arbuste** | 3 branches ouvertes |
-| **Arbre** | 3 branches au degré Pratiquer |
-| **Grand arbre** | Stade Arbre, et 1 branche au degré Transmettre |
+| **1. Graine** | Inscription |
+| **2. Pousse** | Premier kata |
+| **3. Jeune plant** | Deuxième kata |
+| **4. Arbuste** | 3 branches ouvertes |
+| **5. Arbuste en fleur** | Niveau Arbuste, et 1 branche au degré Pratiquer |
+| **6. Arbre** | 3 branches au degré Pratiquer |
+| **7. Grand arbre** | Niveau Arbre, et 1 branche au degré Transmettre |
+| **8. Arbre ancien** | 3 branches au degré Transmettre |
 
 ## Si le formateur demande une correction
 

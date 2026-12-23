@@ -75,7 +75,7 @@ Les personnes listées n'ont rien à faire : leurs arbres poussent, et les nouve
 
 ### Le badge de profil GitHub
 
-Chaque personne a une image `/arbre/<login>/badge.svg` (stade, katas, branches), redessinée à chaque construction du site. Le thème se choisit avec le nom du fichier : `badge.svg` (Nuit), `badge-couchant.svg` ou `badge-sakura.svg`. Le code à coller est en bas de sa page « Mes badges ». GitHub garde les images en cache : une progression peut y apparaître avec un peu de retard.
+Chaque personne a une image `/arbre/<login>/badge.svg` (niveau, katas, branches), redessinée à chaque construction du site. Le thème se choisit avec le nom du fichier : `badge.svg` (Nuit), `badge-couchant.svg` ou `badge-sakura.svg`. Le code à coller est en bas de sa page « Mes badges ». GitHub garde les images en cache : une progression peut y apparaître avec un peu de retard.
 
 ### Un kata
 
@@ -106,7 +106,7 @@ L'historique Git garde l'ancienne liste ; le réécrire si la personne le demand
 
 | Dossier | Contenu |
 |---|---|
-| `src/rules.ts` | Les règles du jeu : feuilles, degrés, stades, badges |
+| `src/rules.ts` | Les règles du jeu : feuilles, degrés, niveaux, badges |
 | `src/parse/` | Lecture du catalogue, des issues et des flashcards |
 | `src/render/` | Pages, arbres et pixel art (SVG) |
 | `assets/` | CSS, polices, JavaScript du navigateur |

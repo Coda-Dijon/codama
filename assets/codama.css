@@ -121,10 +121,15 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
 .entry{display:flex;gap:12px}
 .entry>div{display:flex;flex-direction:column;gap:2px;min-width:0;overflow-wrap:anywhere}
 .kata-name{font-size:17px;font-weight:700}
-.stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end;font-size:14px;font-weight:600;text-align:center}
-.stages li{display:flex;flex-direction:column;align-items:center;gap:8px}
+.stages{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));font-size:14px;line-height:1.4;text-align:center}
+.stages li{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 8px 16px}
+.stages b{font-size:16px;line-height:1.2;margin-top:8px}
+.ground{align-self:stretch;display:flex;align-items:flex-end;justify-content:center;height:140px;margin:0 -8px;padding-bottom:8px;background:linear-gradient(var(--s2) 0 116px,var(--fl) 116px)}
+.stages li[aria-current]{background:var(--soft)}
 .stages li.later{color:var(--mut)}
 .stages li.later .px{opacity:.45}
+@media (max-width:1000px){.stages{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 0}}
+@media (max-width:720px){.stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* Badges */
 .emas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px}

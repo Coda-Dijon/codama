@@ -50,7 +50,7 @@ function resolve(id: string): Symbol {
     return name === 'mirror' ? grid(g, '-1 -1 20 18', -1, -1) : grid(g, name === 'bud' ? '0 0 7 7' : '0 0 13 11');
   }
   if (family === 'motif') return grid(sprites.motifs[name]!, '-1 -1 20 18', -5, -1);
-  if (family === 'kodama') return grid(sprites.kodama[name]!, '0 0 12 15');
+  if (family === 'kodama') { const g = sprites.kodama[name]!; return grid(g, `0 0 ${g.rows[0]!.length} ${g.rows.length}`); }
   if (family === 'ema') {
     const [, motif, finish] = name.match(/^(.+)-(wood|red|gold|locked)$/) as unknown as [string, string, keyof SpriteFile['ema']];
     const frame = sprites.ema[finish];
@@ -122,5 +122,5 @@ export function spriteSheet(html: string): string {
   return `<svg width="0" height="0" class="sheet" aria-hidden="true" focusable="false">${ids.map((id) => symbol(id)).join('')}</svg>`;
 }
 
-/** Le kodama n'a que quatre dessins : le grand arbre garde celui de l'arbre. */
-export const kodamaId = (stage: Stage) => `kodama-${stage === 'grand-arbre' ? 'arbre' : stage}`;
+export const kodamaId = (stage: Stage) => `kodama-${stage}`;
+export const kodamaSize = (stage: Stage) => ({ width: sprites.kodama[stage]!.rows[0]!.length, height: sprites.kodama[stage]!.rows.length });

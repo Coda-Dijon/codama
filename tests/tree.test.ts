@@ -110,3 +110,26 @@ it('changer le motif d\'une branche change son animal, et lui seul', () => {
   expect(motifsOf(before)).toEqual(motifs);
   expect(motifsOf(after)).toEqual(data.branches.map((b) => (b.id === 'sql' ? 'grenouille' : b.motif)));
 });
+
+/* ---------- Le kodama, au pied de l'arbre ---------- */
+
+const basics = data.katas.filter((k) => k.branchId === 'basics');
+const others = data.katas.filter((k) => k.branchId !== 'basics');
+const boxesIn = (html: string) =>
+  [...html.matchAll(/<rect x="([-\d.]+)" y="([-\d.]+)" width="([\d.]+)" height="([\d.]+)"/g)].map((m) => m.slice(1).map(Number) as Box);
+const kodamaOf = (svg: string) =>
+  svg.match(/<rect data-kodama="" x="([-\d.]+)" y="([-\d.]+)" width="([\d.]+)" height="([\d.]+)"/)!.slice(1).map(Number) as Box;
+
+describe.each([['presque vide', []], ['complet', others]] as const)('le plus grand kodama, arbre %s', (_, around) => {
+  it.each([1, 2, 3])('%i kata(s) sur Basics : il ne couvre ni étiquette, ni lien, ni nom de branche', (n) => {
+    const done = [...around, ...basics.slice(0, n)];
+    const { tree } = play(done.map((k, i) => issue(new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10), { kata: k.title }))).alice;
+    expect(tree.branches.find((b) => b.branch.id === 'basics')!.done).toHaveLength(n);
+    const svg = draw({ ...tree, stage: 'arbre-ancien' });
+    const links = boxesIn(svg.match(/<g class="links">(.*?)<\/g>/)![1]!);
+    expect(tagsOf(svg)).toHaveLength(done.length);
+    expect(links.length).toBeGreaterThanOrEqual(2 * done.length);
+    const kodama = kodamaOf(svg);
+    expect([...tagsOf(svg), ...links, ...namesOf(svg)].filter((b) => overlap(kodama, b))).toEqual([]);
+  });
+});

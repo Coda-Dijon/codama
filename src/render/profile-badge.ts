@@ -4,9 +4,9 @@ import { SITE_URL } from '../config.ts';
 import { esc, plural } from '../text.ts';
 import type { Degree, Person, Stage } from '../types.ts';
 import { Canvas } from './pixel.ts';
-import { kodamaId, sprites } from './sprites.ts';
+import { kodamaSize, sprites } from './sprites.ts';
 
-const STAGE: Record<Stage, string> = { graine: 'Graine', pousse: 'Pousse', arbuste: 'Arbuste', arbre: 'Arbre', 'grand-arbre': 'Grand arbre' };
+const STAGE: Record<Stage, string> = { 'graine': 'Graine', 'pousse': 'Pousse', 'jeune-plant': 'Jeune plant', 'arbuste': 'Arbuste', 'arbuste-en-fleur': 'Arbuste en fleur', 'arbre': 'Arbre', 'grand-arbre': 'Grand arbre', 'arbre-ancien': 'Arbre ancien' };
 type Lantern = [frame: string, light: string];
 interface Colors {
   back: string; sky: string; ground: string; grass: string; ink: string; soft: string; accent: string;
@@ -41,7 +41,7 @@ export function profileBadge(p: Person, theme = 'nuit'): string {
   const open = branches.filter((b) => b.degree).length;
   const progress = practices ? `${plural(practices, 'kata')}, ${plural(open, 'branche')} sur ${branches.length}` : 'Premier kata à venir';
   const kodama = new Canvas();
-  const grid = sprites.kodama[kodamaId(stage).slice('kodama-'.length)]!;
+  const grid = sprites.kodama[stage]!;
   kodama.stamp(0, 0, grid.rows, tones ? Object.fromEntries(Object.entries(grid.palette).map(([k, color]) => [k, tone(color, tones)])) : grid.palette);
   const lanterns = branches.map(({ degree }, i) => {
     const [frame, light] = colors[degree];
@@ -49,7 +49,7 @@ export function profileBadge(p: Person, theme = 'nuit'): string {
   });
   const label = esc(`Codama, ${p.name} : ${STAGE[stage].toLowerCase()}. ${progress}.`);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE.width}" height="${SIZE.height}" viewBox="0 0 ${SIZE.width} ${SIZE.height}" role="img" aria-label="${label}"><title>${label}</title>
-<g shape-rendering="crispEdges"><path fill="${back}" d="M0 0h340v104h-340z"/><path fill="${sky}" d="M0 0h92v104h-92z"/><path fill="${ground}" d="M0 78h92v26h-92z"/><path fill="${grass}" d="M0 78h92v2h-92z"/><g transform="translate(22 27) scale(4)">${kodama.toSvg()}</g>${lanterns.join('')}</g>
+<g shape-rendering="crispEdges"><path fill="${back}" d="M0 0h340v104h-340z"/><path fill="${sky}" d="M0 0h92v104h-92z"/><path fill="${ground}" d="M0 78h92v26h-92z"/><path fill="${grass}" d="M0 78h92v2h-92z"/><g transform="translate(${46 - kodamaSize(stage).width} ${87 - kodamaSize(stage).height * 2}) scale(2)">${kodama.toSvg()}</g>${lanterns.join('')}</g>
 <g font-family="Lexend,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" fill="${ink}"><text x="112" y="24" font-size="14" font-weight="700">codama<tspan fill="${accent}">_</tspan></text><text x="112" y="48" font-size="22" font-weight="700">${STAGE[stage]}</text><text x="112" y="67" font-size="14" fill="${soft}">${progress}</text></g>
 </svg>
 `;

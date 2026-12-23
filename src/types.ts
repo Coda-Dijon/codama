@@ -97,7 +97,7 @@ export interface Growth extends KataRequest {
 }
 
 export type Degree = 0 | 1 | 2 | 3;
-export type Stage = 'graine' | 'pousse' | 'arbuste' | 'arbre' | 'grand-arbre';
+export type Stage = 'graine' | 'pousse' | 'jeune-plant' | 'arbuste' | 'arbuste-en-fleur' | 'arbre' | 'grand-arbre' | 'arbre-ancien';
 
 export interface BranchState {
   branch: Branch;

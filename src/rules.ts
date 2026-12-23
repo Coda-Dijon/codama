@@ -61,10 +61,12 @@ export function grow(requests: KataRequest[], katas: Kata[]): Growth[] {
 }
 
 export function stageOf(practices: number, degrees: Degree[]): Stage {
+  const at = (d: Degree) => degrees.filter((x) => x >= d).length;
   if (!practices) return 'graine';
-  if (degrees.filter((d) => d >= 1).length < 3) return 'pousse';
-  if (degrees.filter((d) => d >= 2).length < 3) return 'arbuste';
-  return degrees.includes(3) ? 'grand-arbre' : 'arbre';
+  if (at(1) < 3) return practices === 1 ? 'pousse' : 'jeune-plant';
+  if (at(2) < 3) return at(2) ? 'arbuste-en-fleur' : 'arbuste';
+  if (at(3) < 3) return at(3) ? 'grand-arbre' : 'arbre';
+  return 'arbre-ancien';
 }
 
 const degreeOf = (s: { practices: number; flowers: number; fruits: number }): Degree =>

@@ -20,7 +20,7 @@ describe('feuille, fleur, fruit', () => {
   });
 });
 
-describe('degrés et stades', () => {
+describe('degrés et niveaux', () => {
   const three = [issue('2026-09-10', { kata: P }), issue('2026-09-11', { kata: 'Prime numbers' }), issue('2026-09-12', { kata: 'Manhattan Distance' })];
   const degree = (p: ReturnType<typeof play>) => p.alice.tree.branches.find((b) => b.branch.id === 'baby-steps')!.degree;
   it('3 katas sans fleur restent à Découvrir', () => expect(degree(play(three))).toBe(1));
@@ -30,7 +30,7 @@ describe('degrés et stades', () => {
     expect(degree(play([fruit]))).toBe(1);
     expect(degree(play([...three, issue('2026-11-10', { kata: P }), fruit]))).toBe(3);
   });
-  it.each([[0, [0], 'graine'], [1, [1], 'pousse'], [3, [1, 1, 1], 'arbuste'], [9, [2, 2, 2], 'arbre'], [9, [2, 2, 3], 'grand-arbre'], [9, [3, 1, 1], 'arbuste']] as const)(
+  it.each([[0, [0], 'graine'], [1, [1], 'pousse'], [2, [1], 'jeune-plant'], [9, [2, 2], 'jeune-plant'], [3, [1, 1, 1], 'arbuste'], [9, [2, 2, 2], 'arbre'], [9, [2, 2, 3], 'grand-arbre'], [9, [3, 1, 1], 'arbuste-en-fleur'], [15, [3, 3, 2], 'grand-arbre'], [15, [3, 3, 3], 'arbre-ancien']] as const)(
     '%i katas, degrés %j : %s', (n, degrees, stage) => expect(stageOf(n, [...degrees])).toBe(stage));
 });
 
