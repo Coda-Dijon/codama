@@ -171,7 +171,7 @@ code{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-ligatures:
 .kata-head{display:flex;flex-wrap:wrap;align-items:center;gap:20px 32px}
 .kata-head>div{flex:1 1 380px;min-width:0}
 .kata-name a{color:inherit}
-.deck h3{font-size:30px;line-height:1.25}
+.deck h3{font-size:30px;line-height:1.25;text-wrap:pretty}
 .topic{display:flex;flex-direction:column;gap:28px}
 .topic h2{font-size:20px}
 .from{margin-top:10px;font-size:15px;color:var(--mut)}
