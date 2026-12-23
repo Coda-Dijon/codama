@@ -1,0 +1,61 @@
+tests/rules.test.ts
+  s_3f2b1d5539f104::t_10136b4451c52f 44
+tests/groupe.test.ts
+  s_3f2b1d5539f104::t_10136b4451c52f 14
+.github/ISSUE_TEMPLATE/groupe.yml
+  s_3f2b1d5539f104::t_10136b4451c52f 2-3
+assets/codama.css
+  s_3f2b1d5539f104::t_76d75c7681b279 181,193-194
+  s_3f2b1d5539f104::t_f697e4af746c3a 190-192,195-198
+src/build.ts
+  s_3f2b1d5539f104::t_f697e4af746c3a 8,12,50
+.github/ISSUE_TEMPLATE/animer.yml
+  s_3f2b1d5539f104::t_10136b4451c52f 56
+.claude/skills/flashcards/SKILL.md
+  s_3f2b1d5539f104::t_10136b4451c52f 3,12
+src/render/regles.ts
+  s_3f2b1d5539f104::t_f697e4af746c3a 1-53
+tests/cache-cache.test.ts
+  s_3f2b1d5539f104::t_f697e4af746c3a 1,5-6,17
+src/gen-issue-form.ts
+  s_3f2b1d5539f104::t_10136b4451c52f 59,76
+src/render/pages.ts
+  s_3f2b1d5539f104::t_f697e4af746c3a 91,106
+  s_3f2b1d5539f104::t_10136b4451c52f 90,163
+src/render/layout.ts
+  s_3f2b1d5539f104::t_f697e4af746c3a 81
+tests/triage.test.ts
+  s_3f2b1d5539f104::t_10136b4451c52f 85
+scripts/triage.cjs
+  s_3f2b1d5539f104::t_10136b4451c52f 2,80,133-134,137,146,149,177
+src/rules.ts
+  s_3f2b1d5539f104::t_10136b4451c52f 50
+src/config.ts
+  s_3f2b1d5539f104::t_10136b4451c52f 23,37
+README.md
+  s_3f2b1d5539f104::t_10136b4451c52f 52,58,72
+scripts/setup-labels.sh
+  s_3f2b1d5539f104::t_10136b4451c52f 9-10,14
+regles.md
+  s_3f2b1d5539f104::t_f697e4af746c3a 3,5,7-8,13,17-19,23-25,27,29-37,39-44,46,48,50-53,55,57,59,61
+  s_3f2b1d5539f104::t_76d75c7681b279 54,56
+  s_3f2b1d5539f104::t_10136b4451c52f 9,11,38,63,65,75,83,86,90
+tests/regles.test.ts
+  s_3f2b1d5539f104::t_76d75c7681b279 1-23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d17b72ecebb3d03c30b6ccfe1134f947e2bc50f8",
+  "prompts": {},
+  "sessions": {
+    "s_3f2b1d5539f104": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0c905006-e269-421b-9869-40478d63548a",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Yoan Thirion <yoan.thirion@gmail.com>"
+    }
+  }
+}
