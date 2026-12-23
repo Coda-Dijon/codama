@@ -6,15 +6,15 @@ import { sprite, sprites } from './sprites.ts';
 type Drawing = string;
 interface Illustration { list: 'ul' | 'ol'; className: string; drawings: Drawing[] }
 
-const icons = (...names: string[]) => names.map((n) => sprite(`icon-${n}`, 52)).join('');
-const plaque = (finish: string, ...grown: string[]) => `${sprite(`ema-poussin-${finish}`, 112)}<span class="recipe">${icons(...grown)}</span>`;
+const icons = (...names: string[]) => names.map((n) => sprite(`icon-${n}`, 26)).join('');
+const plaque = (finish: string, ...grown: string[]) => `${sprite(`ema-poussin-${finish}`, 64)}<span class="recipe">${icons(...grown)}</span>`;
 
 /** Les sections dessinées : un dessin par ligne du tableau ou de la liste numérotée, dans le même ordre. */
 const ILLUSTRATED: Record<string, Illustration> = {
-  'Trois gestes, et ton arbre pousse': { list: 'ol', className: 'cases', drawings: ['baby-steps', 'basics', 'algorithmique'].map((m) => sprite(`motif-${m}`, 100)) },
-  'Ce qui pousse sur ton arbre': { list: 'ul', className: 'cases', drawings: ['leaf', 'flower', 'fruit'].map((i) => sprite(`icon-${i}`, 117)) },
+  'Trois gestes, et ton arbre pousse': { list: 'ol', className: 'cases', drawings: ['baby-steps', 'basics', 'algorithmique'].map((m) => sprite(`motif-${m}`, 60)) },
+  'Ce qui pousse sur ton arbre': { list: 'ul', className: 'cases', drawings: ['leaf', 'flower', 'fruit'].map((i) => sprite(`icon-${i}`, 65)) },
   "Les trois degrés d'une branche": { list: 'ol', className: 'cases', drawings: [plaque('wood', 'leaf'), plaque('red', 'leaf', 'leaf', 'flower'), plaque('gold', 'leaf', 'leaf', 'flower', 'fruit')] },
-  'Transmettre : comment animer un kata ?': { list: 'ol', className: 'cases', drawings: [sprite('ema-poussin-red', 84), sprite('motif-oiseau-facteur', 100), sprite('kodama-grand-arbre', 87), sprite('icon-fruit', 104)] },
+  'Transmettre : comment animer un kata ?': { list: 'ol', className: 'cases', drawings: [sprite('ema-poussin-red', 52), sprite('motif-oiseau-facteur', 60), sprite('kodama-grand-arbre', 58), sprite('icon-fruit', 65)] },
   'Ton kodama et ses 8 niveaux': { list: 'ol', className: 'stages', drawings: Object.entries(sprites.kodama).map(([stage, g]) => sprite(`kodama-${stage}`, g.rows[0]!.length * 4)) },
 };
 
