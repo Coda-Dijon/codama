@@ -18,6 +18,8 @@ interface SpriteFile {
   omamoriBase: Grid;
   kodama: Record<string, Grid>;
   icons: Record<string, Grid>;
+  /** Le logo des jardinier·es : un kodama en chapeau de paille, avec son arrosoir. */
+  jardinier: Grid;
   scene: { layers: [string, string][]; grass: string };
   card: { layers: [string, string][] };
 }
@@ -51,6 +53,7 @@ function resolve(id: string): Symbol {
   }
   // Le cadre part toujours de 0 : <use> pose le dessin à cet endroit, et un autre départ le décalerait hors du cadre.
   if (family === 'motif') return grid(sprites.motifs[name]!, '0 0 20 18', -4, 0);
+  if (id === 'jardinier') return grid(sprites.jardinier, `0 0 ${sprites.jardinier.rows[0]!.length} ${sprites.jardinier.rows.length}`);
   if (family === 'kodama') { const g = sprites.kodama[name]!; return grid(g, `0 0 ${g.rows[0]!.length} ${g.rows.length}`); }
   if (family === 'ema') {
     const [, motif, finish] = name.match(/^(.+)-(wood|red|gold|locked)$/) as unknown as [string, string, keyof SpriteFile['ema']];

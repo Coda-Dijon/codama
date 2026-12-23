@@ -130,6 +130,7 @@
     if (e.ctrlKey || e.altKey || e.metaKey || e.key === 'Shift' || e.target.closest('input, textarea, select, [contenteditable]')) return;
     typed = typed.concat(String(e.key).toLowerCase()).slice(-10);
     if (typed.join(' ') === CODE) { typed = []; wake('1'); }
+    if (/jardinier$/.test(typed.join(''))) location.href = base + 'jardinier/';
   });
   all('[data-kodama]').forEach(function (k) {
     k.addEventListener('click', function () {

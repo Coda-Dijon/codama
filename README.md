@@ -76,6 +76,8 @@ Les personnes listées n'ont rien à faire : leurs arbres poussent, et les nouve
 
 Chaque personne a une image `/arbre/<login>/badge.svg` (niveau, katas, branches), redessinée à chaque construction du site. Le thème se choisit avec le nom du fichier : `badge.svg` (Nuit), `badge-couchant.svg` ou `badge-sakura.svg`. Le code à coller est en bas de sa page « Mes badges ». GitHub garde les images en cache : une progression peut y apparaître avec un peu de retard.
 
+Les jardinier·es ont le leur, avec ou sans arbre : taper « jardinier » au clavier n'importe où sur le site, ou ouvrir `/jardinier/`. Aucun lien n'y mène, mais la page est publique et le badge est le même pour tout le monde.
+
 ### Un kata
 
 Ajouter un kata au README de coda-katas suffit : il apparaît au build suivant. Puis lancer `npm run gen:issue-form` et commiter, pour qu'il soit dans le formulaire (la CI le rappelle).

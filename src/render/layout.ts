@@ -15,6 +15,8 @@ export interface PageOptions {
   /** Personne à qui appartient la page : la navigation « Mon… » y reste tant qu'aucun arbre n'est retenu. */
   person?: string;
   scripts?: string[];
+  /** Page cachée : les moteurs de recherche ne la gardent pas. */
+  unlisted?: boolean;
   /** Dernière mesure EcoIndex de l'accueil, affichée en pied de page. */
   ecoindex?: Ecoindex;
 }
@@ -86,7 +88,7 @@ ${o.body}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(o.path === '' ? 'Codama · le dojo des kodama' : `${o.title} · Codama`)}</title>
 <meta name="description" content="${esc(o.description)}">
-${social(o)}
+${o.unlisted ? '<meta name="robots" content="noindex">\n' : ''}${social(o)}
 <link rel="icon" href="${FAVICON}">
 <link rel="preload" href="${BASE}assets/fonts/lexend.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${BASE}assets/codama.css">

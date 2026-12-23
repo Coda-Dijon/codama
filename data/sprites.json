@@ -1987,5 +1987,48 @@
     "M0 40h4V54h-4zM4 38h4V54h-4zM8 36h4V54h-4zM12 37h4V54h-4zM16 39h4V54h-4zM20 42h4V54h-4zM24 44h4V54h-4zM28 47h4V54h-4zM32 48h4V54h-4zM36 48h4V54h-4zM40 47h4V54h-4zM44 46h4V54h-4zM48 46h4V54h-4zM52 47h4V54h-4zM56 48h4V54h-4z"
    ]
   ]
+ },
+ "jardinier": {
+  "palette": {
+   "a": "#3a0c22",
+   "b": "#8fd12f",
+   "c": "#4d9e3f",
+   "y": "#f2dfa0",
+   "s": "#c4a55e",
+   "r": "#d93a2b",
+   "e": "#e6ff55",
+   "f": "#f6ffb0",
+   "g": "#ff9a6b",
+   "h": "#b9d62f",
+   "l": "#5fa8e0",
+   "m": "#3f7fbd",
+   "w": "#c3cce8",
+   "n": "#8a94b8"
+  },
+  "rows": [
+   "......aa..aa.................",
+   ".....abbaabba................",
+   "......acccca.................",
+   ".....aayyyyaa................",
+   "....ayyyyyyyya...............",
+   "....ayyyyyyyya...............",
+   "....arrrrrrrra...............",
+   ".aaaarrrrrrrraaaa............",
+   "ayyyyyyyyyyyyyyyya...........",
+   ".assssssssssssssa............",
+   "..aaaaaaaaaaaaaa.............",
+   "...aeffeeeeeeea..............",
+   "...aeeaeeeeaeea..............",
+   "...aeeaeeeeaeea..............",
+   "...aegeaeeaegea..............",
+   "...aeeeeaaeeeea....aaa.......",
+   "....ahhhhhhhha....a..aaaa.aa.",
+   "...aallmllmllaa...a.awwwwaawa",
+   "..ahallllllllaha..a.awnnnwwa.",
+   "..ahamllllllmaha...aawwwwwa.l",
+   "...a.ahhaahha.a.....annnna...",
+   ".....ahhaahha.......aaaaaa..l",
+   "......aa..aa................."
+  ]
  }
 }

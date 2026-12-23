@@ -4,7 +4,7 @@ import { SITE_URL } from '../config.ts';
 import { esc, plural } from '../text.ts';
 import type { Degree, Person, Stage } from '../types.ts';
 import { Canvas } from './pixel.ts';
-import { kodamaSize, sprites } from './sprites.ts';
+import { type Grid, sprites } from './sprites.ts';
 
 const STAGE: Record<Stage, string> = { 'graine': 'Graine', 'pousse': 'Pousse', 'jeune-plant': 'Jeune plant', 'arbuste': 'Arbuste', 'arbuste-en-fleur': 'Arbuste en fleur', 'arbre': 'Arbre', 'grand-arbre': 'Grand arbre', 'arbre-ancien': 'Arbre ancien' };
 type Lantern = [frame: string, light: string];
@@ -35,26 +35,55 @@ function tone(color: string, tones: string[]): string {
 }
 const SIZE = { width: 340, height: 104 };
 
+/** Le cadre commun : un personnage à gauche, un titre, une ligne de texte et une frise de huit dessins. */
+function frame(theme: string, o: { label: string; title: string; line: string; character: Grid; frieze: (x: number, i: number, colors: Colors) => string }): string {
+  const colors = BADGE_COLORS[theme]!;
+  const { back, sky, ground, grass, ink, soft, accent, tones } = colors;
+  const { rows, palette } = o.character;
+  const drawn = new Canvas();
+  drawn.stamp(0, 0, rows, tones ? Object.fromEntries(Object.entries(palette).map(([k, color]) => [k, tone(color, tones)])) : palette);
+  const label = esc(o.label);
+  const frieze = Array.from({ length: 8 }, (_, i) => o.frieze(112 + i * 26, i, colors)).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE.width}" height="${SIZE.height}" viewBox="0 0 ${SIZE.width} ${SIZE.height}" role="img" aria-label="${label}"><title>${label}</title>
+<g shape-rendering="crispEdges"><path fill="${back}" d="M0 0h340v104h-340z"/><path fill="${sky}" d="M0 0h92v104h-92z"/><path fill="${ground}" d="M0 78h92v26h-92z"/><path fill="${grass}" d="M0 78h92v2h-92z"/><g transform="translate(${46 - rows[0]!.length} ${87 - rows.length * 2}) scale(2)">${drawn.toSvg()}</g>${frieze}</g>
+<g font-family="Lexend,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" fill="${ink}"><text x="112" y="24" font-size="14" font-weight="700">codama<tspan fill="${accent}">_</tspan></text><text x="112" y="48" font-size="22" font-weight="700">${o.title}</text><text x="112" y="67" font-size="14" fill="${soft}">${o.line}</text></g>
+</svg>
+`;
+}
+
 export function profileBadge(p: Person, theme = 'nuit'): string {
-  const { back, sky, ground, grass, ink, soft, accent, lanterns: colors, tones } = BADGE_COLORS[theme]!;
   const { branches, stage, practices } = p.tree;
   const open = branches.filter((b) => b.degree).length;
   const progress = practices ? `${plural(practices, 'kata')}, ${plural(open, 'branche')} sur ${branches.length}` : 'Premier kata à venir';
-  const kodama = new Canvas();
-  const grid = sprites.kodama[stage]!;
-  kodama.stamp(0, 0, grid.rows, tones ? Object.fromEntries(Object.entries(grid.palette).map(([k, color]) => [k, tone(color, tones)])) : grid.palette);
-  const lanterns = branches.map(({ degree }, i) => {
-    const [frame, light] = colors[degree];
-    return `<path fill="${frame}" d="M${112 + i * 26} 78h16v14h-16z"/><path fill="${light}" d="M${116 + i * 26} 82h8v6h-8z"/>`;
+  return frame(theme, {
+    label: `Codama, ${p.name} : ${STAGE[stage].toLowerCase()}. ${progress}.`,
+    title: STAGE[stage],
+    line: progress,
+    character: sprites.kodama[stage]!,
+    frieze: (x, i, { lanterns }) => {
+      const [edge, light] = lanterns[branches[i]!.degree];
+      return `<path fill="${edge}" d="M${x} 78h16v14h-16z"/><path fill="${light}" d="M${x + 4} 82h8v6h-8z"/>`;
+    },
   });
-  const label = esc(`Codama, ${p.name} : ${STAGE[stage].toLowerCase()}. ${progress}.`);
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE.width}" height="${SIZE.height}" viewBox="0 0 ${SIZE.width} ${SIZE.height}" role="img" aria-label="${label}"><title>${label}</title>
-<g shape-rendering="crispEdges"><path fill="${back}" d="M0 0h340v104h-340z"/><path fill="${sky}" d="M0 0h92v104h-92z"/><path fill="${ground}" d="M0 78h92v26h-92z"/><path fill="${grass}" d="M0 78h92v2h-92z"/><g transform="translate(${46 - kodamaSize(stage).width} ${87 - kodamaSize(stage).height * 2}) scale(2)">${kodama.toSvg()}</g>${lanterns.join('')}</g>
-<g font-family="Lexend,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" fill="${ink}"><text x="112" y="24" font-size="14" font-weight="700">codama<tspan fill="${accent}">_</tspan></text><text x="112" y="48" font-size="22" font-weight="700">${STAGE[stage]}</text><text x="112" y="67" font-size="14" fill="${soft}">${progress}</text></g>
-</svg>
-`;
+}
+
+/** Le badge des jardinier·es : le même pour tout le monde, sans nom, avec les chiffres de la forêt. */
+export function gardenerBadge(trees: number, katas: number, theme = 'nuit'): string {
+  const line = trees ? `${plural(trees, 'arbre')}, ${plural(katas, 'kata')}` : 'La forêt attend sa première graine';
+  return frame(theme, {
+    label: `Codama, jardinier·e de la forêt. ${line}.`,
+    title: 'Jardinier·e',
+    line,
+    character: sprites.jardinier,
+    frieze: (x, _, { tones }) => {
+      const [leaves, trunk] = ['#4d9e3f', '#a5612f'].map((c) => (tones ? tone(c, tones) : c));
+      return `<path fill="${leaves}" d="M${x + 4} 76h8v2h4v6h-16v-6h4z"/><path fill="${trunk}" d="M${x + 6} 84h4v8h-4z"/>`;
+    },
+  });
 }
 
 const url = (p: Person, file = '') => `${SITE_URL}arbre/${p.key}/${file}`;
 /** Le Markdown à coller : le badge, qui mène à l'arbre de la personne. */
 export const profileMarkdown = (p: Person, theme = 'nuit') => `[![Mon arbre de katas sur Codama](${url(p, badgeFile(theme))})](${url(p)})`;
+/** Celui des jardinier·es mène à la forêt. */
+export const gardenerMarkdown = (theme = 'nuit') => `[![Jardinier·e de la forêt Codama](${SITE_URL}jardinier/${badgeFile(theme)})](${SITE_URL})`;

@@ -5,10 +5,10 @@ import { fetchEcoindex } from './ecoindex.ts';
 import { fetchIssues } from './github.ts';
 import { page, type PageOptions } from './render/layout.ts';
 import {
-  badgesPage, flashcardsPage, forestPage, kataPage, katasPage, mePage, notebookPage, notFoundPage, treePage, type SiteContext,
+  badgesPage, flashcardsPage, forestPage, gardenerPage, kataPage, katasPage, mePage, notebookPage, notFoundPage, treePage, type SiteContext,
 } from './render/pages.ts';
 import { animalsFile, cachettes } from './render/jeu.ts';
-import { BADGE_COLORS, badgeFile, profileBadge } from './render/profile-badge.ts';
+import { BADGE_COLORS, badgeFile, gardenerBadge, profileBadge } from './render/profile-badge.ts';
 import { rulesPage } from './render/regles.ts';
 import { visitScript, visitStyles } from './render/visite.ts';
 import { classifyIssues, computePeople, enroll } from './rules.ts';
@@ -52,6 +52,8 @@ html({ path: 'flashcards/', title: 'Flashcards', description: 'Toutes les cartes
 html({ path: 'moi/', title: 'Mon arbre', description: 'Retrouve ton arbre depuis cet appareil.', nav: 'none', body: mePage(ctx) });
 html({ path: 'regles/', title: 'Comment jouer', description: 'Ce qui pousse, les degrés d\'une branche, les 8 niveaux du kodama, ce qui est public et comment le retirer.', nav: 'none', body: rulesPage(readFileSync('regles.md', 'utf8')) });
 html({ path: '404.html', title: 'Page introuvable', description: 'Page introuvable', nav: 'none', body: notFoundPage() });
+html({ path: 'jardinier/', title: 'La cabane des jardinier·es', description: 'Le badge des jardinier·es de la forêt.', nav: 'none', unlisted: true, body: gardenerPage() });
+for (const theme of Object.keys(BADGE_COLORS)) write(`jardinier/${badgeFile(theme)}`, gardenerBadge(ctx.forest.length, ctx.forest.reduce((n, p) => n + p.tree.practices, 0), theme));
 for (const kata of ctx.katas) {
   const deck = ctx.decks.some((d) => d.kataId === kata.id);
   html({ path: `katas/${kata.id}/`, title: kata.title, description: kata.description ?? `Le kata ${kata.title}.`, nav: 'katas', scripts: deck ? ['cartes.js'] : [], body: kataPage(ctx, kata) });
