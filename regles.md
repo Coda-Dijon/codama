@@ -56,6 +56,17 @@ Au Japon, un **kodama** est l'esprit d'un arbre. Le tien vit au pied de ton arbr
 | **7. Grand arbre** | 1 branche au degré Transmettre, et 3 à Pratiquer. |
 | **8. Arbre ancien** | 3 branches au degré Transmettre. |
 
+## Les flashcards, pour retenir
+
+Une **flashcard** est une petite carte : une question d'un côté, sa réponse de l'autre. En cherchant la réponse dans ta tête avant de la lire, tu retiens bien mieux qu'en relisant un cours. Quelques minutes suffisent, avant un kata ou quelques jours après.
+
+1. **Choisis.** Prends une thématique sur la page « Flashcards », ou les cartes d'un seul kata sur la page de ce kata.
+2. **Cherche.** Lis la question et réponds dans ta tête, même si tu hésites.
+3. **Vérifie.** Affiche la réponse, puis choisis « Je savais » ou « À revoir ».
+4. **Recommence.** À la fin, reprends seulement les cartes à revoir. Reviens un autre jour pour ne pas oublier.
+
+C'est un entraînement libre : les cartes ne font pas pousser ton arbre, et tes réponses restent dans ton navigateur. Personne d'autre ne les voit.
+
 ## Si ton kata n'est pas dans la liste
 
 Choisis « Autre kata (hors catalogue) », puis donne son nom et sa catégorie : il compte comme les autres.

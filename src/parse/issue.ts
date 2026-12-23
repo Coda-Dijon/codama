@@ -97,7 +97,6 @@ export function parseIssue(issue: Issue, context: ParseContext): ParsedIssue {
     learned: oneLine(f[FIELDS.learned]),
     codeUrl: httpUrl(f[FIELDS.code]),
     hosted: f[FIELDS.hosted] === 'Oui',
-    hidden: issue.labels.includes(LABELS.hidden),
     status:
       issue.state === 'closed' ? 'validated' : issue.labels.includes(LABELS.toReview) ? 'to-review' : 'pending',
     issueUrl: issue.url,

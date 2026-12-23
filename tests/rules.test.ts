@@ -41,10 +41,6 @@ describe('validation et vie privée', () => {
   });
   it('la première demande validée inscrit', () =>
     expect(play([issue('2026-09-10', { kata: P })]).alice.participant).toMatchObject({ login: 'alice', active: true }));
-  it('un badge caché demande le label d\'un·e jardinier·e', () => {
-    const hidden = (labels: string[]) => play([issue('2026-09-10', { kata: 'Goat Numeral' }, { labels })]).alice.hidden.length;
-    expect([hidden([LABELS.validated]), hidden([LABELS.validated, LABELS.hidden])]).toEqual([0, 1]);
-  });
 });
 
 it('remonter le temps : au plus 4 étapes, sans doublon', () => {

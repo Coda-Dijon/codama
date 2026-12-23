@@ -1,6 +1,6 @@
 // Suites des labels posés sur les déclarations, exécutées par actions/github-script (voir site.yml).
 // Les jardinier·es restent la seule source de vérité : ce script ne valide jamais rien tout seul.
-const LABELS = { pending: '⏳ en attente', validated: '✅ validé', toReview: '🔁 à revoir', first: '🌱 première demande', hidden: '🔮 badge caché', group: '👥 groupe' };
+const LABELS = { pending: '⏳ en attente', validated: '✅ validé', toReview: '🔁 à revoir', first: '🌱 première demande', group: '👥 groupe' };
 const TRAINER_ROLES = ['admin', 'maintain', 'write', 'triage'];
 const OTHER_KATA = 'Autre kata (hors catalogue)';
 const CATEGORIES = require('../data/branches.json').map((b) => b.title);
@@ -141,9 +141,9 @@ module.exports = async ({ github, context, core, wait = (ms) => new Promise((r) 
 
   if (context.eventName === 'issues' && context.payload.action === 'labeled') {
     const label = context.payload.label.name;
-    if (![LABELS.validated, LABELS.toReview, LABELS.hidden].includes(label)) return;
+    if (![LABELS.validated, LABELS.toReview].includes(label)) return;
 
-    // SE-09 : seul·es les jardinier·es (droit Triage ou plus) peuvent valider, renvoyer ou accorder un badge caché.
+    // SE-09 : seul·es les jardinier·es (droit Triage ou plus) peuvent valider ou renvoyer.
     if (!(await isTrainer(sender))) {
       await removeLabel(label);
       await comment(`⛔ Seul·es les jardinier·es peuvent poser le label « ${label} ».`);

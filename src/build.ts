@@ -74,7 +74,7 @@ write('data.json', JSON.stringify({
     login: p.participant.login,
     stage: p.tree.stage,
     growth: p.growth.map((g) => ({ n: g.n, date: g.date, kata: g.kataId, part: g.part, kind: g.kind })),
-    badges: [...p.tree.emas, ...p.charms, ...p.hidden],
+    badges: [...p.tree.emas, ...p.charms],
   })),
 }));
 

@@ -7,12 +7,6 @@ export interface Branch {
   badges: [string, string, string]; // Découvrir, Pratiquer, Transmettre
 }
 
-export interface HiddenBadge {
-  id: string;
-  name: string;
-  condition: string;
-}
-
 /** Métadonnées facultatives d'un kata (data/katas.json). */
 export interface KataMeta {
   /** Une ou deux phrases pour donner envie, sans dévoiler la solution. */
@@ -22,7 +16,6 @@ export interface KataMeta {
   parts?: string[];
   /** Anciens titres : une déclaration faite avant un renommage reste reconnue. */
   aliases?: string[];
-  hidden?: HiddenBadge;
 }
 
 export interface Kata extends KataMeta {
@@ -76,7 +69,6 @@ export interface KataRequest {
   partners: string[];
   learned?: string;
   codeUrl?: string;
-  hidden: boolean;
   /** La personne a animé ce kata pour les autres. */
   hosted: boolean;
   status: 'pending' | 'to-review' | 'validated';
@@ -129,5 +121,4 @@ export interface Person {
   requests: KataRequest[];
   tree: Tree;
   charms: EarnedBadge[]; // omamori
-  hidden: EarnedBadge[];
 }

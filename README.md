@@ -57,7 +57,6 @@ Donner le rôle **Triage** (ou plus) aux personnes qui valident, et à elles seu
 | Valider tout un midi | *Issues*, filtrer sur ⏳, tout cocher, puis *Label → ✅ validé* |
 | Déclarer pour tout un groupe | *Issues → New issue → Kata du midi (jardinier·es)*, un login par ligne. Relire le résumé du bot, puis poser ✅ |
 | Demander une correction | Commenter, puis poser **🔁 à revoir**. La personne répond « corrigé » et repasse en ⏳ |
-| Accorder un badge caché | Poser **🔮 badge caché** en plus de ✅ |
 | Annuler une validation | Retirer ✅ de l'issue |
 | Refuser | Fermer l'issue sans ✅ |
 | Inscrire quelqu'un, ajouter un prénom | Modifier `data/participants.json` |
@@ -70,7 +69,7 @@ Le site se reconstruit à chaque action, et chaque nuit.
 Les personnes listées n'ont rien à faire : leurs arbres poussent, et les nouvelles sont inscrites. **Les prévenir avant**, car tout est public.
 
 - Seule l'issue d'un·e jardinier·e compte pour un groupe : le bot y pose « 👥 groupe ». Ne pas poser ce label à la main sur l'issue d'un étudiant, qui pourrait ensuite en changer la liste.
-- Retirer ✅ annule le kata pour tout le groupe. 🔮 accorde le badge caché à tout le groupe.
+- Retirer ✅ annule le kata pour tout le groupe.
 - Si quelqu'un déclare aussi ce kata le même jour, il compte une fois et sa phrase est gardée. Un autre jour, il compte comme un kata refait.
 
 ### Le badge de profil GitHub
@@ -83,7 +82,7 @@ Ajouter un kata au README de coda-katas suffit : il apparaît au build suivant. 
 
 Chaque kata a sa page, `/katas/<kata>/` : sa description et ses flashcards. La description (une ou deux phrases, sans dévoiler la solution) s'écrit dans `data/katas.json` ; le build signale celles qui manquent.
 
-`data/katas.json` complète aussi, sans obligation : nom court sur l'arbre, langages, épisodes, badge caché. Un kata absent du catalogue se déclare quand même : « Autre kata (hors catalogue) », avec son nom et sa catégorie. Il pousse sur la branche choisie, sans page ni flashcards. S'il manque le nom ou la catégorie, le bot le dit et refuse ✅. Si ce kata entre ensuite dans coda-katas sous le même nom, ses déclarations le suivent.
+`data/katas.json` complète aussi, sans obligation : nom court sur l'arbre, langages et épisodes. Un kata absent du catalogue se déclare quand même : « Autre kata (hors catalogue) », avec son nom et sa catégorie. Il pousse sur la branche choisie, sans page ni flashcards. S'il manque le nom ou la catégorie, le bot le dit et refuse ✅. Si ce kata entre ensuite dans coda-katas sous le même nom, ses déclarations le suivent.
 
 Si un kata change de titre, garder l'ancien dans `"aliases": ["Ancien titre"]`, sinon ses anciennes déclarations ne sont plus reconnues.
 

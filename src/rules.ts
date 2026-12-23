@@ -51,7 +51,6 @@ export function grow(requests: KataRequest[], katas: Kata[]): Growth[] {
       twin.learned ??= r.learned;
       twin.codeUrl ??= r.codeUrl;
       twin.partners = [...new Set([...twin.partners, ...r.partners])];
-      twin.hidden ||= r.hidden;
       continue;
     }
     const previous = growth.findLast((g) => g.kataId === r.kataId && same(g.part, r.part))?.n;
@@ -126,10 +125,6 @@ export function computePeople(participants: Participant[], requests: KataRequest
         requests: requests.filter((r) => r.login === key && r.status !== 'validated').sort(byDate),
         tree: treeOf(growth, branches, katas),
         charms: charmsOf(growth, first),
-        hidden: growth.flatMap((g) => {
-          const badge = g.hidden && katas.find((k) => k.id === g.kataId)?.hidden;
-          return badge ? [{ id: badge.id, date: g.date }] : [];
-        }),
       };
     })
     .sort((a, b) => a.name.localeCompare(b.name, 'fr'));

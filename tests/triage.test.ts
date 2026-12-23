@@ -47,7 +47,7 @@ describe('triage', () => {
   });
   it('déjà inscrit·e : la liste ne change pas', async () =>
     expect((await run({ action: 'labeled', label: LABELS.validated, role: 'admin', known: ['Alice'] })).saved).toBeUndefined());
-  it.each([LABELS.validated, LABELS.toReview, LABELS.hidden])('« %s » posé sans droit : retiré', async (label) =>
+  it.each([LABELS.validated, LABELS.toReview])('« %s » posé sans droit : retiré', async (label) =>
     expect((await run({ action: 'labeled', label, sender: 'alice' })).log).toEqual([`-${label}`, 'comment ⛔']));
   it('« corrigé » remet en attente, seulement par l\'auteur', async () => {
     const o = { event: 'issue_comment', action: 'created', labels: [LABELS.toReview], comment: "C'est corrigé !" };

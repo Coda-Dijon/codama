@@ -225,15 +225,14 @@ function profileCard(p: Person): string {
 <div class="row" style="align-items:center;gap:12px"><button type="button" class="btn" data-copy="code-badge" hidden>Copier le code</button><span role="status" data-copied></span></div></div></div></section>`;
 }
 
-/** Les trois sortes de badges : ce que le mot veut dire, puis comment on les gagne. */
+/** Les deux sortes de badges : ce que le mot veut dire, puis comment on les gagne. */
 function badgeKinds(ctx: SiteContext): string {
   const plaques = ([1, 2, 3] as const).map((d) => ema(ctx.branches[0]!, d, 58)).join('');
   const kinds: [string, string, string, string][] = [
     [`<span class="recipe">${plaques}</span>`, 'Les ema', "Au Japon, une ema est une plaque de bois où l'on écrit un vœu.", 'Tu en gagnes une à chaque degré atteint par une branche de ton arbre.'],
     [sprite('charm-dix-binomes', 66), 'Les omamori', 'Au Japon, un omamori est un petit porte-bonheur en tissu.', 'Tu en gagnes un en pratiquant avec les autres.'],
-    [sprite('charm-cache', 66), 'Les badges cachés', 'Certains katas cachent un défi. Lesquels ? À toi de le découvrir.', "Tu gagnes le badge si tu relèves le défi, et c'est un·e jardinier·e qui te l'accorde."],
   ];
-  return `<section class="card stack" aria-labelledby="gagner"><h2 id="gagner">Comment gagner des badges ?</h2><p>Pratique, puis déclare tes katas. Tes badges arrivent ici quand ta déclaration est validée.</p>
+  return `<section class="card stack" aria-labelledby="gagner"><h2 id="gagner">Comment gagner des badges ?</h2><p>Pratique, puis déclare tes katas. Tes badges arrivent ici tout seuls, quand ta déclaration est validée.</p>
 <ul class="plain cases">${kinds.map(([drawing, name, meaning, how]) => `<li><span class="drawing">${drawing}</span><b>${name}</b><span>${meaning}</span><span>${how}</span></li>`).join('')}</ul></section>`;
 }
 
@@ -251,18 +250,11 @@ export function badgesPage(ctx: SiteContext, p: Person): string {
     const earned = p.charms.find((c) => c.id === g.id);
     return `<div class="badge${earned ? '' : ' locked'}">${sprite(`charm-${g.id}${earned ? '' : '-locked'}`, 88)}<b>${esc(g.name)}</b><small>${esc(g.condition)}</small>${earned ? when(earned) : ''}</div>`;
   });
-  const hidden = ctx.katas.filter((k) => k.hidden).map((k) => {
-    const h = k.hidden!;
-    const mine = p.hidden.find((x) => x.id === h.id);
-    const found = ctx.people.some((o) => o.hidden.some((x) => x.id === h.id));
-    return `<div class="badge${mine ? '' : ' locked'}">${sprite(`charm-cache${mine ? '' : '-locked'}`, 88)}<b>${found ? esc(h.name) : '???'}</b>${found ? `<small>${esc(k.title)} : ${esc(h.condition)}</small>` : "<small>Personne ne l'a encore trouvé</small>"}${mine ? when(mine) : ''}</div>`;
-  });
   return `${personBar(p)}
-<div class="between"><div class="stack" style="gap:10px"><h1>Tes badges</h1><p class="lead">${p.tree.emas.length} ema sur ${ctx.branches.length * 3}, ${charms} omamori sur ${CHARMS.length}, ${plural(new Set(p.hidden.map((h) => h.id)).size, 'badge caché', 'badges cachés')} sur ${hidden.length}.</p></div><a class="btn" href="${esc(REQUEST_URL)}">Déclarer un kata</a></div>
+<div class="between"><div class="stack" style="gap:10px"><h1>Tes badges</h1><p class="lead">${p.tree.emas.length} ema sur ${ctx.branches.length * 3}, ${charms} omamori sur ${CHARMS.length}.</p></div><a class="btn" href="${esc(REQUEST_URL)}">Déclarer un kata</a></div>
 ${badgeKinds(ctx)}
 <section class="stack"><h2>Les ema, une par degré de branche</h2><p class="mut">En bois pour Découvrir : fais un kata de la branche. En laque rouge pour Pratiquer : fais trois katas, dont un refait un autre jour. En or pour Transmettre : anime un kata, une fois Pratiquer atteint. <a href="${BASE}regles/">Les degrés, en images</a></p><div class="emas">${emas.join('')}</div></section>
-<section class="card stack" style="gap:20px">${cachette('avance')}<div class="stack tight"><h2>Les omamori, porte-bonheur du dojo</h2><p class="mut">Ils se gagnent tout seuls, grâce aux binômes que tu indiques dans tes déclarations.</p></div><div class="charms">${omamori.join('')}</div></section>
-<section class="soft stack" style="gap:20px"><div class="stack tight"><h2>Les badges cachés dans les katas</h2><p class="mut">Chaque « ??? » est un défi caché dans un kata du catalogue. Dès que quelqu'un le relève, le kata et le défi s'affichent ici pour tout le monde. Tu penses en avoir trouvé un ? Mets le lien vers ton code dans ta déclaration, et parles-en à un·e jardinier·e.</p></div><div class="charms">${hidden.join('')}</div></section>
+<section class="card stack" style="gap:20px">${cachette('avance')}<div class="stack tight"><h2>Les omamori, porte-bonheur du dojo</h2><p class="mut">Ils se gagnent grâce aux binômes que tu indiques dans tes déclarations.</p></div><div class="charms">${omamori.join('')}</div></section>
 ${profileCard(p)}`;
 }
 

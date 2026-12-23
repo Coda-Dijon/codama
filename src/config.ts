@@ -18,7 +18,6 @@ export const LABELS = {
   validated: '✅ validé',
   toReview: '🔁 à revoir',
   first: '🌱 première demande',
-  hidden: '🔮 badge caché',
   host: '🎤 animer',
   /** Posé par le bot, seulement si un·e jardinier·e a ouvert l'issue : sans lui, la liste des personnes est ignorée. */
   group: '👥 groupe',

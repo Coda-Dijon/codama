@@ -48,7 +48,7 @@ add('camille', d[12]!, KATAS.buzz, { hosted: 'Oui', learned: "Écrire le test d'
 add('camille', '2027-01-09', KATAS.rover, {  }, { open: true, labels: [LABELS.toReview] });
 add('camille', '2027-01-13', KATAS.yahtzee, {  }, { open: true, labels: [LABELS.pending] });
 
-add('noe', d[9]!, KATAS.goat, { partners: 'camille', learned: 'Lire à voix haute aide à trouver le cas oublié.' }, { labels: [LABELS.validated, LABELS.hidden] });
+add('noe', d[9]!, KATAS.goat, { partners: 'camille', learned: 'Lire à voix haute aide à trouver le cas oublié.' });
 add('noe', d[11]!, KATAS.bowling);
 add('hugo', d[0]!, KATAS.pricing, { partners: 'camille' });
 for (const [who, idx] of [['lina', [1, 6, 10, 12]], ['sacha', [5, 7, 11, 12]], ['zoe', [0, 1, 2, 4, 8, 12]], ['elias', [1, 5, 7, 8, 10, 12]], ['theo', [0, 1, 2, 6, 9, 11, 12]]] as const)

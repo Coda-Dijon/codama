@@ -16,6 +16,7 @@ const ILLUSTRATED: Record<string, Illustration> = {
   "Les trois degrés d'une branche": { list: 'ol', className: 'cases', drawings: [plaque('wood', 'leaf'), plaque('red', 'leaf', 'leaf', 'flower'), plaque('gold', 'leaf', 'leaf', 'flower', 'fruit')] },
   'Transmettre : comment animer un kata ?': { list: 'ol', className: 'cases', drawings: [sprite('ema-poussin-red', 52), sprite('motif-oiseau-facteur', 60), sprite('kodama-grand-arbre', 58), sprite('icon-fruit', 65)] },
   'Ton kodama et ses 8 niveaux': { list: 'ol', className: 'stages', drawings: Object.entries(sprites.kodama).map(([stage, g]) => sprite(`kodama-${stage}`, g.rows[0]!.length * 4)) },
+  'Les flashcards, pour retenir': { list: 'ol', className: 'cases', drawings: [sprite('motif-hibou', 60), ...['graine', 'jeune-plant', 'arbuste'].map((k) => sprite(`kodama-${k}`, 54))] },
 };
 
 /** « | **Nom** | texte | » ou « 1. **Nom.** texte » */
