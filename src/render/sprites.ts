@@ -47,9 +47,10 @@ function resolve(id: string): Symbol {
   const name = rest.join('-');
   if (family === 'icon') {
     const g = sprites.icons[name]!;
-    return name === 'mirror' ? grid(g, '-1 -1 20 18', -1, -1) : grid(g, name === 'bud' ? '0 0 7 7' : '0 0 13 11');
+    return name === 'mirror' ? grid(g, '0 0 20 18') : grid(g, name === 'bud' ? '0 0 7 7' : '0 0 13 11');
   }
-  if (family === 'motif') return grid(sprites.motifs[name]!, '-1 -1 20 18', -5, -1);
+  // Le cadre part toujours de 0 : <use> pose le dessin à cet endroit, et un autre départ le décalerait hors du cadre.
+  if (family === 'motif') return grid(sprites.motifs[name]!, '0 0 20 18', -4, 0);
   if (family === 'kodama') { const g = sprites.kodama[name]!; return grid(g, `0 0 ${g.rows[0]!.length} ${g.rows.length}`); }
   if (family === 'ema') {
     const [, motif, finish] = name.match(/^(.+)-(wood|red|gold|locked)$/) as unknown as [string, string, keyof SpriteFile['ema']];

@@ -241,3 +241,17 @@ test('Sans JavaScript, toute la forêt se voit, sans filtre inutile', async ({ b
   await expect(page.locator('.forest [data-resting]').first()).toBeVisible();
   await context.close();
 });
+
+for (const path of TEMPLATES) {
+  test(`Aucun dessin n'est coupé par son cadre : ${path}`, async ({ page }) => {
+    await page.goto(path);
+    const cut = await page.locator('main svg.px').evaluateAll((list) => (list as SVGSVGElement[]).filter((s) => s.checkVisibility()).flatMap((s) => {
+      const use = s.querySelector('use')!;
+      if (use.getAttribute('href')!.startsWith('#bg-')) return []; // un ciel, fait pour déborder
+      const [a, b] = [use.getBBox(), s.viewBox.baseVal];
+      const out = Math.max(b.x - a.x, b.y - a.y, a.x + a.width - b.x - b.width, a.y + a.height - b.y - b.height);
+      return out > 0.01 ? [`${use.getAttribute('href')} dépasse de ${out.toFixed(1)}`] : [];
+    }));
+    expect([...new Set(cut)]).toEqual([]);
+  });
+}
