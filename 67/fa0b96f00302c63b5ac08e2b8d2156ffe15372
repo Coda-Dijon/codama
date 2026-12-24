@@ -1,0 +1,67 @@
+data/katas.json
+  s_3f2b1d5539f104::t_c224c5eca2b15b 18-27
+tests/demo.test.ts
+  s_3f2b1d5539f104::t_548d08b6bc4d8a 10
+data/flashcards/algos-avengers-2.md
+  s_3f2b1d5539f104::t_c224c5eca2b15b 1-21
+.gitignore
+  s_3f2b1d5539f104::t_2b3afc30011a86 6
+tests/ensembles.test.ts
+  s_3f2b1d5539f104::t_548d08b6bc4d8a 1-37
+.github/ISSUE_TEMPLATE/groupe.yml
+  s_3f2b1d5539f104::t_c224c5eca2b15b 31-36
+data/flashcards/algos-star-wars-3.md
+  s_3f2b1d5539f104::t_c224c5eca2b15b 1-17
+src/parse/issue.ts
+  s_3f2b1d5539f104::t_c224c5eca2b15b 72-75,107-108,110-112,119
+.github/ISSUE_TEMPLATE/kata.yml
+  s_3f2b1d5539f104::t_c224c5eca2b15b 31-36
+src/parse/catalogue.ts
+  s_3f2b1d5539f104::t_c224c5eca2b15b 16-33,64,69-71
+src/data.ts
+  s_3f2b1d5539f104::t_c224c5eca2b15b 75
+.github/ISSUE_TEMPLATE/animer.yml
+  s_3f2b1d5539f104::t_c224c5eca2b15b 27-32
+src/types.ts
+  s_3f2b1d5539f104::t_c224c5eca2b15b 19-20,23,31-32
+tests/avent.test.ts
+  s_3f2b1d5539f104::t_548d08b6bc4d8a 137
+tests/tree.test.ts
+  s_3f2b1d5539f104::t_548d08b6bc4d8a 27
+data/flashcards/algos-star-wars-2.md
+  s_3f2b1d5539f104::t_c224c5eca2b15b 1-16
+.github/workflows/ci.yml
+  s_3f2b1d5539f104::t_2b3afc30011a86 42-85
+data/flashcards/algos-avengers-1.md
+  s_3f2b1d5539f104::t_c224c5eca2b15b 1-21
+data/flashcards/algos-avengers-3.md
+  s_3f2b1d5539f104::t_c224c5eca2b15b 1-19
+README.md
+  s_3f2b1d5539f104::t_548d08b6bc4d8a 96-97
+  s_3f2b1d5539f104::t_2b3afc30011a86 3-6,43,45,47
+  s_3f2b1d5539f104::t_4fd76f164dbeb6 1-2
+data/flashcards/algos-star-wars-1.md
+  s_3f2b1d5539f104::t_c224c5eca2b15b 1-17
+src/render/pages.ts
+  s_3f2b1d5539f104::t_c224c5eca2b15b 423-431,440,443
+tests/a11y/helpers.ts
+  s_3f2b1d5539f104::t_548d08b6bc4d8a 14
+scripts/greenit-urls.ts
+  s_3f2b1d5539f104::t_43b5482e74d087 1-15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "67fa0b96f00302c63b5ac08e2b8d2156ffe15372",
+  "prompts": {},
+  "sessions": {
+    "s_3f2b1d5539f104": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0c905006-e269-421b-9869-40478d63548a",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Yoan Thirion <yoan.thirion@gmail.com>"
+    }
+  }
+}
