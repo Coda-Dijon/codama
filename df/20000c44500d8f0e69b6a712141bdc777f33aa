@@ -1,0 +1,114 @@
+data/sprites.json
+  s_3f2b1d5539f104::t_3ab711f0813719 502-534
+src/render/tree.ts
+  s_3f2b1d5539f104::t_3ab711f0813719 36-37,375,406
+data/flashcards/csharp-101-4.md
+  s_3f2b1d5539f104::t_c60a11c0924f59 1-79
+.claude/skills/flashcards/SKILL.md
+  s_3f2b1d5539f104::t_268e57461d5e11 27-40
+scripts/gen-fixtures.ts
+  s_3f2b1d5539f104::t_268e57461d5e11 69-70
+.github/ISSUE_TEMPLATE/animer.yml
+  s_3f2b1d5539f104::t_268e57461d5e11 48-53
+tests/demo.test.ts
+  s_3f2b1d5539f104::t_268e57461d5e11 10
+src/build.ts
+  s_3f2b1d5539f104::t_e410efcd08d08a 6,8,52
+src/render/profile-badge.ts
+  s_3f2b1d5539f104::t_3ab711f0813719 43-44,51-52,70
+tests/a11y/jeu.ts
+  s_3f2b1d5539f104::t_268e57461d5e11 8,31
+data/flashcards/csharp-101-3.md
+  s_3f2b1d5539f104::t_268e57461d5e11 33,41,97
+  s_3f2b1d5539f104::t_3dce848fd5484a 26-27
+  s_3f2b1d5539f104::t_c60a11c0924f59 1-25,28-32,34-40,42-96,98-106
+tests/tree.test.ts
+  s_3f2b1d5539f104::t_268e57461d5e11 27,61
+.github/ISSUE_TEMPLATE/groupe.yml
+  s_3f2b1d5539f104::t_268e57461d5e11 52-57,83
+assets/js/cartes.js
+  s_3f2b1d5539f104::t_e410efcd08d08a 9,11,49,51,54-76,79-80,97
+tests/a11y/helpers.ts
+  s_3f2b1d5539f104::t_268e57461d5e11 14
+src/parse/flashcards.ts
+  s_3f2b1d5539f104::t_3ab711f0813719 9,27-33,38
+data/cache-cache.json
+  s_3f2b1d5539f104::t_3ab711f0813719 9-10
+tests/a11y/jeu.a11y.ts
+  s_3f2b1d5539f104::t_15841057888d8c 141-151
+  s_3f2b1d5539f104::t_268e57461d5e11 42,55,87,103,130,138,162,208,242,303,315,397
+  s_3f2b1d5539f104::t_e410efcd08d08a 95,224,255,305,340,383
+  s_3f2b1d5539f104::t_0fc34b56c56438 139-140
+tests/cache-cache.test.ts
+  s_3f2b1d5539f104::t_268e57461d5e11 33,36
+src/render/jeu.ts
+  s_3f2b1d5539f104::t_3ab711f0813719 15
+src/parse/catalogue.ts
+  s_3f2b1d5539f104::t_3ab711f0813719 10,18,20-21
+tests/avent.test.ts
+  s_3f2b1d5539f104::t_268e57461d5e11 137
+assets/js/app.js
+  s_3f2b1d5539f104::t_654379fafb2b09 159,168-170
+data/flashcards/csharp-101-1.md
+  s_3f2b1d5539f104::t_c60a11c0924f59 1-108
+data/flashcards/csharp-101-6.md
+  s_3f2b1d5539f104::t_c60a11c0924f59 1-72
+regles.md
+  s_3f2b1d5539f104::t_3ab711f0813719 25
+.github/ISSUE_TEMPLATE/kata.yml
+  s_3f2b1d5539f104::t_268e57461d5e11 52-57,83
+data/katas.json
+  s_3f2b1d5539f104::t_3ab711f0813719 42-50
+data/visite.json
+  s_3f2b1d5539f104::t_3ab711f0813719 5
+tests/a11y/parcours.a11y.ts
+  s_3f2b1d5539f104::t_e410efcd08d08a 43-53
+tests/fixtures/issues.json
+  s_3f2b1d5539f104::t_268e57461d5e11 98-138
+assets/jeu/jeu.js
+  s_3f2b1d5539f104::t_15841057888d8c 6
+  s_3f2b1d5539f104::t_654379fafb2b09 387
+  s_3f2b1d5539f104::t_3ab711f0813719 299
+README.md
+  s_3f2b1d5539f104::t_e410efcd08d08a 39
+  s_3f2b1d5539f104::t_268e57461d5e11 87-90,99,107
+  s_3f2b1d5539f104::t_edeaf0178c387f 108
+src/types.ts
+  s_3f2b1d5539f104::t_3ab711f0813719 6,21-23,48-49
+data/flashcards/csharp-101-2.md
+  s_3f2b1d5539f104::t_c60a11c0924f59 1-17,19-26,28-51,53-113
+  s_3f2b1d5539f104::t_268e57461d5e11 18,27,52
+tests/flashcards.test.ts
+  s_3f2b1d5539f104::t_e410efcd08d08a 2,7-8,14-20
+data/branches.json
+  s_3f2b1d5539f104::t_3ab711f0813719 9-10
+tests/fixtures/coda-katas.md
+  s_3f2b1d5539f104::t_3ab711f0813719 54-56
+data/flashcards/csharp-101-5.md
+  s_3f2b1d5539f104::t_c60a11c0924f59 1-72
+assets/codama.css
+  s_3f2b1d5539f104::t_268e57461d5e11 5-9,172-178
+tests/profile-badge.test.ts
+  s_3f2b1d5539f104::t_268e57461d5e11 10
+src/render/pages.ts
+  s_3f2b1d5539f104::t_e410efcd08d08a 462-476,478-481
+  s_3f2b1d5539f104::t_3ab711f0813719 410,426,428-429,431-432,435-436,441,445,486-487
+tests/langages.test.ts
+  s_3f2b1d5539f104::t_268e57461d5e11 1-48
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "df20000c44500d8f0e69b6a712141bdc777f33aa",
+  "prompts": {},
+  "sessions": {
+    "s_3f2b1d5539f104": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0c905006-e269-421b-9869-40478d63548a",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Yoan Thirion <yoan.thirion@gmail.com>"
+    }
+  }
+}
