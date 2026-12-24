@@ -1,0 +1,117 @@
+src/render/md.ts
+  s_3f2b1d5539f104::t_acff996f4b4e5f 2,6-12,29
+  s_3f2b1d5539f104::t_6268a32778568f 13-23,30
+data/flashcards/csharp-101-5.md
+  s_3f2b1d5539f104::t_2256dd9c319d0d 18-20,32-35,45-47
+data/flashcards/coda-buzz.md
+  s_3f2b1d5539f104::t_2256dd9c319d0d 9-11,18-23,27-35,39-44,46
+data/flashcards/ddos-guard-kata.md
+  s_3f2b1d5539f104::t_2256dd9c319d0d 4-9,11,14-19,38-40,52-60,64-67
+data/flashcards/bowling-kata.md
+  s_3f2b1d5539f104::t_2256dd9c319d0d 4-11
+data/flashcards/prime.md
+  s_3f2b1d5539f104::t_2256dd9c319d0d 14-17,20-23,26-32,48-51,53,56-59
+data/flashcards/manhattan-distance.md
+  s_3f2b1d5539f104::t_2256dd9c319d0d 8-12,20-25
+data/flashcards/algos-star-wars-2.md
+  s_3f2b1d5539f104::t_2256dd9c319d0d 4-11,20-24
+tests/a11y/parcours.a11y.ts
+  s_3f2b1d5539f104::t_6268a32778568f 54-73
+data/flashcards/mars-rover.md
+  s_3f2b1d5539f104::t_2256dd9c319d0d 8-11,13,16-21,24-30
+data/flashcards/employee-onboarding.md
+  s_3f2b1d5539f104::t_2256dd9c319d0d 5-10,17-24,32-35,42-52,57-63
+data/flashcards/csharp-101-2.md
+  s_3f2b1d5539f104::t_2256dd9c319d0d 15-19,30-33,46-51,65-67,81-84
+data/flashcards/wtf-http.md
+  s_3f2b1d5539f104::t_2256dd9c319d0d 9-16,23-29,33-37,45-49
+data/flashcards/diamond-kata.md
+  s_3f2b1d5539f104::t_2256dd9c319d0d 12-21
+.claude/skills/flashcards/SKILL.md
+  s_3f2b1d5539f104::t_acff996f4b4e5f 27-29,41
+data/flashcards/weather-resilience-kata.md
+  s_3f2b1d5539f104::t_2256dd9c319d0d 12-19,22-29,32-38,45-50,72-75
+data/flashcards/curl-quests.md
+  s_3f2b1d5539f104::t_2256dd9c319d0d 17-22,25-28,40-45,48-51,55-59,65-68,76-79
+data/flashcards/les-3-enfants-les-plus-sages.md
+  s_3f2b1d5539f104::t_2256dd9c319d0d 5-9,12-17,29-34,52-58
+data/flashcards/avent-2026.md
+  s_3f2b1d5539f104::t_2256dd9c319d0d 9-12,16-20,34-42,45-52,57-64,73-79,87-96,103-109,111,114-122,124,128-132,137-146,162-165,168-172,176-184,193-199,203-206
+data/flashcards/linq-workshop-kata.md
+  s_3f2b1d5539f104::t_2256dd9c319d0d 5-11,23-26,29-34,40-45,52-56,58
+data/flashcards/pizzeria-ioc-kata.md
+  s_3f2b1d5539f104::t_2256dd9c319d0d 4-11,16-23,27-35,59-67,76-85
+data/flashcards/csharp-101-6.md
+  s_3f2b1d5539f104::t_2256dd9c319d0d 13-16,27-29,42-45
+data/flashcards/gilded-rose.md
+  s_3f2b1d5539f104::t_2256dd9c319d0d 5-8,28-35,40-54,58-65
+data/flashcards/demasquer-l-elfe-malveillant.md
+  s_3f2b1d5539f104::t_2256dd9c319d0d 5-8,12-17,19,22-28,35-41
+data/flashcards/pricing.md
+  s_3f2b1d5539f104::t_2256dd9c319d0d 5-9,20-25,30-33,38-43
+data/flashcards/goat-numeral.md
+  s_3f2b1d5539f104::t_2256dd9c319d0d 9-18,21-26,30-34
+data/flashcards/unit-tests.md
+  s_3f2b1d5539f104::t_2256dd9c319d0d 12-18,29-36,40-45,51-55,60-64
+data/flashcards/yahtzee.md
+  s_3f2b1d5539f104::t_2256dd9c319d0d 5-11,19-27
+tests/langages.test.ts
+  s_3f2b1d5539f104::t_6268a32778568f 43
+  s_3f2b1d5539f104::t_acff996f4b4e5f 4,21-42,44-45
+  s_3f2b1d5539f104::t_917a0bc4a9ddcf 46
+data/flashcards/csharp-101-1.md
+  s_3f2b1d5539f104::t_2256dd9c319d0d 12-14,27-31,41-44,59-62,72-74
+data/flashcards/csharp-101-4.md
+  s_3f2b1d5539f104::t_2256dd9c319d0d 14-17,28-31,47,58-62
+data/flashcards/csharp-101-3.md
+  s_3f2b1d5539f104::t_2256dd9c319d0d 18-21,33-36,52-55,65-68,79-82
+data/flashcards/no-more-loops.md
+  s_3f2b1d5539f104::t_2256dd9c319d0d 9-13,25-29,32-37,39,42-48
+data/flashcards/luhn.md
+  s_3f2b1d5539f104::t_2256dd9c319d0d 9-13,21-27
+data/flashcards/doom-fire.md
+  s_3f2b1d5539f104::t_2256dd9c319d0d 7-10,14-19,26-32,42-45
+data/flashcards/algos-star-wars-3.md
+  s_3f2b1d5539f104::t_2256dd9c319d0d 4-9,14-21
+data/flashcards/algos-avengers-3.md
+  s_3f2b1d5539f104::t_2256dd9c319d0d 5-9,12-19,27-32
+data/flashcards/algos-avengers-2.md
+  s_3f2b1d5539f104::t_2256dd9c319d0d 4-9,13-18,20-21,24-32
+data/flashcards/refactoring-du-bouchonnois.md
+  s_3f2b1d5539f104::t_2256dd9c319d0d 25-28,31-38,41-47,55-61,64-68
+data/flashcards/money-problem.md
+  s_3f2b1d5539f104::t_2256dd9c319d0d 9-14,16,19-25,27,38-46,49-57,60-65
+data/flashcards/stringcalculator.md
+  s_3f2b1d5539f104::t_2256dd9c319d0d 9-12,20-23,27-32
+data/flashcards/algos-avengers-1.md
+  s_3f2b1d5539f104::t_2256dd9c319d0d 4-9,14-21,23,30-36,40-46
+data/flashcards/sql-murder-mystery.md
+  s_3f2b1d5539f104::t_2256dd9c319d0d 18-21,26-31,38-41
+data/flashcards/watermarking.md
+  s_3f2b1d5539f104::t_2256dd9c319d0d 9-11,15-22,26-30
+data/flashcards/tell-dont-ask.md
+  s_3f2b1d5539f104::t_2256dd9c319d0d 4-9,11,14-20,22,34-40,48-51,53,56-59
+data/flashcards/zombie-farm.md
+  s_3f2b1d5539f104::t_2256dd9c319d0d 5-10,17-23,32-35,46-52,59-63,66-70,72
+assets/codama.css
+  s_3f2b1d5539f104::t_acff996f4b4e5f 173-175
+  s_3f2b1d5539f104::t_6268a32778568f 172,179,183
+data/flashcards/algos-star-wars-1.md
+  s_3f2b1d5539f104::t_2256dd9c319d0d 4-10,19-24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "9baa97c5b0a5b62a88f8602f531f971b1f8fb0ae",
+  "prompts": {},
+  "sessions": {
+    "s_3f2b1d5539f104": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0c905006-e269-421b-9869-40478d63548a",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Yoan Thirion <yoan.thirion@gmail.com>"
+    }
+  }
+}
