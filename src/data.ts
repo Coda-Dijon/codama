@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { KATAS_README_URL } from './config.ts';
 import { parseCatalogue } from './parse/catalogue.ts';
 import { parseDeck } from './parse/flashcards.ts';
-import type { Branch, Deck, Kata, KataMeta, Participant } from './types.ts';
+import type { Branch, Deck, Edition, Kata, KataMeta, Participant } from './types.ts';
 
 /** FAKE_DIR=tests/fixtures : participants, issues et catalogue factices, sans réseau. */
 const FAKE = process.env.FAKE_DIR;
@@ -23,6 +23,8 @@ export interface ReferenceData {
   katas: Kata[];
   participants: Participant[];
   decks: Deck[];
+  /** Éditions du calendrier de l'Avent. */
+  editions: Edition[];
   warnings: string[];
 }
 
@@ -41,7 +43,7 @@ export function checkParticipants(participants: Participant[]): string[] {
   return errors;
 }
 
-export function loadDecks(katas: Kata[], dir = 'data/flashcards'): { decks: Deck[]; errors: string[] } {
+export function loadDecks(katas: { id: string }[], dir = 'data/flashcards'): { decks: Deck[]; errors: string[] } {
   const decks: Deck[] = [];
   const errors: string[] = [];
   for (const file of existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.md')).sort() : []) {
@@ -65,11 +67,12 @@ export async function loadReferenceData(): Promise<ReferenceData> {
   const { katas: metas } = json<{ katas: Record<string, KataMeta> }>('data/katas.json');
   const katas = parseCatalogue(await readCatalogue(), branches, metas);
   const participants = json<Participant[]>(join(FAKE ?? 'data', 'participants.json'));
-  const { decks, errors: deckErrors } = loadDecks(katas);
+  const editions = json<Edition[]>('data/avent.json');
+  const { decks, errors: deckErrors } = loadDecks([...katas, ...editions]);
   const errors = [...checkParticipants(participants), ...deckErrors];
   if (errors.length) throw new Error(`Données invalides :\n- ${errors.join('\n- ')}`);
   const warnings = Object.keys(metas)
     .filter((id) => !katas.some((k) => k.id === id))
     .map((id) => `data/katas.json : « ${id} » n'est plus au catalogue`);
-  return { branches, katas, participants, decks, warnings };
+  return { branches, katas, participants, decks, editions, warnings };
 }

@@ -2,7 +2,7 @@ import { AxeBuilder } from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
 import { globSync } from 'node:fs';
 
-export const THEMES = ['couchant', 'sakura', 'nuit', 'cartouche'] as const;
+export const THEMES = ['couchant', 'sakura', 'nuit', 'cartouche', 'codadvent'] as const;
 
 /** Toutes les pages construites : « katas/index.html » → « /katas/ ». */
 export const PAGES = globSync('**/*.html', { cwd: 'dist' })
@@ -11,7 +11,7 @@ export const PAGES = globSync('**/*.html', { cwd: 'dist' })
 if (PAGES.length < 10) throw new Error('dist/ est vide ou incomplet : lancer « npm run test:a11y », qui construit la démo.');
 
 /** Une page par gabarit, pour les vérifications qui ne dépendent pas des données. */
-export const TEMPLATES = ['/', '/moi/', '/katas/', '/flashcards/', '/regles/', '/404.html', '/jardinier/', '/katas/gilded-rose/', '/katas/algos-star-wars/', '/arbre/ines/', '/arbre/ines/badges/', '/arbre/ines/carnet/'];
+export const TEMPLATES = ['/', '/moi/', '/katas/', '/flashcards/', '/regles/', '/404.html', '/jardinier/', '/katas/gilded-rose/', '/katas/algos-star-wars/', '/katas/avent-2026/', '/arbre/ines/', '/arbre/ines/badges/', '/arbre/ines/carnet/', '/arbre/zoe/', '/arbre/zoe/badges/', '/arbre/zoe/carnet/'];
 
 /** Ce qu'une personne a déjà choisi sur son appareil : thème, arbre retenu. */
 export const remember = (page: Page, values: Record<string, string>) =>

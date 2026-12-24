@@ -9,7 +9,7 @@ it('la page Flashcards range chaque carte une seule fois, sous la thématique de
     const topic = part.slice(0, part.indexOf('"'));
     return [...part.matchAll(/data-card="([^"]+)"/g)].map((m) => `${topic} ${m[1]}`);
   });
-  const expected = data.decks.flatMap((d) => d.cards.map((c) => `${data.katas.find((k) => k.id === d.kataId)!.branchId} ${c.id}`));
+  const expected = data.decks.flatMap((d) => d.cards.map((c) => `${data.katas.find((k) => k.id === d.kataId)?.branchId ?? data.editions.find((e) => e.id === d.kataId)!.id} ${c.id}`));
   expect(found.sort()).toEqual(expected.sort());
 });
 

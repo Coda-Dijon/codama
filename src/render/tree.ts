@@ -1,8 +1,9 @@
 // Dessin des arbres, en bonsaïs : le grand arbre détaillé d'une personne. Et sa vignette dans la forêt, un kodama.
 import { DEGREES } from '../badges.ts';
-import { kataUrl } from '../config.ts';
+import { chapterUrl, kataUrl } from '../config.ts';
 import { esc, plural } from '../text.ts';
-import type { BranchState, Degree, GrowthKind, Kata, Stage, Tree } from '../types.ts';
+import type { Advent, BranchState, Degree, GrowthKind, Kata, Stage, Tree } from '../types.ts';
+import { BULBS } from './profile-badge.ts';
 import { Canvas, smooth } from './pixel.ts';
 import { type Grid, kodamaId, kodamaSize, sprites } from './sprites.ts';
 
@@ -34,15 +35,18 @@ const TRUNK = smooth([[166, 170], [150, 150], [158, 128], [184, 112], [188, 90],
 const [SOIL, TOP] = [170, 38];
 /** Hauteur d'attache des 8 branches, de bas en haut, en alternant gauche et droite. */
 const SLOTS = [146, 136, 118, 104, 86, 74, 58, 46];
-/** Nuages et étiquettes restent entre ces limites : au-delà, ce sont les noms des branches. */
+/** Les nuages restent entre ces limites : au-delà, ce sont les noms des branches. */
 const [LEFT, RIGHT] = [48, 292];
-/** Place prise, au moins, au-dessus d'une branche par son nuage, et dessous jusqu'à sa première rangée d'étiquettes. */
-const [ABOVE, BELOW] = [15, 5];
-const [TAG, ROW] = [6.4, 7];
+/** Place prise, au moins, au-dessus d'une branche par son nuage, et dessous par sa plaque de degré. */
+const [ABOVE, BELOW] = [15, 12];
 /** Taille des animaux sur l'arbre, par rapport à leur motif de 20 × 18 px. */
 const ANIMAL = 2 / 3;
 /** L'animal mord un peu sur le dernier nuage, et la branche dépasse un peu sous lui. */
 const [BITE, BEYOND] = [2, 2];
+/** Un chiffre court : le SVG n'a pas besoin de plus de deux décimales. */
+const short = (n: number) => +n.toFixed(2);
+/** Hauteur d'une bulle d'aide. */
+const TIP = 9;
 /** Hauteur d'un nuage au-dessus du bois. */
 const CLOUD = 12;
 
@@ -57,13 +61,6 @@ const trunkWidth = (y: number, vigour: number) => Math.max(2, Math.round((4 + (1
 /** Le tronc forcit avec le nombre de branches ouvertes. */
 const vigourOf = (open: number) => Math.min(1, 0.45 + 0.1 * open);
 
-interface Tag {
-  kata: string;
-  name: string;
-  x: number; // bord gauche
-  width: number;
-  row: number;
-}
 interface BranchPlan {
   state: BranchState;
   left: boolean;
@@ -77,7 +74,6 @@ interface BranchPlan {
   /** Bord gauche et haut du dessin de l'animal, sans les marges vides de son motif. Aucun sur une branche à ouvrir. */
   animal?: Spot & Animal;
   tip: number;
-  tags: Tag[];
 }
 /** Un point du dessin ; `y` se compte depuis la hauteur de la branche, qui n'est connue qu'après `spread`. */
 interface Spot {
@@ -106,35 +102,14 @@ function animalOf({ rows }: Grid): Animal {
   };
 }
 
-/** Étiquettes sous leur nuage : chacune prend la première rangée libre, quitte à s'écarter un peu du tronc. */
-function placeTags(clouds: BranchPlan['clouds'], names: Map<string, string>, left: boolean, min: number, max: number): Tag[] {
-  const tags: Tag[] = [];
-  const dense = clouds.length > 3;
-  for (const { kata, x } of clouds) {
-    const name = names.get(kata) ?? kata;
-    const width = dense ? name.length * 1.95 + 3 : name.length * 2.23 + 5.1;
-    const ideal = clamp(x - width / 2, min, max - width);
-    for (let row = 0; ; row++) {
-      // Les nuages vont du tronc vers le bout : seule la dernière étiquette de la rangée peut gêner.
-      const last = tags.findLast((t) => t.row === row);
-      const at = !last ? ideal : left ? Math.min(ideal, last.x - width - 2) : Math.max(ideal, last.x + last.width + 2);
-      if (Math.abs(at - ideal) > 9 || at < min || at + width > max) continue;
-      tags.push({ kata, name, x: at, width, row });
-      break;
-    }
-  }
-  return tags;
-}
-const labelRows = (b: { tags: Tag[] }) => Math.max(1, ...b.tags.map((t) => t.row + 1));
-
-/** Place les nuages, l'animal, les bourgeons et les étiquettes d'une branche, en partant du tronc. */
-function plan(state: BranchState, slot: number, vigour: number, names: Map<string, string>, katas: Tree['katas']): BranchPlan {
+/** Place les nuages, l'animal et les bourgeons d'une branche, en partant du tronc. */
+function plan(state: BranchState, slot: number, vigour: number, katas: Tree['katas']): BranchPlan {
   const left = slot % 2 === 0;
   const out = left ? -1 : 1;
   const base = SLOTS[slot]!;
-  // Le tronc ondule : on part de son point le plus avancé, sur toute la hauteur du nuage et des étiquettes.
+  // Le tronc ondule : on part de son point le plus avancé, sur toute la hauteur du nuage et de la plaque.
   const sides: number[] = [];
-  for (let y = Math.max(TOP, base - ABOVE); y <= base + BELOW + 8; y++) sides.push(trunkX(y) + (out * trunkWidth(y, vigour)) / 2);
+  for (let y = Math.max(TOP, base - ABOVE); y <= base + BELOW + 1; y++) sides.push(trunkX(y) + (out * trunkWidth(y, vigour)) / 2);
   const edge = Math.round(left ? Math.min(...sides) : Math.max(...sides)) + out;
 
   const count = state.done.length;
@@ -149,9 +124,7 @@ function plan(state: BranchState, slot: number, vigour: number, names: Map<strin
   const root = Math.round(trunkX(base));
   const end = count ? clouds.at(-1)!.x + out * (cloudWidth / 2) : edge;
   const tip = !animal ? edge + out * 32 : end + out * (seated ? 1 : tail);
-  // Près du tronc, la place est à la plaque de degré.
-  const [min, max] = left ? [LEFT, edge - 9] : [edge + 9, RIGHT];
-  const b: BranchPlan = { state, left, root, edge, y: base, clouds, cloudWidth, buds: [], flowers: [], tip, tags: placeTags(clouds, names, left, min, max) };
+  const b: BranchPlan = { state, left, root, edge, y: base, clouds, cloudWidth, buds: [], flowers: [], tip };
   if (!animal) {
     b.buds = state.todo.map((_, i) => {
       const x = edge + out * Math.round(8 + (i * 22) / Math.max(1, state.todo.length - 1));
@@ -188,13 +161,12 @@ function plan(state: BranchState, slot: number, vigour: number, names: Map<strin
 /** Hauteur réelle d'une branche : son nuage, ses bourgeons, et surtout son animal. */
 const above = (b: BranchPlan) => Math.max(ABOVE, ...b.buds.map((p) => 1 - p.y), b.animal ? Math.ceil(1 - b.animal.y) : 0);
 
-/** Écarte les branches dont les étiquettes prennent plusieurs rangées : tout ce qui est au-dessus remonte. */
+/** Écarte les branches trop proches : tout ce qui est au-dessus remonte. */
 function spread(plans: BranchPlan[]) {
   let lift = 0;
   plans.forEach((b, k) => {
-    const below = BELOW + labelRows(b) * ROW;
     const under = plans[k - 2];
-    b.y = Math.min(SLOTS[k]! - lift, under ? under.y - above(under) - below : 158 - below);
+    b.y = Math.min(SLOTS[k]! - lift, under ? under.y - above(under) - BELOW : 158 - BELOW);
     lift = SLOTS[k]! - b.y;
   });
   return lift;
@@ -315,34 +287,41 @@ const text = (x: number, y: number, size: number, anchor: string, content: strin
 
 const DONE: Record<GrowthKind, string> = { leaf: 'pratiqué', flower: 'refait', fruit: 'animé' };
 
-/** Zones cliquables, transparentes : le nuage et l'étiquette d'un kata pratiqué, le bourgeon d'un kata à explorer. */
-function kataLinks(b: BranchPlan, tree: Tree, titles: Map<string, string>, outside: Set<string>): string {
+/** Une bulle d'aide, au survol ou au focus de ce qui la contient (codama.css). `y` : son bord haut. */
+function bubble(x: number, y: number, words: string): string {
+  const width = words.length * 2.6 + 8;
+  const left = clamp(x - width / 2, 2, 338 - width);
+  return `<g class="tip"><rect x="${left.toFixed(1)}" y="${short(y)}" width="${width.toFixed(1)}" height="${TIP}"/>${text(left + width / 2, y + 6.1, 4.5, 'middle', words, 600)}</g>`;
+}
+
+/** Zones cliquables, transparentes : le nuage d'un kata pratiqué, le bourgeon d'un kata à explorer. Une bulle donne leur nom. */
+function kataLinks(b: BranchPlan, tree: Tree, titles: Map<string, string>, outside: Set<string>, top: number): string {
   const zone = (x: number, y: number, width: number, height: number) =>
     `<rect x="${x.toFixed(1)}" y="${y}" width="${width.toFixed(1)}" height="${height}"/>`;
-  const link = (kata: string, className: string, state: string, zones: string) =>
-    `<a href="${kataUrl(kata)}" class="${className}"><title>${esc(titles.get(kata) ?? kata)}, ${state}</title>${zones}</a>`;
+  // La bulle se pose juste au-dessus de la zone, sans sortir du cadre.
+  const link = (kata: string, className: string, state: string, x: number, y: number, zones: string) => {
+    const name = `${titles.get(kata) ?? kata}, ${state}`;
+    const body = zones + bubble(x, Math.max(top + 1, y - TIP), name);
+    // Un kata hors catalogue n'a pas de page : il garde sa bulle, sans lien.
+    return outside.has(kata) ? `<g class="${className}" aria-hidden="true">${body}</g>` : `<a href="${kataUrl(kata)}" class="${className}" aria-label="${esc(name)}">${body}</a>`;
+  };
   const spacing = (xs: number[], max: number) => (xs.length > 1 ? Math.min(max, Math.abs(xs[1]! - xs[0]!)) : max);
   const wide = spacing(b.clouds.map((p) => p.x), b.cloudWidth);
   const done = b.clouds.map(({ kata, x }) => {
-    if (outside.has(kata)) return ''; // il n'a pas de page
-    const tag = b.tags.find((t) => t.kata === kata)!;
     // Un animal assis garde son propre clic : la zone du nuage commence sous ses pattes.
     const bottom = b.y - rise(b, x) + 2;
     const seat = b.animal && b.clouds.length > 3 && x + wide / 2 > b.animal.x && x - wide / 2 < b.animal.x + b.animal.width;
-    const top = seat ? Math.max(bottom - 14, Math.ceil(b.y + b.animal!.y + b.animal!.height)) : bottom - 14;
-    return link(kata, 'done', DONE[tree.katas[kata]!], zone(x - wide / 2, top, wide, bottom - top) + zone(tag.x, b.y + BELOW + tag.row * ROW, tag.width, TAG));
+    const from = seat ? Math.max(bottom - 14, Math.ceil(b.y + b.animal!.y + b.animal!.height)) : bottom - 14;
+    return link(kata, 'done', DONE[tree.katas[kata]!], x, from, zone(x - wide / 2, from, wide, bottom - from));
   });
   // Sur un nuage, les bourgeons ne sont pas à écart constant : le plus petit décide.
   const gaps = b.animal ? b.buds.slice(1).map((p, i) => Math.abs(p.x - b.buds[i]!.x)) : [];
   const narrow = Math.min(spacing(b.buds.map((p) => p.x), 8), ...gaps);
   // Sur un nuage, la zone d'un bourgeon s'arrête à la crête : dessous, on clique sur le kata pratiqué.
   const [over, tall] = b.clouds.length ? [3, 7] : [4, 11];
-  const todo = b.buds.map(({ x, y }, i) => link(b.state.todo[i]!, 'todo', 'à explorer', zone(x + 0.5 - narrow / 2, b.y + y - over, narrow, tall)));
+  const todo = b.buds.map(({ x, y }, i) => link(b.state.todo[i]!, 'todo', 'à explorer', x, b.y + y - over, zone(x + 0.5 - narrow / 2, b.y + y - over, narrow, tall)));
   return [...done, ...todo].join('');
 }
-
-/** Un chiffre court : le SVG n'a pas besoin de plus de deux décimales. */
-const short = (n: number) => +n.toFixed(2);
 
 /** L'animal, trop petit pour la grille de pixels de l'arbre : c'est le symbole de son motif, réduit. */
 const drawAnimal = ({ animal, y, state }: BranchPlan) =>
@@ -357,13 +336,40 @@ function branchZones(b: BranchPlan): string {
 }
 const plaqueX = (b: BranchPlan) => (b.left ? b.edge - 7 : b.edge + 1);
 
-export function bigTree(tree: Tree, katas: Kata[], label: string): string {
-  const names = new Map(katas.map((k) => [k.id, k.short]));
+/** Où pend l'ampoule d'un chapitre. */
+const bulbX = (n: number, count: number) => 10 + (n * 320) / (count - 1);
+
+/** Une ampoule par chapitre du calendrier, tendue en haut du ciel : allumée quand il est fait. */
+function garland({ edition, chapters }: Advent, top: number): string {
+  const step = 320 / (edition.chapters.length - 1);
+  const c = new Canvas();
+  for (let x = 0; x < 340; x++) c.set(x, top + 1 + Math.round(1.5 * Math.sin((Math.PI * (((x - 10) / step + 1) % 1)))), '#17351f');
+  edition.chapters.forEach((_, n) => {
+    const x = Math.round(bulbX(n, edition.chapters.length));
+    const color = chapters.includes(n) ? BULBS[n % BULBS.length]! : 'var(--l4)';
+    c.stamp(x - 1, top + 2, ['.k.', 'bbb', 'bbb', 'bbb', '.b.'], { k: '#17351f', b: color });
+  });
+  return `<g class="garland" shape-rendering="crispEdges">${c.toSvg()}</g>`;
+}
+
+/** Chaque ampoule, allumée ou non, ouvre son chapitre. Au survol ou au focus, une bulle dit lequel. */
+function chapterLinks({ edition, chapters }: Advent, top: number): string {
+  const count = edition.chapters.length;
+  const width = 320 / (count - 1);
+  return edition.chapters
+    .map(({ title }, n) => {
+      const [x, name] = [bulbX(n, count), `Jour ${n} : ${title}`];
+      return `<a href="${esc(chapterUrl(edition, n))}" class="chapter" aria-label="${esc(name)}, ${chapters.includes(n) ? 'fait' : 'à faire'}"><rect x="${(x - width / 2).toFixed(1)}" y="${top}" width="${width.toFixed(1)}" height="10"/>${bubble(x, top + 10, name)}</a>`;
+    })
+    .join('');
+}
+
+export function bigTree(tree: Tree, katas: Kata[], label: string, advent?: Advent): string {
   const titles = new Map(katas.map((k) => [k.id, k.title]));
   const outside = new Set(katas.filter((k) => k.outside).map((k) => k.id));
   const count = tree.branches.filter((b) => b.degree > 0).length;
   const vigour = vigourOf(count);
-  const plans = tree.branches.map((state, slot) => plan(state, slot, vigour, names, tree.katas));
+  const plans = tree.branches.map((state, slot) => plan(state, slot, vigour, tree.katas));
   const lift = spread(plans);
   const young = count < 3;
   // Un jeune arbre n'a que ses branches ouvertes ; les huit noms restent écrits de chaque côté.
@@ -389,29 +395,21 @@ export function bigTree(tree: Tree, katas: Kata[], label: string): string {
     c.stamp(166, SOIL - 11, SPROUT, SPROUT_COLORS);
   }
   drawPot(c);
-  // À droite du pot, les pieds au sol : le plus grand kodama passe sous le nom de la branche basse et à côté de sa dernière étiquette.
+  // À droite du pot, les pieds au sol : le plus grand kodama passe sous le nom de la branche basse.
   const size = kodamaSize(tree.stage);
   const kodama = `x="${313 - size.width * 0.75}" y="${188 - size.height * 1.5}" width="${size.width * 1.5}" height="${size.height * 1.5}"`;
 
-  const cards: string[] = [];
-  const words: string[] = [];
-  for (const b of plans) {
-    for (const t of b.tags) {
-      const y = b.y + BELOW + t.row * ROW;
-      const dense = b.tags.length > 3;
-      cards.push(`<rect x="${t.x.toFixed(1)}" y="${y}" width="${t.width.toFixed(1)}" height="${TAG}"/>`);
-      words.push(text(t.x + t.width / 2, y + 4.6, dense ? 3.4 : 3.9, 'middle', t.name, 600));
-    }
+  const words = plans.map((b) => {
     const [x, anchor] = b.left ? [5, 'start'] : [335, 'end'];
     const y = b.y - 14;
     const total = b.state.done.length + b.state.todo.length;
-    words.push(
-      `<g data-branch="${b.state.branch.id}">${text(x, y, 5.2, anchor, b.state.branch.title, 700)}${text(x, y + 5.2, 3.9, anchor, DEGREES[b.state.degree])}${text(x, y + 10, 3.9, anchor, `${b.state.done.length} sur ${total}`)}${branchZones(b)}</g>`,
-    );
-  }
+    return `<g data-branch="${b.state.branch.id}">${text(x, y, 5.2, anchor, b.state.branch.title, 700)}${text(x, y + 5.2, 3.9, anchor, DEGREES[b.state.degree])}${text(x, y + 10, 3.9, anchor, `${b.state.done.length} sur ${total}`)}${branchZones(b)}</g>`;
+  });
   // Au-dessus de la cime, la scène a déjà un peu de ciel : le cadre ne grandit que de ce qui manque.
-  const sky = Math.max(0, lift - 14, ...drawn.map((b) => (b.animal ? Math.ceil(4 - b.y - b.animal.y) : 0)));
-  return `<svg class="tree" viewBox="0 ${-sky} 340 ${204 + sky}" role="group" aria-label="${esc(label)}"><use href="#bg-scene" width="340" height="204"/><g shape-rendering="crispEdges">${c.toSvg()}</g>${drawn.map(drawAnimal).join('')}<use href="#${kodamaId(tree.stage)}" ${kodama}/><g aria-hidden="true"><g class="tags">${cards.join('')}</g><g class="words">${words.join('')}</g></g><g class="links">${count ? drawn.map((b) => kataLinks(b, tree, titles, outside)).join('') : ''}</g><rect data-kodama="" ${kodama} fill="none" pointer-events="all"/></svg>`;
+  // La guirlande passe au-dessus de tout : la cime et les animaux lui laissent sa place.
+  const [overCrown, overAnimals] = advent ? [-10, 14] : [-14, 4];
+  const sky = Math.max(0, lift + overCrown, ...drawn.map((b) => (b.animal ? Math.ceil(overAnimals - b.y - b.animal.y) : 0)));
+  return `<svg class="tree" viewBox="0 ${-sky} 340 ${204 + sky}" role="group" aria-label="${esc(label)}"><use href="#bg-scene" width="340" height="204"/>${advent ? garland(advent, -sky) : ''}<g shape-rendering="crispEdges">${c.toSvg()}</g>${drawn.map(drawAnimal).join('')}<use href="#${kodamaId(tree.stage)}" ${kodama}/><g class="words" aria-hidden="true">${words.join('')}</g><g class="links">${count ? drawn.map((b) => kataLinks(b, tree, titles, outside, -sky)).join('') : ''}${advent ? chapterLinks(advent, -sky) : ''}</g><rect data-kodama="" ${kodama} fill="none" pointer-events="all"/></svg>`;
 }
 
 /** Vignette de la forêt : le kodama de la personne, à son niveau. */
@@ -421,5 +419,5 @@ export const kodamaCard = (stage: Stage) => {
 };
 
 /** Équivalent texte de l'arbre (UI-03). */
-export const describeTree = (name: string, tree: Tree, when: string) =>
-  `Arbre de ${name}, ${when} : ${plural(tree.branches.filter((b) => b.degree).length, 'branche ouverte', 'branches ouvertes')}, ${plural(Object.keys(tree.katas).length, 'kata pratiqué', 'katas pratiqués')}`;
+export const describeTree = (name: string, tree: Tree, when: string, advent?: Advent) =>
+  `Arbre de ${name}, ${when} : ${plural(tree.branches.filter((b) => b.degree).length, 'branche ouverte', 'branches ouvertes')}, ${plural(Object.keys(tree.katas).length, 'kata pratiqué', 'katas pratiqués')}${advent ? `, et une guirlande de ${plural(advent.chapters.length, 'chapitre')} de l'Avent` : ''}`;

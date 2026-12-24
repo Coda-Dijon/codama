@@ -39,6 +39,10 @@ export const FIELDS = {
   hosts: 'Animé par',
 } as const;
 
+/** Cases du calendrier de l'Avent : l'année est dans le titre du champ, le numéro dans chaque case. */
+export const adventField = (year: number) => `Chapitres terminés (${year})`;
+export const adventUrl = (year: number) => issueUrl(`avent-${year}.yml`, {});
+
 /** Champs retirés des formulaires : les anciennes issues les contiennent encore, et leur réponse ne doit pas déborder sur le champ d'avant. */
 export const RETIRED_FIELDS = ['Ta promo', 'Promo des nouvelles personnes'];
 
@@ -59,3 +63,5 @@ export const hostUrl = (kata: Kata) => issueUrl('animer.yml', { title: `[Animer]
 
 /** La page d'un kata sur le site. */
 export const kataUrl = (id: string) => `${BASE}katas/${id}/`;
+/** Un chapitre du calendrier de l'Avent, sur son site. */
+export const chapterUrl = (edition: { url: string }, n: number) => `${edition.url}?day=${n}`;

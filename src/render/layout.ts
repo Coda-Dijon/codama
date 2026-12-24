@@ -16,6 +16,8 @@ export interface PageOptions {
   body: string;
   /** Personne à qui appartient la page : la navigation « Mon… » y reste tant qu'aucun arbre n'est retenu. */
   person?: string;
+  /** Cette personne a fini un calendrier de l'Avent : son arbre débloque le thème Codadvent. */
+  finisher?: boolean;
   scripts?: string[];
   /** Page cachée : les moteurs de recherche ne la gardent pas. */
   unlisted?: boolean;
@@ -30,7 +32,7 @@ export const THEMES = [
 ];
 
 /** Appliqué avant l'affichage, donc sans flash (UI-02). */
-const THEME_SCRIPT = `(function(){var t,s;try{t=localStorage.getItem('codama:theme');s=localStorage.getItem('codama:secret')}catch(e){}if(['sakura','couchant','nuit'].concat(s?'cartouche':[]).indexOf(t)<0)t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'nuit':'couchant';document.documentElement.dataset.theme=t;document.documentElement.dataset.js=1})()`;
+const THEME_SCRIPT = `(function(){var t,s,u;try{t=localStorage.getItem('codama:theme');s=localStorage.getItem('codama:secret');u=localStorage.getItem('codama:codadvent')}catch(e){}if(['sakura','couchant','nuit'].concat(s?'cartouche':[],u?'codadvent':[]).indexOf(t)<0)t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'nuit':'couchant';document.documentElement.dataset.theme=t;document.documentElement.dataset.js=1})()`;
 
 const ALT = "Codama, « C'est en pratiquant qu'on grandit » : de nuit, un grand bonsaï en pixel art, une branche et un animal par thématique de katas. À son pied, les 8 niveaux du kodama.";
 
@@ -101,7 +103,7 @@ ${o.unlisted ? '<meta name="robots" content="noindex">\n' : ''}${social(o)}
 <link rel="stylesheet" href="${BASE}assets/codama.css">
 <script>${THEME_SCRIPT}</script>
 </head>
-<body data-base="${esc(BASE)}"${o.person ? ` data-person="${esc(o.person)}"` : ''}>
+<body data-base="${esc(BASE)}"${o.person ? ` data-person="${esc(o.person)}"` : ''}${o.finisher ? ' data-finisher' : ''}>
 <a class="skip" href="#contenu">Aller au contenu</a>
 ${spriteSheet(content)}
 <div class="wrap">

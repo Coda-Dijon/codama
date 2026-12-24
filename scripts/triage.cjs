@@ -4,6 +4,7 @@ const LABELS = { pending: '⏳ en attente', validated: '✅ validé', toReview: 
 const TRAINER_ROLES = ['admin', 'maintain', 'write', 'triage'];
 const OTHER_KATA = 'Autre kata (hors catalogue)';
 const CATEGORIES = require('../data/branches.json').map((b) => b.title);
+const EDITIONS = require('../data/avent.json');
 const FILE = 'data/participants.json';
 
 /** Même présentation que le fichier d'origine : une personne par ligne, pour des diffs lisibles. */
@@ -35,6 +36,21 @@ function readGroup(body, createdAt) {
   return { people, day, problems };
 }
 
+/** Déclaration du calendrier de l'Avent → son année et les chapitres cochés. Même lecture que src/parse/issue.ts. */
+function readAdvent(body) {
+  const year = (body || '').match(/^### Chapitres terminés \((\d{4})\)/m)?.[1];
+  if (!year) return undefined;
+  const ticked = [...field(body, `Chapitres terminés (${year})`).matchAll(/^- \[x\] Chapitre (\d+)/gim)].map((m) => Number(m[1]));
+  return { edition: EDITIONS.find((e) => String(e.year) === year), year, chapters: [...new Set(ticked)].sort((a, b) => a - b) };
+}
+function checkAdvent({ edition, year, chapters }, createdAt) {
+  if (!edition) return { name: `Calendrier de l'Avent ${year}`, problems: ["ce calendrier n'est pas connu"] };
+  const problems = [];
+  if (!chapters.length) problems.push('coche au moins un chapitre');
+  if (parisDay(createdAt) > edition.until) problems.push(`les déclarations étaient ouvertes jusqu'au ${edition.until.split('-').reverse().join('/')}`);
+  return { name: edition.title, problems };
+}
+
 /** Kata déclaré → son nom, et ce qui manque s'il est hors catalogue. Même lecture que src/parse/issue.ts. */
 function readKata(body) {
   const label = body.match(/### Kata pratiqué\s+([^\r\n]+)/)?.[1].trim();
@@ -50,7 +66,8 @@ module.exports = async ({ github, context, core, wait = (ms) => new Promise((r) 
   const { owner, repo } = context.repo;
   const issue = context.payload.issue;
   if (!issue || issue.pull_request) return;
-  if (!(issue.body || '').includes('### Kata pratiqué')) return core.info('Pas une déclaration de kata.');
+  const advent = readAdvent(issue.body);
+  if (!advent && !(issue.body || '').includes('### Kata pratiqué')) return core.info('Pas une déclaration de kata.');
 
   const number = issue.number;
   const author = issue.user.login;
@@ -82,7 +99,7 @@ module.exports = async ({ github, context, core, wait = (ms) => new Promise((r) 
   const isGroup = hasGroup && (labels().includes(LABELS.group) || (await isTrainer(author)));
   const group = isGroup ? readGroup(issue.body, issue.created_at) : undefined;
 
-  const kata = readKata(issue.body);
+  const kata = advent ? checkAdvent(advent, issue.created_at) : readKata(issue.body);
   const problems = [...kata.problems, ...(group?.problems ?? [])];
 
   /** IN-02 : la première demande validée inscrit la personne, ou toutes celles du groupe. Rend le nombre de graines plantées. Réessaie si une autre validation vient d'écrire le fichier. */
@@ -110,6 +127,19 @@ module.exports = async ({ github, context, core, wait = (ms) => new Promise((r) 
     const title = kata.name && (group ? `${kata.name}, en groupe` : kata.name);
     if (title && title !== issue.title) await github.rest.issues.update({ owner, repo, issue_number: number, title });
     if (group && !labels().includes(LABELS.group)) await addLabel(LABELS.group);
+  }
+
+  // Des cases changées après la validation : personne ne les a relues, la déclaration repasse en attente.
+  const before = context.payload.changes?.body?.from;
+  if (advent && context.payload.action === 'edited' && before !== undefined && labels().includes(LABELS.validated)) {
+    const same = String(readAdvent(before)?.chapters) === String(advent.chapters);
+    if (!same && !(await isTrainer(sender))) {
+      await removeLabel(LABELS.validated);
+      await addLabel(LABELS.pending);
+      await github.rest.issues.update({ owner, repo, issue_number: number, state: 'open' });
+      await comment("⏳ Les chapitres cochés ont changé : cette déclaration repasse en attente. La prochaine fois, fais plutôt une nouvelle déclaration, tes chapitres s'ajoutent.");
+    }
+    return;
   }
 
   if (context.eventName === 'issues' && context.payload.action === 'opened') {
@@ -191,3 +221,4 @@ module.exports = async ({ github, context, core, wait = (ms) => new Promise((r) 
 };
 module.exports.readGroup = readGroup;
 module.exports.readKata = readKata;
+module.exports.readAdvent = readAdvent;

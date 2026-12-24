@@ -1988,6 +1988,7 @@
    ]
   ]
  },
+ "avent": {"palette": {"k": "#3a0c22", "g": "#4d9e3f", "l": "#8fd12f", "d": "#2e7a34", "y": "#ffd24a", "Y": "#fff3a8", "r": "#ff5a4d", "b": "#6ecbff", "t": "#8a4a26"}, "rows": ["........kk........", ".......kyyk.......", "......kyYYyk......", ".......kyyk.......", ".......kggk.......", "......kglggk......", ".....kgglgggk.....", "....kggrggggdk....", "......kglggk......", ".....kgglggdk.....", "....kgglggbgdk....", "...kgyggggggddk...", ".....kglgggdk.....", "....kgglggggdk....", "...kgglgrgggydk...", "..kgbggggggggddk..", ".kkkkkkkttkkkkkkk.", ".......kttk.......", ".......kkkk......."]},
  "jardinier": {
   "palette": {
    "a": "#3a0c22",

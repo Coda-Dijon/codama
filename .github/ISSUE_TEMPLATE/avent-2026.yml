@@ -1,0 +1,55 @@
+# Fichier généré par `npm run gen:issue-form` depuis le catalogue : ne pas modifier à la main.
+name: "Calendrier de l'Avent 2026"
+description: "Tous tes chapitres en une fois, même après coup. Jusqu'au 31 mars 2027."
+title: "Calendrier de l'Avent 2026"
+labels: ["⏳ en attente"]
+body:
+  - type: markdown
+    attributes:
+      value: "👀 **Cette déclaration est publique** : ton login, ton arbre, tes badges, ton binôme, ta phrase et le lien vers ton code sont visibles de tous. [Ce qui est public, et comment le retirer](https://coda-dijon.github.io/codama/regles/#ce-qui-est-public)."
+  - type: checkboxes
+    id: chapitres
+    attributes:
+      label: "Chapitres terminés (2026)"
+      description: "Coche ce que tu as fait. Tu en termines d'autres plus tard ? Refais une déclaration : ils s'ajoutent. Les énoncés sont sur https://codadvent.fr/"
+      options:
+        - label: "Chapitre 0 : Avant que tout commence (échauffement, en bonus)"
+        - label: "Chapitre 1 : Le message sous la surface"
+        - label: "Chapitre 2 : Le registre corrompu"
+        - label: "Chapitre 3 : Une histoire de sauvegarde"
+        - label: "Chapitre 4 : Un rythme instable"
+        - label: "Chapitre 5 : Un classement sous influence"
+        - label: "Chapitre 6 : Un système trop fragile…"
+        - label: "Chapitre 7 : Une disparition ?"
+        - label: "Chapitre 8 : Les températures fracturées"
+        - label: "Chapitre 9 : Le détecteur de portails"
+        - label: "Chapitre 10 : La traque"
+        - label: "Chapitre 11 : Wall-U"
+        - label: "Chapitre 12 : 404 : Mind Flayer not found"
+        - label: "Chapitre 13 : The Upside Rover"
+        - label: "Chapitre 14 : Une histoire de performance…"
+        - label: "Chapitre 15 : Un service trop généreux…"
+        - label: "Chapitre 16 : Les signaux de l'Upside Down"
+        - label: "Chapitre 17 : Le signal sous la tempête"
+        - label: "Chapitre 18 : Une brèche dans la réalité"
+        - label: "Chapitre 19 : Une ligne du temps corrompue…"
+        - label: "Chapitre 20 : La Panthère des Neiges"
+        - label: "Chapitre 21 : Le portail inversé"
+        - label: "Chapitre 22 : La mémoire de l'Upside Down"
+        - label: "Chapitre 23 : Trouver la faille"
+        - label: "Chapitre 24 : Hello World"
+  - type: input
+    id: appris
+    attributes:
+      label: "Qu'est-ce que j'ai principalement appris ?"
+      description: "Une phrase, facultative et publique."
+    validations:
+      required: false
+  - type: input
+    id: code
+    attributes:
+      label: "Lien vers ton code"
+      description: "Facultatif : un dépôt ou un gist public. Il s'affiche dans ton carnet."
+      placeholder: "https://github.com/mon-login/avent"
+    validations:
+      required: false

@@ -106,11 +106,45 @@ export interface EarnedBadge {
 }
 
 export interface Tree {
+  /** Niveau du kodama : celui des branches, plus ce que le calendrier de l'Avent lui a donné. */
   stage: Stage;
+  /** Niveau que donnent les branches à elles seules. */
+  base: Stage;
   practices: number;
   katas: Record<string, 'leaf' | 'flower' | 'fruit'>;
   branches: BranchState[];
   emas: EarnedBadge[]; // id : <branche>-<degré>
+}
+
+/** Une édition du calendrier de l'Avent (data/avent.json). Le chapitre 0 est un échauffement : il s'allume, mais ne compte pas. */
+export interface Edition {
+  /** Son nom parmi les katas : adresse de sa page et de son paquet de cartes. */
+  id: string;
+  year: number;
+  title: string;
+  short: string;
+  description: string;
+  url: string;
+  /** Dernier jour pour déclarer (AAAA-MM-JJ). */
+  until: string;
+  /** Du chapitre 0 au dernier, avec ce qu'on y pratique. */
+  chapters: { title: string; theme: string }[];
+}
+
+/** Une déclaration du calendrier : plusieurs chapitres d'un coup, souvent après coup. */
+export interface AdventRequest extends Pick<KataRequest, 'number' | 'login' | 'date' | 'learned' | 'codeUrl' | 'status' | 'issueUrl'> {
+  year: number;
+  chapters: number[];
+}
+
+/** Ce qu'une personne a fait d'une édition, toutes déclarations validées réunies. */
+export interface Advent {
+  edition: Edition;
+  /** Chapitres faits, dans l'ordre, sans doublon. */
+  chapters: number[];
+  entries: AdventRequest[];
+  /** Jour où le dernier chapitre a été déclaré : la personne est finisher. */
+  finished?: string;
 }
 
 export interface Person {
@@ -119,6 +153,8 @@ export interface Person {
   key: string; // login en minuscules
   growth: Growth[];
   requests: KataRequest[];
+  advent: Advent[];
+  adventRequests: AdventRequest[];
   tree: Tree;
   charms: EarnedBadge[]; // omamori
 }

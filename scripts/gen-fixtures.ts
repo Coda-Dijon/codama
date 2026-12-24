@@ -1,10 +1,10 @@
 // Données factices de la démo et des tests, inspirées des maquettes (npm run gen:fixtures).
 import { writeFileSync } from 'node:fs';
-import { FIELDS, LABELS, OTHER_KATA } from '../src/config.ts';
+import { adventField, FIELDS, LABELS, OTHER_KATA } from '../src/config.ts';
 import { slugify } from '../src/text.ts';
 
 type Fields = Partial<Record<keyof typeof FIELDS, string>>;
-interface Fake { login: string; date: string; f: Fields; labels?: string[]; open?: boolean }
+interface Fake { login: string; date: string; f: Fields; chapters?: number[]; labels?: string[]; open?: boolean }
 
 const participants = [
   ['camille', 'Camille'], ['noe', 'Noé'], ['ines', 'Inès'], ['malo', 'Malo'], ['jade', 'Jade'], ['sacha', 'Sacha'],
@@ -72,6 +72,14 @@ add('ines', '2026-06-11', OTHER_KATA, { outside: 'Mob programming sur le code du
 // Une nouvelle personne : sa première demande attend.
 add('nouvelle-tete', d[12]!, KATAS.buzz, {}, { open: true, labels: [LABELS.pending, LABELS.first] });
 
+// Le calendrier de l'Avent, déclaré après coup : une finisher, quelqu'un en route (en deux fois), quelqu'un sans kata, et une demande en attente.
+const advent = (login: string, date: string, chapters: number[], f: Fields = {}, more: Partial<Fake> = {}) => list.push({ login, date, f, chapters, ...more });
+const upTo = (n: number, from = 1) => Array.from({ length: n - from + 1 }, (_, i) => from + i);
+advent('zoe', '2026-12-26', upTo(24, 0), { learned: "Lire l'énoncé deux fois fait gagner une heure.", code: 'https://github.com/zoe/avent-2026' });
+advent('elias', '2026-12-20', upTo(5));
+advent('elias', '2027-01-08', [5, 6, 9, 10, 16], { learned: 'Une commande Unix remplace souvent vingt lignes.' });
+advent('lina', '2027-01-13', [1, 2, 3], {}, { open: true, labels: [LABELS.pending] });
+
 function titleOf(id: string): string {
   const byId: Record<string, string> = { pricing: KATAS.pricing, 'unit-tests': KATAS.tests, 'coda-buzz': KATAS.buzz, prime: KATAS.prime, stringcalculator: KATAS.calc, 'algos-avengers': KATAS.avengers, 'wtf-http': KATAS.wtf, 'goat-numeral': KATAS.goat, 'sql-murder-mystery': KATAS.mystery, 'bowling-kata': KATAS.bowling };
   return byId[id]!;
@@ -79,9 +87,10 @@ function titleOf(id: string): string {
 
 const issues = [...list].sort((a, b) => a.date.localeCompare(b.date)).map((x, i) => {
   const { f } = x;
-  const body = (Object.keys(FIELDS) as (keyof typeof FIELDS)[])
-    .filter((k) => k in f || ['partners', 'learned', 'code'].includes(k))
-    .map((k) => `### ${FIELDS[k]}\n\n${f[k] ?? '_No response_'}`)
+  const boxes = x.chapters && `### ${adventField(2026)}\n\n${upTo(24, 0).map((n) => `- [${x.chapters!.includes(n) ? 'x' : ' '}] Chapitre ${n} : …`).join('\n')}`;
+  const body = [...(boxes ? [boxes] : []), ...(Object.keys(FIELDS) as (keyof typeof FIELDS)[])
+    .filter((k) => k in f || (boxes ? ['learned', 'code'] : ['partners', 'learned', 'code']).includes(k))
+    .map((k) => `### ${FIELDS[k]}\n\n${f[k] ?? '_No response_'}`)]
     .join('\n\n');
   return {
     number: i + 1, url: `https://github.com/Coda-Dijon/codama/issues/${i + 1}`, author: x.login, state: x.open ? 'open' : 'closed',

@@ -1,0 +1,38 @@
+[
+  {
+    "id": "avent-2026",
+    "year": 2026,
+    "title": "Calendrier de l'Avent 2026",
+    "short": "Avent 2026",
+    "description": "Vingt-quatre défis à résoudre en décembre, et un échauffement : un peu d'algorithmique, de SQL, de Docker ou de refactoring, pour sauver Noël de l'Upside Down.",
+    "url": "https://codadvent.fr/",
+    "until": "2027-03-31",
+    "chapters": [
+      {"title": "Avant que tout commence", "theme": "Débogage"},
+      {"title": "Le message sous la surface", "theme": "Algorithmique"},
+      {"title": "Le registre corrompu", "theme": "Refactoring"},
+      {"title": "Une histoire de sauvegarde", "theme": "Système"},
+      {"title": "Un rythme instable", "theme": "Algorithmique"},
+      {"title": "Un classement sous influence", "theme": "SQL"},
+      {"title": "Un système trop fragile…", "theme": "Robustesse"},
+      {"title": "Une disparition ?", "theme": "Débogage"},
+      {"title": "Les températures fracturées", "theme": "Example Mapping"},
+      {"title": "Le détecteur de portails", "theme": "Algorithmique"},
+      {"title": "La traque", "theme": "Commandes Unix"},
+      {"title": "Wall-U", "theme": "CQS et fonctions pures"},
+      {"title": "404 : Mind Flayer not found", "theme": "Web Component"},
+      {"title": "The Upside Rover", "theme": "Docker"},
+      {"title": "Une histoire de performance…", "theme": "Performance et regex"},
+      {"title": "Un service trop généreux…", "theme": "Enshittification"},
+      {"title": "Les signaux de l'Upside Down", "theme": "Algorithmique"},
+      {"title": "Le signal sous la tempête", "theme": "Mutation testing"},
+      {"title": "Une brèche dans la réalité", "theme": "Sans exceptions"},
+      {"title": "Une ligne du temps corrompue…", "theme": "Git"},
+      {"title": "La Panthère des Neiges", "theme": "Cryptographie"},
+      {"title": "Le portail inversé", "theme": "Sécurité"},
+      {"title": "La mémoire de l'Upside Down", "theme": "Algorithmique"},
+      {"title": "Trouver la faille", "theme": "Sérialisation"},
+      {"title": "Hello World", "theme": "COBOL"}
+    ]
+  }
+]

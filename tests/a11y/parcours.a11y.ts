@@ -53,21 +53,21 @@ for (const group of ['pousse', 'branche']) {
   });
 }
 
-test('Arbre : nuage, étiquette et bourgeon mènent à la page du kata, à la souris comme au clavier (RGAA 7.3)', async ({ page }) => {
+test('Arbre : nuage et bourgeon mènent à la page du kata, à la souris comme au clavier (RGAA 7.3)', async ({ page }) => {
   const open = async () => {
     await page.goto('/arbre/ines/');
     return page.locator('[data-panel=pousse]:visible .tree');
   };
   // Chaque zone cliquable est bien celle qui reçoit le clic, sans être recouverte par une autre.
   const tree = await open();
-  const covered = await tree.locator('a rect').evaluateAll((rects) => rects.filter((r) => {
+  const covered = await tree.locator('a > rect').evaluateAll((rects) => rects.filter((r) => {
     r.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
     const { x, y, width, height } = r.getBoundingClientRect();
     return document.elementFromPoint(x + width / 2, y + height / 2)?.closest('a') !== r.closest('a');
   }).map((r) => r.closest('a')!.textContent));
   expect(covered).toEqual([]);
 
-  for (const zone of ['a.done rect:first-of-type', 'a.done rect:last-of-type', 'a.todo rect']) {
+  for (const zone of ['a.done > rect', 'a.todo > rect']) {
     const target = (await open()).locator(zone).first();
     const href = await target.evaluate((r) => r.closest('a')!.getAttribute('href')!);
     await target.click();

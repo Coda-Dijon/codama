@@ -78,6 +78,16 @@ Chaque personne a une image `/arbre/<login>/badge.svg` (niveau, katas, branches)
 
 Les jardinier·es ont le leur, avec ou sans arbre : taper « jardinier » au clavier n'importe où sur le site, ou ouvrir `/jardinier/`. Aucun lien n'y mène, mais la page est publique et le badge est le même pour tout le monde.
 
+### Le calendrier de l'Avent
+
+Une seule déclaration couvre plusieurs chapitres, même après coup. Elle se valide comme un kata, avec ✅. Plusieurs déclarations s'additionnent. Si l'auteur change ses cases après la validation, le bot la remet en attente ; d'ici là, ses chapitres ne comptent plus.
+
+Les éditions sont dans `data/avent.json` : adresse, date limite (`until`), titre et thème de chaque chapitre. Chacune a sa carte dans « Les katas », sa page `/katas/avent-2026/` et ses flashcards, dans `data/flashcards/avent-2026.md`. Après cette date, l'invitation disparaît du site et le bot refuse les nouvelles déclarations. Le formulaire, lui, reste visible sur GitHub : pour le retirer, supprimer `.github/ISSUE_TEMPLATE/avent-2026.yml` et ne plus le générer dans `src/gen-issue-form.ts`. **Garder l'édition dans `data/avent.json`**, sinon ses chapitres disparaissent des arbres.
+
+Pour une nouvelle année : ajouter une édition, lancer `npm run gen:issue-form`, puis adapter `regles.md`.
+
+Finir les chapitres 1 à 24 débloque le thème Codadvent, sur l'appareil où la personne a retenu son arbre, et l'image `/arbre/<login>/badge-codadvent.svg`, qui n'existe que pour les finishers. Ses spores s'arrêtent avec un bouton en bas de page, et n'apparaissent pas si le système demande moins d'animations.
+
 ### Un kata
 
 Ajouter un kata au README de coda-katas suffit : il apparaît au build suivant. Puis lancer `npm run gen:issue-form` et commiter, pour qu'il soit dans le formulaire (la CI le rappelle).
@@ -112,6 +122,7 @@ L'historique Git garde l'ancienne liste ; le réécrire si la personne le demand
 | `src/render/` | Pages, arbres et pixel art (SVG) |
 | `assets/` | CSS, polices, JavaScript du navigateur |
 | `data/` | Participants, métadonnées, flashcards, dessins |
+| `data/avent.json` | Les éditions du calendrier de l'Avent |
 | `data/visite.json` | Les étapes de la visite guidée de l'accueil (driver.js) |
 | `scripts/triage.cjs` | Le bot, lancé par `.github/workflows/site.yml` |
 | `tests/` | Tests et données fictives (`npm run gen:fixtures`), accessibilité dans `tests/a11y/` |

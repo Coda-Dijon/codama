@@ -24,26 +24,34 @@ const trees: [string, Tree][] = [
 ];
 
 const draw = (tree: Tree) => bigTree(tree, katas, 'Arbre');
-const tagsOf = (svg: string) =>
-  [...svg.match(/<g class="tags">(.*?)<\/g>/)![1]!.matchAll(/<rect x="([-\d.]+)" y="([-\d.]+)" width="([\d.]+)" height="([\d.]+)"/g)]
-    .map((m) => m.slice(1).map(Number) as [number, number, number, number]);
-
 it('le catalogue entier est bien pratiqué', () => expect(Object.keys(full.tree.katas)).toHaveLength(32));
 
 describe.each(trees)('%s', (_, tree) => {
   const svg = draw(tree);
-  const tags = tagsOf(svg);
 
-  it('chaque kata pratiqué a exactement une étiquette', () => {
-    const outside = svg.match(/<g class="words">(.*)<\/g>/)![1]!.replace(/<g data-branch.*?<\/g>/g, '');
-    const names = [...outside.matchAll(/<text[^>]*>(.*?)<\/text>/g)].map((m) => m[1]!.replace(/&#39;/g, "'"));
-    expect(names.sort()).toEqual(Object.keys(tree.katas).map((id) => katas.find((k) => k.id === id)!.short).sort());
-    expect(tags).toHaveLength(names.length);
+  it("la guirlande de l'Avent passe au-dessus de tout, dans le ciel dessiné", () => {
+    const lit = bigTree(tree, katas, 'Arbre', { edition: data.editions[0]!, chapters: [1], entries: [] });
+    const top = Number(lit.match(/viewBox="0 (-?\d+)/)![1]);
+    const bulbs = [...lit.matchAll(/class="chapter"[^>]*><rect x="[^"]+" y="([^"]+)" width="[^"]+" height="([^"]+)"/g)];
+    expect(bulbs).toHaveLength(25);
+    const bottom = Math.max(...bulbs.map((m) => Number(m[1]) + Number(m[2])));
+    expect(top).toBeGreaterThanOrEqual(-60); // au-delà, le ciel n'est plus peint
+    expect(Math.min(...bulbs.map((m) => Number(m[1])))).toBe(top);
+    // Le même arbre sans guirlande : son dessin, ses animaux et ses textes commencent tous plus bas.
+    // Les bulles, elles, peuvent passer devant.
+    const art = lit.replace(/<g class="tip">.*?<\/g>/g, '').replace(/<g class="garland".*?<\/g>/s, '').replace(/<a [^>]*class="chapter".*?<\/a>/gs, '');
+    const heights = [...art.matchAll(/ y="(-?[\d.]+)"/g), ...art.matchAll(/M-?[\d.]+[ ,]?(-?[\d.]+)h/g)].map((m) => Number(m[1]));
+    expect(Math.min(...heights)).toBeGreaterThanOrEqual(bottom);
   });
-  it('les étiquettes restent entre x = 48 et x = 292, et ne se chevauchent pas', () => {
-    expect(tags.filter(([x, , w]) => x < 48 || x + w > 292)).toEqual([]);
-    const overlaps = tags.flatMap((a, i) => tags.slice(i + 1).filter((b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3]).map((b) => [a, b]));
-    expect(overlaps).toEqual([]);
+  it('chaque kata a une seule bulle, à son nom, dans le cadre ; aucun nom de kata ne reste écrit', () => {
+    const drawn = tree.branches.filter((b) => b.degree || tree.branches.filter((o) => o.degree).length >= 3);
+    const tips = [...svg.matchAll(/<g class="tip"><rect x="([-\d.]+)" y="([-\d.]+)" width="([\d.]+)" height="([\d.]+)"\/><text[^>]*>(.*?), (?:pratiqué|refait|animé|à explorer)<\/text>/g)];
+    const title = (id: string) => katas.find((k) => k.id === id)!.title;
+    expect(tips.map((m) => m[5]!.replace(/&#39;/g, "'")).sort()).toEqual(drawn.flatMap((b) => [...b.done, ...b.todo]).map(title).sort());
+    const top = Number(svg.match(/viewBox="0 (-?\d+)/)![1]);
+    expect(tips.map((m) => m.slice(1, 5).map(Number)).filter(([x, y, w, h]) => x! < 0 || x! + w! > 340 || y! < top || y! + h! > 204)).toEqual([]);
+    // Hors des bulles, il ne reste que les trois lignes de chaque branche.
+    expect(svg.replace(/<g class="tip">.*?<\/g>/g, '').match(/<text/g)).toHaveLength(3 * data.branches.length);
   });
   it('chaque kata pratiqué, et chaque bourgeon dessiné, mène une seule fois à sa page', () => {
     const drawn = tree.branches.filter((b) => b.degree || tree.branches.filter((o) => o.degree).length >= 3);
@@ -88,10 +96,10 @@ describe.each(trees)('animaux : %s', (_, tree) => {
     const top = Number(svg.match(/viewBox="0 (-?\d+)/)![1]);
     expect(boxes.filter(([x, y, w]) => x < 48 || x + w > 292 || y < top + 2)).toEqual([]);
   });
-  it('ils ne couvrent ni étiquette, ni nom de branche, ni plaque, ni autre animal', () => {
+  it('ils ne couvrent ni nom de branche, ni plaque, ni autre animal', () => {
     const plaques = [...svg.matchAll(/<rect class="plaque" x="([-\d]+)" y="([-\d]+)"/g)].map((m): Box => [+m[1]!, +m[2]!, 7, 7]);
     expect(plaques).toHaveLength(boxes.length);
-    const obstacles = [...tagsOf(svg), ...namesOf(svg), ...plaques];
+    const obstacles = [...namesOf(svg), ...plaques];
     expect(boxes.flatMap((a, i) => [...obstacles, ...boxes.slice(i + 1)].filter((b) => overlap(a, b)).map((b) => [a, b]))).toEqual([]);
   });
   it('ils ne couvrent ni fleur ni fruit', () => {
@@ -121,15 +129,14 @@ const kodamaOf = (svg: string) =>
   svg.match(/<rect data-kodama="" x="([-\d.]+)" y="([-\d.]+)" width="([\d.]+)" height="([\d.]+)"/)!.slice(1).map(Number) as Box;
 
 describe.each([['presque vide', []], ['complet', others]] as const)('le plus grand kodama, arbre %s', (_, around) => {
-  it.each([1, 2, 3])('%i kata(s) sur Basics : il ne couvre ni étiquette, ni lien, ni nom de branche', (n) => {
+  it.each([1, 2, 3])('%i kata(s) sur Basics : il ne couvre ni lien, ni nom de branche', (n) => {
     const done = [...around, ...basics.slice(0, n)];
     const { tree } = play(done.map((k, i) => issue(new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10), { kata: k.title }))).alice;
     expect(tree.branches.find((b) => b.branch.id === 'basics')!.done).toHaveLength(n);
     const svg = draw({ ...tree, stage: 'arbre-ancien' });
-    const links = boxesIn(svg.match(/<g class="links">(.*?)<\/g>/)![1]!);
-    expect(tagsOf(svg)).toHaveLength(done.length);
-    expect(links.length).toBeGreaterThanOrEqual(2 * done.length);
+    const links = boxesIn(svg.replace(/<g class="tip">.*?<\/g>/g, '').match(/<g class="links">(.*?)<\/g>/)![1]!);
+    expect(links.length).toBeGreaterThanOrEqual(done.length);
     const kodama = kodamaOf(svg);
-    expect([...tagsOf(svg), ...links, ...namesOf(svg)].filter((b) => overlap(kodama, b))).toEqual([]);
+    expect([...links, ...namesOf(svg)].filter((b) => overlap(kodama, b))).toEqual([]);
   });
 });

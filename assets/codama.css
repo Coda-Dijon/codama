@@ -6,6 +6,7 @@
 [data-theme=sakura]{--bg:#f9dde2;--soft:#f1c2cd;--mut:#7a3a50;--s1:#d5e8f6;--s2:#f0e4f0;--s3:#fdf0ee;--h1:#f3bccb;--h2:#e397ae;--fl:#cdd59a;--fl2:#77914c;--l1:#f0dbe1;--l2:#e2c2cc;--l3:#d1a7b5;--l4:#c090a0;--l5:#a26f82;--link:#99284f;--us:#c23a69;--act:#3a0c22;--onact:#fff;--ink:#3a0c22;--card:#fff;--hover:#a02418;--strip:#cdd59a;--disc:#f8eaee;--code:#fdf1f3}
 [data-theme=nuit]{--bg:#1b2547;--soft:#34426f;--mut:#c3cce8;--s1:#26356a;--s2:#324482;--s3:#435896;--h1:#3a4a86;--h2:#2a3768;--fl:#3d6b57;--fl2:#24463a;--l1:#46548a;--l2:#3a4778;--l3:#5a699f;--l4:#65749f;--l5:#7f8dbb;--link:#b9d4ff;--us:#e6ff55;--act:#e6ff55;--onact:#3a0c22;--ink:#f4f6ff;--card:#283459;--hover:#e6ff55;--strip:#2f5a49;--disc:#52619a;--code:#1b2547;color-scheme:dark}
 [data-theme=cartouche]{--bg:#a9c8f8;--soft:#8fb3f0;--mut:#1f3878;--s1:#c6dcfb;--s2:#b8d2f9;--s3:#dbe9ff;--h1:#98bbf2;--h2:#84a9e8;--fl:#7fa8ee;--fl2:#2f55b8;--l1:#bfd7fb;--l2:#a4c3f6;--l3:#8aaeea;--l4:#6b92d8;--l5:#456bbd;--link:#173a9a;--us:#1a3f9c;--act:#101c48;--onact:#eaf3ff;--ink:#101c48;--card:#e3eeff;--hover:#101c48;--strip:#8fb3f0;--disc:#eaf3ff;--code:#c8dcfc}
+[data-theme=codadvent]{--bg:#06131f;--soft:#123a58;--mut:#a9cfe6;--s1:#020814;--s2:#06182a;--s3:#3b0f1e;--h1:#4a1626;--h2:#260c1c;--fl:#1e4f7a;--fl2:#6ecbff;--l1:#1b4566;--l2:#17405f;--l3:#2b5f86;--l4:#3a6f97;--l5:#5b93bb;--link:#9adcff;--us:#ff4d4d;--act:#ff4d4d;--onact:#020814;--ink:#e6f6ff;--card:#0c2235;--hover:#fff;--strip:#123a58;--disc:#1e4f7a;--code:#04101c;color-scheme:dark}
 
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Lexend,system-ui,sans-serif}
@@ -45,7 +46,7 @@ main{display:flex;flex-direction:column;gap:28px}
 .top nav a:hover{background:var(--soft);color:var(--ink)}
 .top nav a[aria-current]{background:var(--act);color:var(--onact)}
 .liste{position:relative;display:flex;align-self:flex-start;align-items:center;gap:10px;font-size:14px;font-weight:600}
-.liste select{appearance:none;min-height:44px;padding:0 38px 0 14px;border:2px solid var(--act);border-radius:0;background:var(--card);cursor:pointer}
+.liste select{appearance:none;min-width:0;min-height:44px;padding:0 38px 0 14px;border:2px solid var(--act);border-radius:0;background:var(--card);cursor:pointer}
 .liste[hidden]{display:none}
 .liste option{background:var(--card);color:var(--ink)}
 .themes{align-self:center}
@@ -100,12 +101,17 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
 /* L'arbre */
 .scroll{overflow-x:auto}
 .tree{display:block;width:100%;min-width:860px;height:auto;font-family:Lexend,sans-serif}
-.tree .tags{fill:var(--card)}
 .tree .words{fill:var(--ink)}
 .tree [data-branch]{cursor:pointer}
-.tree a rect{fill:transparent}
-.tree a:hover rect:last-of-type{stroke:var(--us)}
+.tree :is(a,.done) rect{fill:transparent}
+.tree :is(a,.done):hover>rect{stroke:var(--us)}
 .tree a:focus-visible{outline-width:2px;outline-offset:0}
+/* Les bulles : le jour d'une ampoule, un kata. Échap le referme (app.js). */
+.tree .tip{display:none}
+.tree :is(a,.done):is(:hover,:focus-visible)>.tip{display:block}
+[data-quiet] .tree :is(a,.done)>.tip{display:none}
+.tree .tip rect{fill:var(--card);stroke:var(--us)}
+.tree .tip text{fill:var(--ink)}
 .legend{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 28px;padding:6px;font-size:15px}
 .legend span{display:flex;align-items:center;gap:8px}
 .sq{width:16px;height:16px;border:4px solid}
@@ -147,8 +153,16 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
 /* Carnet */
 .log li{display:flex;gap:16px;padding:18px 0;border-top:2px solid var(--bg)}
 .log li>div{display:flex;flex-direction:column;gap:4px;min-width:0;overflow-wrap:anywhere}
+/* Une déclaration du calendrier : ses chapitres profitent de toute la largeur, sans filets. */
+.log li>div:has(.chapters){flex:1;align-items:flex-start}
+.log .chapters,.log li details{width:100%}
+.log .chapters li{padding:0;border:0}
 .learned{margin:4px 0;padding-left:14px;border-left:4px solid var(--us)}
 .learned b{font-size:14px}
+.chapters small{display:block;font-size:13px;font-weight:400;color:var(--mut)}
+.branch-head h2 a{color:inherit}
+.chapters{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:0 24px}
+.chapters a{display:flex;align-items:center;min-height:44px}
 .level{display:flex;align-items:center;gap:12px;align-self:flex-start;margin-top:8px;padding:10px 16px 10px 10px;background:var(--soft)}
 .level>:first-child{flex:none;display:flex;justify-content:center;width:60px}
 .before{padding:10px 14px;background:var(--code);font-size:15px}
@@ -210,6 +224,29 @@ code{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-ligatures:
 @keyframes attente{from{visibility:hidden}}
 [data-theme=cartouche] .btn,[data-theme=cartouche] .btn:hover{background:var(--act);color:var(--onact);box-shadow:0 4px 0 #2f55b8}
 
+/* Codadvent, débloqué en finissant le calendrier de l'Avent : l'Upside Down. L'arbre et la forêt pendent la tête en bas. Les textes, eux, restent à l'endroit. */
+.hang,[data-theme=codadvent] :is(.tree,.tree text,.forest .px,[data-kodama] .px){transform:scaleY(-1)}
+[data-theme=codadvent] .tree text{transform-box:fill-box;transform-origin:center}
+/* Le nom d'une branche repasse au-dessus de son degré et de son compte. */
+[data-theme=codadvent] .tree [data-branch] text:nth-of-type(1){transform:translateY(12px) scaleY(-1)}
+[data-theme=codadvent] .tree [data-branch] text:nth-of-type(3){transform:translateY(-10px) scaleY(-1)}
+/* Les dessins gèlent en bleu, sauf les ampoules de la guirlande. Les textes ne passent par aucun filtre. */
+.hang,[data-theme=codadvent] :is(.px,.half>svg,.tree>use:not([href="#bg-scene"]),.tree>[shape-rendering]:not(.garland),.sq){filter:grayscale(1) sepia(1) hue-rotate(165deg) saturate(2.4)}
+[data-theme=codadvent] .hang .px{filter:none}
+[data-theme=codadvent] .garland{filter:drop-shadow(0 0 2px #ffd24a)}
+[data-theme=codadvent] :is(.card,.soft){box-shadow:inset 0 0 0 1px #1e4f7a,0 0 18px rgba(110,203,255,.16)}
+[data-theme=codadvent] .logo{text-shadow:0 0 14px rgba(110,203,255,.55)}
+[data-theme=codadvent] h1{color:#ff4d4d;text-shadow:0 0 16px rgba(255,77,77,.55)}
+[data-theme=codadvent] .btn,[data-theme=codadvent] .btn:hover{background:var(--act);color:var(--onact);box-shadow:0 4px 0 #8f1d1d}
+/* Les spores : deux couches de points qui montent, l'une plus vite que l'autre. Posées, et arrêtées, par app.js. */
+.spores,[data-spores]{display:none}
+.spores{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+.spores::before,.spores::after{content:"";position:absolute;inset:0 0 -460px;opacity:.75;background:radial-gradient(circle at 60px 90px,#c8c0b8 1.2px,transparent 4px),radial-gradient(circle at 210px 300px,#ff4d4d 1.6px,transparent 6px),radial-gradient(circle at 340px 170px,#c8c0b8 1px,transparent 3px),radial-gradient(circle at 400px 410px,#c8c0b8 1.5px,transparent 5px);background-size:460px 460px}
+.spores::after{inset:0 0 -620px;opacity:.5;background-size:620px 620px;background-position:130px 70px}
+@keyframes spores{to{transform:translateY(-460px)}}
+@keyframes spores-loin{to{transform:translateY(-620px)}}
+@keyframes derive{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
+
 @media (max-width:1180px){
   footer{grid-template-columns:1fr;justify-items:center}
   footer div{justify-content:center}
@@ -231,5 +268,9 @@ code{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-ligatures:
 @media (prefers-reduced-motion:no-preference){
   .btn{transition:background-color .15s}
   html{scroll-behavior:smooth}
+  [data-theme=codadvent] .spores{display:block;animation:derive 9s ease-in-out infinite alternate}
+  [data-theme=codadvent] [data-spores]{display:inline-block}
+  .spores::before{animation:spores 22s linear infinite}
+  .spores::after{animation:spores-loin 44s linear infinite}
 }
-@media print{.top,footer,.btn,.btn2{display:none}}
+@media print{.spores,.top,footer,.btn,.btn2{display:none}}

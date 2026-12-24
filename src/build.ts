@@ -5,10 +5,10 @@ import { fetchEcoindex } from './ecoindex.ts';
 import { fetchIssues } from './github.ts';
 import { page, type PageOptions } from './render/layout.ts';
 import {
-  badgesPage, flashcardsPage, forestPage, gardenerPage, kataPage, katasPage, mePage, notebookPage, notFoundPage, treePage, type SiteContext,
+  adventPage, badgesPage, flashcardsPage, forestPage, gardenerPage, kataPage, katasPage, mePage, notebookPage, notFoundPage, treePage, type SiteContext,
 } from './render/pages.ts';
 import { animalsFile, cachettes } from './render/jeu.ts';
-import { BADGE_COLORS, badgeFile, gardenerBadge, profileBadge } from './render/profile-badge.ts';
+import { BADGE_COLORS, badgeFile, CODADVENT, finisherBadge, gardenerBadge, profileBadge } from './render/profile-badge.ts';
 import { rulesPage } from './render/regles.ts';
 import { visitScript, visitStyles } from './render/visite.ts';
 import { classifyIssues, computePeople, enroll } from './rules.ts';
@@ -18,8 +18,8 @@ const OUT = 'dist';
 const PITCH = 'Un arbre par personne, qui pousse à chaque kata du midi à Coda. Rien n\'est noté, et aucune feuille ne tombe.';
 
 const data = await loadReferenceData();
-const { requests, warnings, outside } = classifyIssues(await fetchIssues(), data);
-const people = computePeople(enroll(data.participants, requests), requests, data.branches, [...data.katas, ...outside]);
+const { requests, advent, warnings, outside } = classifyIssues(await fetchIssues(), data);
+const people = computePeople(enroll(data.participants, [...requests, ...advent]), requests, data.branches, [...data.katas, ...outside], advent, data.editions);
 const ecoindex = await fetchEcoindex();
 const today = process.env.TODAY ?? parisDay(new Date());
 const ctx: SiteContext = {
@@ -58,16 +58,23 @@ for (const kata of ctx.katas) {
   const deck = ctx.decks.some((d) => d.kataId === kata.id);
   html({ path: `katas/${kata.id}/`, title: kata.title, description: kata.description ?? `Le kata ${kata.title}.`, nav: 'katas', scripts: deck ? ['cartes.js'] : [], body: kataPage(ctx, kata) });
 }
+for (const e of ctx.editions) html({ path: `katas/${e.id}/`, title: e.title, description: e.description, nav: 'katas', scripts: ['cartes.js', 'katas.js'], body: adventPage(ctx, e) });
 for (const p of people) {
   const path = `arbre/${p.key}/`;
-  html({ path, title: `L'arbre de ${p.name}`, description: `L'arbre de ${p.name} : ${p.tree.practices} kata(s) pratiqué(s).`, nav: 'arbre', person: p.key, body: treePage(ctx, p) });
-  html({ path: `${path}badges/`, title: `Les badges de ${p.name}`, description: `Ema et omamori de ${p.name}.`, nav: 'badges', person: p.key, body: badgesPage(ctx, p) });
-  html({ path: `${path}carnet/`, title: `Le carnet de ${p.name}`, description: `Le chemin parcouru par ${p.name}, kata après kata.`, nav: 'carnet', person: p.key, body: notebookPage(ctx, p) });
+  const last = p.advent.findLast((a) => a.finished);
+  const finisher = Boolean(last);
+  html({ path, title: `L'arbre de ${p.name}`, description: `L'arbre de ${p.name} : ${p.tree.practices} kata(s) pratiqué(s).`, nav: 'arbre', person: p.key, finisher, body: treePage(ctx, p) });
+  html({ path: `${path}badges/`, title: `Les badges de ${p.name}`, description: `Ema et omamori de ${p.name}.`, nav: 'badges', person: p.key, finisher, body: badgesPage(ctx, p) });
+  html({ path: `${path}carnet/`, title: `Le carnet de ${p.name}`, description: `Le chemin parcouru par ${p.name}, kata après kata.`, nav: 'carnet', person: p.key, finisher, body: notebookPage(ctx, p) });
   for (const theme of Object.keys(BADGE_COLORS)) write(`${path}${badgeFile(theme)}`, profileBadge(p, theme));
+  if (last) write(`${path}${badgeFile(CODADVENT)}`, finisherBadge(p, last));
   // Lu par la page des katas, pour la personne retenue sur l'appareil.
   write(`${path}moi.json`, JSON.stringify({
-    katas: p.tree.katas,
-    branches: Object.fromEntries(p.tree.branches.map((b) => [b.branch.id, { degree: b.degree, done: b.done.filter((id) => ctx.katas.some((k) => k.id === id)).length }])),
+    katas: { ...p.tree.katas, ...Object.fromEntries(p.advent.flatMap((a) => a.chapters.map((n) => [`${a.edition.id}-${n}`, 'leaf']))) },
+    branches: {
+      ...Object.fromEntries(p.tree.branches.map((b) => [b.branch.id, { degree: b.degree, done: b.done.filter((id) => ctx.katas.some((k) => k.id === id)).length }])),
+      ...Object.fromEntries(p.advent.map((a) => [a.edition.id, { done: a.chapters.length }])),
+    },
   }));
 }
 
@@ -80,6 +87,7 @@ write('data.json', JSON.stringify({
     stage: p.tree.stage,
     growth: p.growth.map((g) => ({ n: g.n, date: g.date, kata: g.kataId, part: g.part, kind: g.kind })),
     badges: [...p.tree.emas, ...p.charms],
+    advent: p.advent.length ? p.advent.map((a) => ({ year: a.edition.year, chapters: a.chapters, finished: a.finished })) : undefined,
   })),
 }));
 
@@ -88,4 +96,4 @@ const silent = ctx.katas.filter((k) => !k.description);
 if (silent.length) console.warn(`⚠️  Sans description dans data/katas.json : ${silent.map((k) => k.id).join(', ')}`);
 const without = ctx.katas.filter((k) => !ctx.decks.some((d) => d.kataId === k.id));
 if (without.length) console.log(`🃏 Sans flashcards (${without.length}) : ${without.map((k) => k.id).join(', ')}`);
-console.log(`✅ Site généré dans ${OUT}/ : ${people.length} arbres, ${requests.filter((r) => r.status === 'validated').length} demandes validées, ${requests.filter((r) => r.status !== 'validated').length} ouvertes, le ${today}.`);
+console.log(`✅ Site généré dans ${OUT}/ : ${people.length} arbres, ${[...requests, ...advent].filter((r) => r.status === 'validated').length} demandes validées, ${[...requests, ...advent].filter((r) => r.status !== 'validated').length} ouvertes, le ${today}.`);

@@ -2,14 +2,16 @@
 //   npm run gen:issue-form      → écrit les fichiers
 //   npm run check:issue-form    → échoue si un fichier n'est pas à jour (CI)
 import { readFileSync, writeFileSync } from 'node:fs';
-import { FIELDS, LABELS, OTHER_KATA, SITE_URL } from './config.ts';
+import { adventField, FIELDS, LABELS, OTHER_KATA, SITE_URL } from './config.ts';
 import { readCatalogue } from './data.ts';
+import { longDate } from './text.ts';
 import { parseCatalogue } from './parse/catalogue.ts';
-import type { Branch, KataMeta } from './types.ts';
+import type { Branch, Edition, KataMeta } from './types.ts';
 
 const DIR = '.github/ISSUE_TEMPLATE';
 const branches = JSON.parse(readFileSync('data/branches.json', 'utf8')) as Branch[];
 const { katas: metas } = JSON.parse(readFileSync('data/katas.json', 'utf8')) as { katas: Record<string, KataMeta> };
+const editions = JSON.parse(readFileSync('data/avent.json', 'utf8')) as Edition[];
 const katas = parseCatalogue(await readCatalogue(), branches, metas);
 const q = (s: string) => JSON.stringify(s); // une chaîne JSON est une chaîne YAML valide
 
@@ -75,6 +77,21 @@ const forms: Record<string, string> = {
       field('input', 'date', 'Midis possibles', { placeholder: q('Les jeudis de février') }, true),
       field('textarea', 'message', 'Un mot pour les jardinier·es', { description: q('Facultatif : à deux, avec une contrainte, à une date précise…') }),
     ].join(''),
+  ...Object.fromEntries(editions.map((e) => [`avent-${e.year}.yml`,
+    head(e.title, `Tous tes chapitres en une fois, même après coup. Jusqu'au ${longDate(e.until)}.`, e.title, [LABELS.pending]) +
+    [
+      notice,
+      `  - type: checkboxes
+    id: chapitres
+    attributes:
+      label: ${q(adventField(e.year))}
+      description: ${q(`Coche ce que tu as fait. Tu en termines d'autres plus tard ? Refais une déclaration : ils s'ajoutent. Les énoncés sont sur ${e.url}`)}
+      options:
+${e.chapters.map(({ title }, n) => `        - label: ${q(`Chapitre ${n} : ${title}${n ? '' : ' (échauffement, en bonus)'}`)}`).join('\n')}
+`,
+      field('input', 'appris', FIELDS.learned, { description: q('Une phrase, facultative et publique.') }),
+      field('input', 'code', FIELDS.code, { description: q('Facultatif : un dépôt ou un gist public. Il s\'affiche dans ton carnet.'), placeholder: q('https://github.com/mon-login/avent') }),
+    ].join('')])),
   'config.yml': 'blank_issues_enabled: true\n',
 };
 

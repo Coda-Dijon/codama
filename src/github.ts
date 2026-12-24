@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Octokit } from '@octokit/rest';
 import { REPO } from './config.ts';
-import { isKataRequest } from './parse/issue.ts';
+import { isAdventRequest, isKataRequest } from './parse/issue.ts';
 import type { Issue } from './types.ts';
 
 /** Toutes les déclarations (issues ouvertes et fermées) du repo central. FAKE_DIR permet un build hors ligne. */
@@ -19,7 +19,7 @@ export async function fetchIssues(): Promise<Issue[]> {
   const octokit = new Octokit({ auth: token });
   const raw = await octokit.paginate(octokit.rest.issues.listForRepo, { owner, repo, state: 'all', per_page: 100 });
   return raw
-    .filter((i) => !i.pull_request && isKataRequest(i.body))
+    .filter((i) => !i.pull_request && (isKataRequest(i.body) || isAdventRequest(i.body)))
     .map((i) => ({
       number: i.number,
       url: i.html_url,

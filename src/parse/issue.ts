@@ -1,7 +1,8 @@
 import { FIELDS, LABELS, OTHER_KATA, RETIRED_FIELDS } from '../config.ts';
 import { parisDay, slugify } from '../text.ts';
-import type { Branch, Issue, Kata, KataRequest } from '../types.ts';
+import type { AdventRequest, Branch, Edition, Issue, Kata, KataRequest } from '../types.ts';
 
+const ADVENT_FIELD = /^Chapitres terminés \((\d{4})\)$/;
 const FIELD_NAMES = new Set<string>([...Object.values(FIELDS), ...RETIRED_FIELDS]);
 
 /** Corps d'une issue de formulaire → { titre du champ : valeur }. Un « ### » dans un bloc de code n'est pas un champ. */
@@ -13,7 +14,7 @@ export function sections(body: string): Record<string, string> {
     const mark = line.match(/^(`{3,})/)?.[1];
     if (mark) fence = fence ? (mark.length >= fence.length ? undefined : fence) : mark;
     const name = !fence && line.startsWith('### ') ? line.slice(4).trim() : undefined;
-    if (name && FIELD_NAMES.has(name) && !out[name]) current = out[name] = [];
+    if (name && (FIELD_NAMES.has(name) || ADVENT_FIELD.test(name)) && !out[name]) current = out[name] = [];
     else current?.push(line);
   }
   return Object.fromEntries(
@@ -24,6 +25,8 @@ export function sections(body: string): Record<string, string> {
 }
 
 export const isKataRequest = (body: string | null | undefined) => (body ?? '').includes(`### ${FIELDS.kata}`);
+
+export const isAdventRequest = (body: string | null | undefined) => /^### Chapitres terminés \(\d{4}\)/m.test(body ?? '');
 
 const oneLine = (s: string | undefined) => s?.replace(/\s+/g, ' ').trim() || undefined;
 const httpUrl = (s: string | undefined) => {
@@ -77,6 +80,23 @@ export function readDay(s: string, last: string): string | undefined {
   return /^\d{4}-\d\d-\d\d$/.test(day) && !Number.isNaN(date.getTime()) && date.toISOString().startsWith(day) && day <= last ? day : undefined;
 }
 
+const statusOf = (issue: Issue): KataRequest['status'] =>
+  issue.state === 'closed' ? 'validated' : issue.labels.includes(LABELS.toReview) ? 'to-review' : 'pending';
+
+/** Une déclaration du calendrier de l'Avent. Un texte dit pourquoi elle est ignorée. */
+export function parseAdvent(issue: Issue, editions: Edition[]): AdventRequest | string {
+  const f = sections(issue.body);
+  const name = Object.keys(f).find((k) => ADVENT_FIELD.test(k));
+  const edition = editions.find((e) => String(e.year) === name?.match(ADVENT_FIELD)![1]);
+  const date = parisDay(issue.createdAt);
+  const ignored = (why: string) => `Issue #${issue.number} ignorée : ${why}`;
+  if (!name || !edition) return ignored('calendrier inconnu ou aucune case');
+  if (date > edition.until) return ignored(`calendrier ${edition.year} clos depuis le ${edition.until}`);
+  const chapters = [...new Set([...f[name]!.matchAll(/^- \[x\] Chapitre (\d+)/gim)].map((m) => Number(m[1])))].filter((n) => n < edition.chapters.length).sort((a, b) => a - b);
+  if (!chapters.length) return ignored('aucun chapitre coché');
+  return { number: issue.number, login: issue.author.toLowerCase(), date, year: edition.year, chapters, learned: oneLine(f[FIELDS.learned]), codeUrl: httpUrl(f[FIELDS.code]), status: statusOf(issue), issueUrl: issue.url };
+}
+
 /** Transforme une issue du formulaire en demandes ; explique dans `warning` ce qui n'a pas été compris. */
 export function parseIssue(issue: Issue, context: ParseContext): ParsedIssue {
   const f = sections(issue.body);
@@ -97,8 +117,7 @@ export function parseIssue(issue: Issue, context: ParseContext): ParsedIssue {
     learned: oneLine(f[FIELDS.learned]),
     codeUrl: httpUrl(f[FIELDS.code]),
     hosted: f[FIELDS.hosted] === 'Oui',
-    status:
-      issue.state === 'closed' ? 'validated' : issue.labels.includes(LABELS.toReview) ? 'to-review' : 'pending',
+    status: statusOf(issue),
     issueUrl: issue.url,
   };
   if (!issue.labels.includes(LABELS.group)) return { requests: [request], ...outside };

@@ -67,6 +67,16 @@ Une **flashcard** est une petite carte : une question d'un côté, sa réponse d
 
 C'est un entraînement libre : les cartes ne font pas pousser ton arbre, et tes réponses restent dans ton navigateur. Personne d'autre ne les voit.
 
+## Le calendrier de l'Avent
+
+Tu as suivi le [Calendrier de l'Avent 2026](https://codadvent.fr/) ? Coche les chapitres que tu as faits dans [un seul formulaire](https://github.com/Coda-Dijon/codama/issues/new?template=avent-2026.yml), même après coup, jusqu'au 31 mars 2027. Un·e jardinier·e valide, et :
+
+- une ampoule s'allume par chapitre, sur la guirlande au-dessus de ton arbre ;
+- ton kodama gagne **un niveau tous les 4 chapitres**, jusqu'au grand arbre. Le dernier niveau, arbre ancien, demande toujours d'animer des katas ;
+- avec les chapitres 1 à 24, tu es **finisher** : tu débloques le thème Codadvent, aux couleurs de l'Upside Down, et un badge pour ton profil GitHub.
+
+Tu en termines d'autres plus tard ? Refais une déclaration : ils s'ajoutent. Le chapitre 0 est un échauffement : il allume son ampoule, sans compter pour les niveaux.
+
 ## Si ton kata n'est pas dans la liste
 
 Choisis « Autre kata (hors catalogue) », puis donne son nom et sa catégorie : il compte comme les autres.
@@ -84,7 +94,7 @@ En bas de ta page « Mes badges », copie le code du badge et colle-le dans le R
 Le site et le dépôt GitHub sont publics, sans connexion. Sont visibles de tous :
 
 - ton login GitHub, et ton prénom si un·e jardinier·e l'a ajouté ;
-- ton arbre, tes badges et ton carnet ;
+- ton arbre, tes badges, ton carnet et tes chapitres du calendrier de l'Avent ;
 - ton binôme, ta phrase, et le code ou les liens que tu donnes.
 
 Tes réponses aux flashcards, ton thème, le choix de ton arbre et tes petites découvertes restent dans ton navigateur.

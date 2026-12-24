@@ -8,13 +8,53 @@
   }
 
   var themes = document.querySelector('.themes select');
+  // Codadvent : débloqué par l'arbre d'une personne qui a fini le calendrier de l'Avent, s'il est retenu ici.
+  var CODADVENT = 'codadvent', finisher = 'finisher' in document.body.dataset;
+  function offer() {
+    if (store('codama:codadvent') && !themes.querySelector('[value=' + CODADVENT + ']')) themes.add(new Option('Codadvent', CODADVENT));
+  }
+  function unlock() {
+    store('codama:codadvent', '1');
+    offer();
+    all('[data-codadvent]').forEach(function (b) { b.hidden = false; });
+  }
+  offer();
+  // Les spores de Codadvent, et le bouton qui les arrête : une animation sans fin doit pouvoir l'être (RGAA 13.8).
+  var spores, stop;
+  function drift() {
+    if (root.dataset.theme !== CODADVENT) return;
+    if (!stop) {
+      stop = document.createElement('button');
+      stop.type = 'button';
+      stop.className = 'btn2';
+      stop.dataset.spores = '';
+      stop.addEventListener('click', function () { store('codama:spores', spores ? 'non' : 'oui'); drift(); });
+      document.querySelector('footer div').appendChild(stop);
+    }
+    var on = store('codama:spores') !== 'non';
+    if (on && !spores) {
+      spores = document.createElement('div');
+      spores.className = 'spores';
+      spores.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(spores);
+    } else if (!on && spores) {
+      spores.remove();
+      spores = null;
+    }
+    stop.textContent = on ? 'Arrêter les spores' : 'Relancer les spores';
+  }
+  drift();
   themes.value = root.dataset.theme;
-  themes.addEventListener('change', function () { root.dataset.theme = themes.value; store('codama:theme', themes.value); });
+  themes.addEventListener('change', function () { root.dataset.theme = themes.value; store('codama:theme', themes.value); drift(); });
 
   // « Mon arbre » : le login retenu sur l'appareil, choisi explicitement (visiter un arbre ne le retient pas).
   var me = store('codama:me');
   if (me && !/^[a-z\d-]+$/.test(me)) me = null;
   var person = document.body.dataset.person;
+  all('[data-codadvent]').forEach(function (b) {
+    b.addEventListener('click', function () { themes.value = CODADVENT; themes.dispatchEvent(new Event('change')); });
+  });
+  if (finisher && me === person) unlock();
   if (me) {
     all('[data-mine]').forEach(function (a) {
       a.href = base + 'arbre/' + me + '/' + a.dataset.mine;
@@ -23,8 +63,9 @@
   }
   if (person && !me) all('[data-claim]').forEach(function (p) {
     p.hidden = false;
-    p.querySelector('button').addEventListener('click', function () { store('codama:me', person); p.textContent = 'Retenu. « Mon arbre » t\'amènera ici.'; });
+    p.querySelector('button').addEventListener('click', function () { store('codama:me', person); if (finisher) unlock(); p.textContent = 'Retenu. « Mon arbre » t\'amènera ici.'; });
   });
+  if (person && me === person) all('[data-own]').forEach(function (el) { el.hidden = false; });
   if (person && me && person !== me) all('[data-visitor]').forEach(function (el) { el.hidden = false; });
   all('[data-me]').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -72,6 +113,7 @@
   all('[data-badge-pick]').forEach(function (label) {
     var pick = label.querySelector('select'), image = document.querySelector('[data-badge]'), code = document.getElementById('code-badge');
     function paint(theme) {
+      if (theme === CODADVENT && !pick.querySelector('[value=' + CODADVENT + ']')) theme = 'nuit'; // ce badge n'existe que pour les finishers
       var swap = function (text) { return text.replace(/badge[a-z-]*\.svg/, theme === 'nuit' ? 'badge.svg' : 'badge-' + theme + '.svg'); };
       pick.value = theme;
       image.src = swap(image.src);
@@ -132,6 +174,9 @@
     if (typed.join(' ') === CODE) { typed = []; wake('1'); }
     if (/jardinier$/.test(typed.join(''))) location.href = base + 'jardinier/';
   });
+  // Échap referme la bulle de l'arbre, jusqu'à la prochaine survolée.
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') document.documentElement.dataset.quiet = ''; });
+  ['pointerover', 'focusin'].forEach(function (type) { document.addEventListener(type, function () { delete document.documentElement.dataset.quiet; }); });
   all('[data-kodama]').forEach(function (k) {
     k.addEventListener('click', function () {
       taps = taps.concat(Date.now()).slice(-8);

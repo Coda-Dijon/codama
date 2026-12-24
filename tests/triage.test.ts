@@ -6,7 +6,7 @@ import { issue, play } from './helpers.ts';
 const triage = createRequire(import.meta.url)('../scripts/triage.cjs');
 
 /** Exécute le bot contre un faux GitHub et rend ce qu'il a fait. */
-async function run(o: { event?: string; action: string; label?: string; sender?: string; role?: string; labels?: string[]; comment?: string; commenter?: string; known?: string[]; conflicts?: number; title?: string; body?: string; full?: boolean; ghosts?: string[] }) {
+async function run(o: { event?: string; action: string; label?: string; sender?: string; role?: string; labels?: string[]; comment?: string; commenter?: string; known?: string[]; conflicts?: number; title?: string; body?: string; full?: boolean; ghosts?: string[]; before?: string; created?: string }) {
   const log: string[] = [];
   let conflicts = o.conflicts ?? 0;
   let saved: { login: string; since?: string }[] | undefined;
@@ -31,9 +31,9 @@ async function run(o: { event?: string; action: string; label?: string; sender?:
   await triage({
     github, core: { info() {}, warning: (m: string) => log.push(`warning ${m}`) }, wait: async () => {},
     context: { repo: { owner: 'o', repo: 'r' }, eventName: o.event ?? 'issues', payload: {
-      action: o.action, label: { name: o.label }, sender: { login: o.sender ?? 'prof' },
+      action: o.action, changes: o.before === undefined ? undefined : { body: { from: o.before } }, label: { name: o.label }, sender: { login: o.sender ?? 'prof' },
       comment: { user: { login: o.commenter ?? 'alice' }, body: o.comment },
-      issue: { number: 1, title: o.title ?? 'Pricing', state: 'open', created_at: '2026-09-10T10:00:00Z', user: { login: 'alice' }, labels: (o.labels ?? [LABELS.pending]).map((name) => ({ name })), body: o.body ?? `### Kata pratiqué\n\nPricing` },
+      issue: { number: 1, title: o.title ?? 'Pricing', state: 'open', created_at: o.created ?? '2026-09-10T10:00:00Z', user: { login: 'alice' }, labels: (o.labels ?? [LABELS.pending]).map((name) => ({ name })), body: o.body ?? `### Kata pratiqué\n\nPricing` },
     } },
   });
   return { log, saved };
@@ -106,5 +106,28 @@ describe('déclaration de groupe', () => {
   it('ouverte par un étudiant : pas de label, elle ne compte que pour lui', async () => {
     const { log } = await run({ action: 'opened', body: body('bob\nzoe'), known: ['alice'] });
     expect(log).toEqual(['comment 👥']);
+  });
+});
+
+describe("triage : calendrier de l'Avent", () => {
+  const ticked = (...chapters: number[]) => `### Chapitres terminés (2026)\n\n${[0, 1, 2, 3].map((n) => `- [${chapters.includes(n) ? 'X' : ' '}] Chapitre ${n} : …`).join('\n')}\n\n### ${FIELDS.learned}\n\n_No response_`;
+  const created = '2026-12-26T10:00:00Z';
+
+  it('se valide comme un kata, et inscrit', async () => {
+    const { log, saved } = await run({ action: 'labeled', label: LABELS.validated, role: 'triage', body: ticked(1, 2), created });
+    expect(log).toEqual([`-${LABELS.pending}`, `-${LABELS.toReview}`, 'comment 🌳', 'closed']);
+    expect(saved).toEqual([{ login: 'alice', active: true, since: '2026-12-26' }]);
+  });
+  it.each([['aucune case', ticked(), created, 'coche au moins un chapitre'], ['trop tard', ticked(1), '2027-04-01T10:00:00Z', "jusqu'au 31/03/2027"]])('%s : refus expliqué', async (_, body, at, why) => {
+    const { log, saved } = await run({ action: 'labeled', label: LABELS.validated, role: 'triage', body, created: at, full: true });
+    expect(log.join()).toContain(why);
+    expect(log).not.toContain('closed');
+    expect(saved).toBeUndefined();
+  });
+  it('des cases changées après validation repassent en attente, sauf par un·e jardinier·e', async () => {
+    const o = { action: 'edited', labels: [LABELS.validated], known: ['alice'], title: "Calendrier de l'Avent 2026", created, body: ticked(1, 2, 3), before: ticked(1), sender: 'alice' };
+    expect((await run(o)).log).toEqual([`-${LABELS.validated}`, `+${LABELS.pending}`, 'open', 'comment ⏳']);
+    expect((await run({ ...o, role: 'write' })).log).toEqual([]);
+    expect((await run({ ...o, before: ticked(1, 2, 3).replace('_No response_', 'Une phrase') })).log).toEqual([]);
   });
 });

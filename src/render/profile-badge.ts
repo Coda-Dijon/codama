@@ -2,7 +2,7 @@
 // GitHub l'affiche comme une image : tout est dedans, sans feuille de style ni police. Un fichier par thème.
 import { SITE_URL } from '../config.ts';
 import { esc, plural } from '../text.ts';
-import type { Degree, Person, Stage } from '../types.ts';
+import type { Advent, Degree, Person, Stage } from '../types.ts';
 import { Canvas } from './pixel.ts';
 import { type Grid, sprites } from './sprites.ts';
 
@@ -26,6 +26,11 @@ export const BADGE_COLORS: Record<string, Colors> = {
     lanterns: { 0: ['#a9c8f8', '#eaf3ff'], 1: ['#2f55b8', '#7fa8ee'], 2: ['#2f55b8', '#eaf3ff'], 3: ['#101c48', '#eaf3ff'] }, tones: ['#101c48', '#2f55b8', '#7fa8ee', '#eaf3ff'],
   },
 };
+/** Le badge des finishers du calendrier de l'Avent. Il n'existe que pour elles et eux : il n'est pas dans BADGE_COLORS. */
+export const CODADVENT = 'codadvent';
+const CODADVENT_COLORS: Colors = { back: '#06131f', sky: '#0b2a45', ground: '#1e4f7a', grass: '#6ecbff', ink: '#e6f6ff', soft: '#a9cfe6', accent: '#6ecbff', lanterns: { 0: ['#1e4f7a', '#06131f'], ...lit }, tones: ['#020814', '#1e4f7a', '#6ecbff', '#e6f6ff'] };
+/** Les ampoules de la guirlande, dans l'ordre. */
+export const BULBS = ['#ff5a4d', '#ffd24a', '#6ecbff', '#8fd12f'];
 /** Nuit garde le nom d'origine : il est déjà collé dans des profils. Même règle dans assets/js/app.js. */
 export const badgeFile = (theme: string) => (theme === 'nuit' ? 'badge.svg' : `badge-${theme}.svg`);
 /** La teinte de même luminosité, comme le filtre du site. */
@@ -36,8 +41,8 @@ function tone(color: string, tones: string[]): string {
 const SIZE = { width: 340, height: 104 };
 
 /** Le cadre commun : un personnage à gauche, un titre, une ligne de texte et une frise de huit dessins. */
-function frame(theme: string, o: { label: string; title: string; line: string; character: Grid; frieze: (x: number, i: number, colors: Colors) => string }): string {
-  const colors = BADGE_COLORS[theme]!;
+function frame(theme: string, o: { label: string; title: string; line: string; character: Grid; upsideDown?: true; frieze: (x: number, i: number, colors: Colors) => string }): string {
+  const colors = theme === CODADVENT ? CODADVENT_COLORS : BADGE_COLORS[theme]!;
   const { back, sky, ground, grass, ink, soft, accent, tones } = colors;
   const { rows, palette } = o.character;
   const drawn = new Canvas();
@@ -45,7 +50,7 @@ function frame(theme: string, o: { label: string; title: string; line: string; c
   const label = esc(o.label);
   const frieze = Array.from({ length: 8 }, (_, i) => o.frieze(112 + i * 26, i, colors)).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE.width}" height="${SIZE.height}" viewBox="0 0 ${SIZE.width} ${SIZE.height}" role="img" aria-label="${label}"><title>${label}</title>
-<g shape-rendering="crispEdges"><path fill="${back}" d="M0 0h340v104h-340z"/><path fill="${sky}" d="M0 0h92v104h-92z"/><path fill="${ground}" d="M0 78h92v26h-92z"/><path fill="${grass}" d="M0 78h92v2h-92z"/><g transform="translate(${46 - rows[0]!.length} ${87 - rows.length * 2}) scale(2)">${drawn.toSvg()}</g>${frieze}</g>
+<g shape-rendering="crispEdges"><path fill="${back}" d="M0 0h340v104h-340z"/>${o.upsideDown ? '<g transform="matrix(1 0 0 -1 0 104)">' : ''}<path fill="${sky}" d="M0 0h92v104h-92z"/><path fill="${ground}" d="M0 78h92v26h-92z"/><path fill="${grass}" d="M0 78h92v2h-92z"/><g transform="translate(${46 - rows[0]!.length} ${87 - rows.length * 2}) scale(2)">${drawn.toSvg()}</g>${o.upsideDown ? '</g>' : ''}${frieze}</g>
 <g font-family="Lexend,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" fill="${ink}"><text x="112" y="24" font-size="14" font-weight="700">codama<tspan fill="${accent}">_</tspan></text><text x="112" y="48" font-size="22" font-weight="700">${o.title}</text><text x="112" y="67" font-size="14" fill="${soft}">${o.line}</text></g>
 </svg>
 `;
@@ -54,7 +59,8 @@ function frame(theme: string, o: { label: string; title: string; line: string; c
 export function profileBadge(p: Person, theme = 'nuit'): string {
   const { branches, stage, practices } = p.tree;
   const open = branches.filter((b) => b.degree).length;
-  const progress = practices ? `${plural(practices, 'kata')}, ${plural(open, 'branche')} sur ${branches.length}` : 'Premier kata à venir';
+  const chapters = p.advent.reduce((n, a) => n + a.chapters.length, 0);
+  const progress = !practices && chapters ? `${plural(chapters, 'chapitre')} de l'Avent` : practices ? `${plural(practices, 'kata')}, ${plural(open, 'branche')} sur ${branches.length}` : 'Premier kata à venir';
   return frame(theme, {
     label: `Codama, ${p.name} : ${STAGE[stage].toLowerCase()}. ${progress}.`,
     title: STAGE[stage],
@@ -64,6 +70,18 @@ export function profileBadge(p: Person, theme = 'nuit'): string {
       const [edge, light] = lanterns[branches[i]!.degree];
       return `<path fill="${edge}" d="M${x} 78h16v14h-16z"/><path fill="${light}" d="M${x + 4} 82h8v6h-8z"/>`;
     },
+  });
+}
+
+/** Le badge des finishers : leur kodama du moment, la tête en bas, et la guirlande allumée. */
+export function finisherBadge(p: Person, { edition }: Advent): string {
+  return frame(CODADVENT, {
+    label: `Codama, ${p.name} : finisher du ${edition.title}.`,
+    title: 'Finisher',
+    line: edition.title,
+    character: sprites.kodama[p.tree.stage]!,
+    upsideDown: true,
+    frieze: (x, i) => `<path fill="#1e4f7a" d="M${x} 78h26v2h-26zM${x + 5} 80h4v3h-4z"/><path fill="${BULBS[i % BULBS.length]}" d="M${x + 3} 83h8v8h-8z"/>`,
   });
 }
 
