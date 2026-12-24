@@ -1,165 +1,148 @@
-import { expect, test } from '@playwright/test';
-import { expectAccessible, remember } from './helpers.ts';
+import { expect, test } from './pages/index.ts';
 
-const theme = (page: import('@playwright/test').Page) => page.getByRole('combobox', { name: 'Thème', exact: true });
+/** Le thème Codadvent débloqué, et le thème choisi. */
+const unlocked = (theme = 'codadvent') => ({ 'codama:codadvent': '1', 'codama:theme': theme });
 
-test("Codadvent : l'arbre retenu d'une personne finisher le débloque, au clavier, et il reste", async ({ page }) => {
-  await page.goto('/arbre/zoe/');
-  const enter = page.getByRole('button', { name: "Activer le thème Codadvent" });
-  await expect(enter).toBeHidden(); // visiter ne suffit pas
-  await expect(theme(page).locator('option')).toHaveCount(3);
-  await page.getByRole('button', { name: "C'est mon arbre" }).press('Enter');
-  await enter.press('Enter');
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'codadvent');
-  await expect(theme(page)).toHaveValue('codadvent');
-  await page.getByRole('button', { name: 'Arrêter les spores' }).press('Enter');
-  await expectAccessible(page, 'Arbre à l\'envers');
-  await page.goto('/katas/');
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'codadvent');
-  await expect(theme(page)).toHaveValue('codadvent');
+test("Codadvent : l'arbre retenu d'une personne finisher le débloque, au clavier, et il reste", async ({ tree, spores, catalogue }) => {
+  await tree.open('zoe');
+  await expect(tree.codadventButton).toBeHidden(); // visiter ne suffit pas
+  await expect(tree.themeOptions).toHaveCount(3);
+  await tree.mineButton.press('Enter');
+  await tree.codadventButton.press('Enter');
+  await expect(tree.root).toHaveAttribute('data-theme', 'codadvent');
+  await expect(tree.themePicker).toHaveValue('codadvent');
+  await spores.stopButton.press('Enter');
+  await tree.expectAccessible('Arbre à l\'envers');
+  await catalogue.open();
+  await expect(catalogue.root).toHaveAttribute('data-theme', 'codadvent');
+  await expect(catalogue.themePicker).toHaveValue('codadvent');
 });
 
-test('Codadvent : sans avoir fini, le thème reste fermé', async ({ page }) => {
-  await page.goto('/');
-  await page.evaluate(() => { localStorage.setItem('codama:me', 'elias'); localStorage.setItem('codama:theme', 'codadvent'); });
-  await page.goto('/arbre/elias/');
-  await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'codadvent');
-  await expect(theme(page).locator('option')).toHaveCount(3);
+test('Codadvent : sans avoir fini, le thème reste fermé', async ({ forest, tree }) => {
+  await forest.open();
+  await forest.store({ 'codama:me': 'elias', 'codama:theme': 'codadvent' });
+  await tree.open('elias');
+  await expect(tree.root).not.toHaveAttribute('data-theme', 'codadvent');
+  await expect(tree.themeOptions).toHaveCount(3);
 });
 
 for (const name of ['couchant', 'codadvent']) {
-  test(`Arbre, thème ${name} : la bulle d'un kata contient son texte, à la souris (RGAA 10.13)`, async ({ page }) => {
-    await remember(page, { 'codama:codadvent': '1', 'codama:theme': name });
-    await page.goto('/arbre/ines/');
-    const tree = page.locator('[data-panel=pousse]:visible .tree');
-    for (const target of ['a.done >> nth=0', 'a.todo >> nth=0', 'a.done >> nth=3', 'a.todo >> nth=5']) {
-      await tree.locator(target).locator('> rect').hover();
-      const tip = tree.locator('.tip:visible');
-      await expect(tip).toHaveCount(1);
-      const spill = await tip.evaluate((g) => {
-        const [box, words] = [g.querySelector('rect')!, g.querySelector('text')!].map((e) => e.getBoundingClientRect());
-        return Math.max(box!.left - words!.left, words!.right - box!.right, box!.top - words!.top, words!.bottom - box!.bottom);
-      });
-      expect(spill).toBeLessThanOrEqual(0);
+  test(`Arbre, thème ${name} : la bulle d'un kata contient son texte, à la souris (RGAA 10.13)`, async ({ page, tree }) => {
+    await tree.remember(unlocked(name));
+    await tree.open('ines');
+    for (const [kind, n] of [['done', 0], ['todo', 0], ['done', 3], ['todo', 5]] as const) {
+      await tree.kata(kind, n).hover();
+      await expect(tree.visibleTip).toHaveCount(1);
+      expect((await tree.tipSpill(tree.visibleTip)).text).toBeLessThanOrEqual(0);
       await page.keyboard.press('Escape');
-      await expect(tip).toHaveCount(0);
+      await expect(tree.visibleTip).toHaveCount(0);
       await page.mouse.move(0, 0);
     }
   });
 }
 
-test("Codadvent : à l'envers, le nom, le degré et le compte d'une branche restent dans l'ordre, sans se toucher", async ({ page }) => {
-  await remember(page, { 'codama:codadvent': '1', 'codama:theme': 'codadvent' });
-  await page.goto('/arbre/ines/');
-  const wrong = await page.locator('[data-panel=pousse]:visible [data-branch]').evaluateAll((groups) => groups.flatMap((g) => {
-    const [name, degree, count] = [...g.querySelectorAll('text')].map((t) => { const b = t.getBoundingClientRect(); return b.top + b.height / 2; });
-    return degree! - name! > 10 && count! - degree! > 10 ? [] : [g.textContent];
-  }));
-  expect(wrong).toEqual([]);
+test("Codadvent : à l'envers, le nom, le degré et le compte d'une branche restent dans l'ordre, sans se toucher", async ({ tree }) => {
+  await tree.remember(unlocked());
+  await tree.open('ines');
+  expect(await tree.misorderedBranches()).toEqual([]);
 });
 
-test('Badge finisher : proposé aux finishers, et remplacé par Nuit chez les autres', async ({ page }) => {
-  await remember(page, { 'codama:me': 'zoe', 'codama:codadvent': '1', 'codama:theme': 'codadvent' });
-  await page.goto('/arbre/zoe/badges/');
-  await expect(page.getByRole('heading', { name: 'Finisher' })).toBeVisible();
-  await expect(page.locator('#code-badge')).toContainText('/arbre/zoe/badge-codadvent.svg)');
-  await expect.poll(() => page.getByRole('img', { name: /Aperçu du badge/ }).evaluate((n) => (n as HTMLImageElement).naturalWidth)).toBe(340);
-  await page.goto('/arbre/ines/badges/');
-  await expect(page.locator('#code-badge')).toContainText('/arbre/ines/badge.svg)');
+test('Badge finisher : proposé aux finishers, et remplacé par Nuit chez les autres', async ({ badge }) => {
+  await badge.remember({ 'codama:me': 'zoe', ...unlocked() });
+  await badge.open('zoe');
+  await expect(badge.finisherTitle).toBeVisible();
+  await expect(badge.code).toContainText('/arbre/zoe/badge-codadvent.svg)');
+  await expect.poll(() => badge.imageWidth()).toBe(340);
+  await badge.open('ines');
+  await expect(badge.code).toContainText('/arbre/ines/badge.svg)');
 });
 
 for (const path of ['/', '/arbre/zoe/', '/arbre/zoe/badges/', '/arbre/zoe/carnet/']) {
-  test(`Codadvent : ${path} tient dans 320 px, même avec un texte espacé`, async ({ page }) => {
-    await remember(page, { 'codama:me': 'zoe', 'codama:codadvent': '1', 'codama:theme': 'codadvent' });
-    await page.setViewportSize({ width: 320, height: 640 });
-    await page.goto(path);
-    const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-    expect(await overflow()).toBeLessThanOrEqual(0);
-    await page.addStyleTag({ content: '*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}' });
-    expect(await overflow()).toBeLessThanOrEqual(0);
+  test(`Codadvent : ${path} tient dans 320 px, même avec un texte espacé`, async ({ site }) => {
+    await site.remember({ 'codama:me': 'zoe', ...unlocked() });
+    await site.resize(320, 640);
+    await site.goto(path);
+    expect(await site.overflow()).toBeLessThanOrEqual(0);
+    await site.spaceText();
+    expect(await site.overflow()).toBeLessThanOrEqual(0);
   });
 }
 
 for (const name of ['couchant', 'codadvent']) {
-  test(`Guirlande, thème ${name} : cliquer sur une ampoule ouvre son chapitre`, async ({ page }) => {
-    await remember(page, { 'codama:codadvent': '1', 'codama:theme': name });
-    await page.route('https://codadvent.fr/**', (route) => route.fulfill({ contentType: 'text/html', body: '<title>Calendrier</title>' }));
+  test(`Guirlande, thème ${name} : cliquer sur une ampoule ouvre son chapitre`, async ({ page, tree }) => {
+    await tree.remember(unlocked(name));
+    await tree.stubCalendar();
     for (const n of [0, 12, 24]) {
-      await page.goto('/arbre/zoe/');
-      await page.locator('[data-panel=pousse]:visible a.chapter').nth(n).click();
+      await tree.open('zoe');
+      await tree.bulbs.nth(n).click();
       await expect(page).toHaveURL(`https://codadvent.fr/?day=${n}`);
     }
   });
 }
 
 for (const name of ['couchant', 'codadvent']) {
-  test(`Guirlande, thème ${name} : la bulle nomme le jour, à la souris et au clavier, et Échap la ferme (RGAA 10.13)`, async ({ page }) => {
-    await remember(page, { 'codama:codadvent': '1', 'codama:theme': name });
-    await page.goto('/arbre/zoe/');
-    const bulbs = page.locator('[data-panel=pousse]:visible a.chapter');
+  test(`Guirlande, thème ${name} : la bulle nomme le jour, à la souris et au clavier, et Échap la ferme (RGAA 10.13)`, async ({ page, tree }) => {
+    await tree.remember(unlocked(name));
+    await tree.open('zoe');
     for (const n of [0, 5, 14, 24]) {
-      await bulbs.nth(n).hover();
-      const tip = bulbs.nth(n).locator('.tip');
-      await expect(tip).toBeVisible();
-      await expect(tip).toContainText(`Jour ${n} : `);
-      const spill = await tip.evaluate((g) => {
-        const [box, words, tree] = [g.querySelector('rect')!, g.querySelector('text')!, g.closest('svg')!].map((e) => e.getBoundingClientRect());
-        return Math.max(box!.left - words!.left, words!.right - box!.right, box!.top - words!.top, words!.bottom - box!.bottom, tree!.left - box!.left, box!.right - tree!.right);
-      });
-      expect(spill).toBeLessThanOrEqual(0);
+      const bulb = tree.bulbs.nth(n);
+      await bulb.hover();
+      await expect(tree.tipOf(bulb)).toBeVisible();
+      await expect(tree.tipOf(bulb)).toContainText(`Jour ${n} : `);
+      const spill = await tree.tipSpill(tree.tipOf(bulb));
+      expect(spill.text).toBeLessThanOrEqual(0);
+      expect(spill.bubble).toBeLessThanOrEqual(0);
       await page.keyboard.press('Escape');
-      await expect(tip).toBeHidden();
+      await expect(tree.tipOf(bulb)).toBeHidden();
     }
     await page.mouse.move(0, 0);
-    await bulbs.nth(3).focus();
+    await tree.bulbs.nth(3).focus();
     await page.keyboard.press('Tab');
-    await expect(bulbs.nth(4).locator('.tip')).toBeVisible();
-    await expect(page.locator('.tip:visible')).toHaveCount(1);
+    await expect(tree.tipOf(tree.bulbs.nth(4))).toBeVisible();
+    await expect(tree.visibleTips).toHaveCount(1);
   });
 }
 
-test('Spores : elles flottent sans gêner les clics, et le bouton les arrête pour de bon (RGAA 13.8)', async ({ page }) => {
-  await page.goto('/');
-  await expect(page.locator('.spores')).toHaveCount(0);
-  await expect(page.getByRole('button', { name: /les spores/ })).toHaveCount(0);
-  await page.evaluate(() => { localStorage.setItem('codama:codadvent', '1'); localStorage.setItem('codama:theme', 'codadvent'); });
+test('Spores : elles flottent sans gêner les clics, et le bouton les arrête pour de bon (RGAA 13.8)', async ({ page, forest, catalogue, spores }) => {
+  await forest.open();
+  await expect(spores.layer).toHaveCount(0);
+  await expect(spores.button).toHaveCount(0);
+  await forest.store(unlocked());
   await page.reload();
-  await expect(page.locator('.spores')).toBeVisible();
-  const moving = () => page.evaluate(() => document.getAnimations().filter((a) => a instanceof CSSAnimation && /spores|derive/.test(a.animationName)).length);
-  expect(await moving()).toBe(3);
-  await page.getByRole('button', { name: 'Arrêter les spores' }).click();
-  await expect(page.locator('.spores')).toHaveCount(0);
-  expect(await moving()).toBe(0);
-  await page.goto('/katas/');
-  await expect(page.locator('.spores')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Relancer les spores' }).click();
-  await expect(page.locator('.spores')).toBeVisible();
-  await theme(page).selectOption('nuit');
-  await expect(page.locator('.spores')).toBeHidden();
-  await expect(page.getByRole('button', { name: /les spores/ })).toBeHidden();
+  await expect(spores.layer).toBeVisible();
+  expect(await spores.movingCount()).toBe(3);
+  await spores.stopButton.click();
+  await expect(spores.layer).toHaveCount(0);
+  expect(await spores.movingCount()).toBe(0);
+  await catalogue.open();
+  await expect(spores.layer).toHaveCount(0);
+  await spores.restartButton.click();
+  await expect(spores.layer).toBeVisible();
+  await catalogue.themePicker.selectOption('nuit');
+  await expect(spores.layer).toBeHidden();
+  await expect(spores.button).toBeHidden();
 });
 
-test('Spores : aucune si le système demande moins d\'animations (RGAA 13.8)', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await remember(page, { 'codama:codadvent': '1', 'codama:theme': 'codadvent' });
-  await page.goto('/');
-  await expect(page.locator('.spores')).toBeHidden();
-  await expect(page.getByRole('button', { name: /les spores/ })).toBeHidden();
+test('Spores : aucune si le système demande moins d\'animations (RGAA 13.8)', async ({ forest, spores }) => {
+  await forest.reduceMotion();
+  await forest.remember(unlocked());
+  await forest.open();
+  await expect(spores.layer).toBeHidden();
+  await expect(spores.button).toBeHidden();
 });
 
-test("Changer d'arbre : proposé dès qu'un arbre est retenu, jusqu'à celui d'une autre personne", async ({ page }) => {
-  await page.goto('/arbre/elias/');
-  const change = page.getByRole('link', { name: "Changer d'arbre" });
-  await expect(change).toBeHidden(); // aucun arbre retenu : le bouton « C'est mon arbre » suffit
-  await page.evaluate(() => localStorage.setItem('codama:me', 'elias'));
+test("Changer d'arbre : proposé dès qu'un arbre est retenu, jusqu'à celui d'une autre personne", async ({ page, tree, myTree }) => {
+  await tree.open('elias');
+  await expect(tree.changeTree).toBeHidden(); // aucun arbre retenu : le bouton « C'est mon arbre » suffit
+  await tree.store({ 'codama:me': 'elias' });
   for (const path of ['/arbre/elias/', '/arbre/elias/badges/', '/arbre/elias/carnet/', '/arbre/zoe/']) {
-    await page.goto(path);
-    await expect(change).toBeVisible();
+    await tree.goto(path);
+    await expect(tree.changeTree).toBeVisible();
   }
-  await change.press('Enter');
+  await tree.changeTree.press('Enter');
   await expect(page).toHaveURL(/\/moi\/$/);
-  await page.getByRole('button', { name: /^Zoé/ }).click();
+  await myTree.person('Zoé').click();
   await expect(page).toHaveURL(/\/arbre\/zoe\/$/);
-  await expect(page.getByText("Ce n'est pas toi ?")).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Activer le thème Codadvent' })).toBeVisible();
+  await expect(tree.notYou).toBeVisible();
+  await expect(tree.codadventButton).toBeVisible();
 });

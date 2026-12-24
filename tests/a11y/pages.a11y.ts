@@ -1,12 +1,12 @@
-import { expect, test } from '@playwright/test';
-import { expectAccessible, PAGES, THEMES, useTheme } from './helpers.ts';
+import { PAGES, THEMES } from './helpers.ts';
+import { expect, test } from './pages/index.ts';
 
 for (const path of PAGES) {
-  test(`axe : ${path}`, async ({ page }) => {
-    await page.goto(path);
+  test(`axe : ${path}`, async ({ site }) => {
+    await site.goto(path);
     for (const theme of THEMES) {
-      await useTheme(page, theme);
-      await expectAccessible(page, `${path}, thème ${theme}`);
+      await site.useTheme(theme);
+      await site.expectAccessible(`${path}, thème ${theme}`);
     }
   });
 }

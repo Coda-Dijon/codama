@@ -13,16 +13,6 @@ if (PAGES.length < 10) throw new Error('dist/ est vide ou incomplet : lancer « 
 /** Une page par gabarit, pour les vérifications qui ne dépendent pas des données. */
 export const TEMPLATES = ['/', '/moi/', '/katas/', '/flashcards/', '/regles/', '/404.html', '/jardinier/', '/katas/gilded-rose/', '/katas/algos-star-wars-1/', '/katas/csharp-101-1/', '/katas/avent-2026/', '/arbre/ines/', '/arbre/ines/badges/', '/arbre/ines/carnet/', '/arbre/zoe/', '/arbre/zoe/badges/', '/arbre/zoe/carnet/'];
 
-/** Ce qu'une personne a déjà choisi sur son appareil : thème, arbre retenu. */
-export const remember = (page: Page, values: Record<string, string>) =>
-  page.addInitScript((v) => Object.entries(v).forEach(([k, x]) => localStorage.setItem(k, x)), values);
-
-/** Change de thème et attend la fin des fondus : au milieu, un bouton a des couleurs qui n'existent dans aucun thème. */
-export const useTheme = (page: Page, theme: string) => page.evaluate(async (t) => {
-  document.documentElement.dataset.theme = t;
-  await Promise.allSettled(document.getAnimations().filter((a) => a instanceof CSSTransition).map((a) => a.finished));
-}, theme);
-
 /** Passe les règles RGAA 4 et WCAG 2.1 A/AA d'axe, et cite les critères RGAA en cas d'échec. */
 export async function expectAccessible(page: Page, context: string) {
   // Le ciel des arbres déborde sous les textes voisins, et axe ne sait plus mesurer leur contraste : on le masque.
