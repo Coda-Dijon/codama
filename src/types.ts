@@ -16,9 +16,11 @@ export interface KataMeta {
   parts?: string[];
   /** Anciens titres : une déclaration faite avant un renommage reste reconnue. */
   aliases?: string[];
+  /** Un ensemble trop grand pour un seul kata : il devient autant de katas que de parties. */
+  split?: { title: string; description?: string; short?: string; episodes: [number: string, title: string][] }[];
 }
 
-export interface Kata extends KataMeta {
+export interface Kata extends Omit<KataMeta, 'split'> {
   id: string; // gilded-rose (nom du dossier sans son numéro)
   branchId: string;
   title: string;
@@ -26,6 +28,8 @@ export interface Kata extends KataMeta {
   url: string;
   /** Déclaré par quelqu'un, mais absent de coda-katas : il compte, sans page, cartes ni bourgeon. */
   outside?: true;
+  /** Pour une partie d'un ensemble : le dossier et le titre de l'ensemble dans coda-katas, son rang, et ses épisodes. */
+  series?: { id: string; title: string; rank: number; count: number; episodes: { name: string; title: string; url: string }[] };
 }
 
 export interface Participant {

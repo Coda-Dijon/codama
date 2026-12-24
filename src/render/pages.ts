@@ -420,6 +420,15 @@ ${hiding && `<div>${hiding}`}<section class="card deck" data-run><span class="mu
 <p class="small mut">Tes réponses restent dans ce navigateur.</p>`;
 }
 
+/** Les épisodes d'une partie, et le chemin vers les autres parties de l'ensemble. */
+function episodesCard(ctx: SiteContext, { id, series }: Kata): string {
+  if (!series) return '';
+  const others = ctx.katas.filter((k) => k.series?.id === series.id && k.id !== id);
+  return `<section class="card stack tight"><h2>Les épisodes</h2><p>Chaque épisode fait pousser ton arbre : note son numéro dans ta déclaration.</p>
+<ol class="plain chapters">${series.episodes.map((e) => `<li><a href="${esc(e.url)}">${esc(e.name)} : ${esc(e.title)}</a></li>`).join('')}</ol>
+<p>Les autres parties : ${listFr(others.map(kataLink))}.</p></section>`;
+}
+
 /** Le kata des chasseurs. */
 const HUNT = 'refactoring-du-bouchonnois';
 
@@ -428,9 +437,10 @@ export function kataPage(ctx: SiteContext, kata: Kata): string {
   const deck = ctx.decks.find((d) => d.kataId === kata.id);
   const hiding = kata.id === HUNT ? cachette('refactoring') : '';
   return `<a class="tap" style="align-self:flex-start" href="${BASE}katas/#${branch.id}">Tous les katas</a>
-<section class="kata-head">${sprite(`motif-${branch.motif}`, 120)}<div class="stack"><div class="stack tight"><h1>${esc(kata.title)}</h1><span class="mut">Branche ${esc(branch.title)}</span></div>
+<section class="kata-head">${sprite(`motif-${branch.motif}`, 120)}<div class="stack"><div class="stack tight"><h1>${esc(kata.title)}</h1><span class="mut">Branche ${esc(branch.title)}${kata.series ? `, partie ${kata.series.rank} sur ${kata.series.count}` : ''}</span></div>
 ${kata.description ? `<p class="lead">${esc(kata.description)}</p>` : ''}
 <div class="row" style="gap:12px"><a class="btn" href="${esc(kata.url)}">Lire l'énoncé</a><a class="btn2" href="${esc(REQUEST_URL)}">Déclarer ce kata</a></div></div></section>
+${episodesCard(ctx, kata)}
 ${deck ? cardReader(`<h2>Les cartes</h2>${NO_PRESSURE}`, deck.cards.map((c) => flashcard(c)).join(''), hiding) : `<section class="card stack tight">${hiding}<h2>Les cartes</h2><p>Ce kata n'a pas encore de cartes pour réviser.</p></section>`}`;
 }
 

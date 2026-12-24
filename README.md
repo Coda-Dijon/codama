@@ -1,4 +1,9 @@
-# 🌳 Codama, le dojo des kodama
+# Codama, le dojo des kodama
+
+[![CI](https://github.com/Coda-Dijon/codama/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Coda-Dijon/codama/actions/workflows/ci.yml)
+[![Forêt, mise en ligne du site](https://github.com/Coda-Dijon/codama/actions/workflows/site.yml/badge.svg?branch=main)](https://github.com/Coda-Dijon/codama/actions/workflows/site.yml)
+[![EcoIndex de la page d'accueil](https://bff.ecoindex.fr/badge/?theme=light&url=https%3A%2F%2Fcoda-dijon.github.io%2Fcodama%2F)](https://bff.ecoindex.fr/redirect/?url=https%3A%2F%2Fcoda-dijon.github.io%2Fcodama%2F)
+[![Fait avec Claude](https://img.shields.io/badge/Fait%20avec-Claude-D97757?logo=claude&logoColor=white)](https://claude.com/claude-code)
 
 [![Codama, « C'est en pratiquant qu'on grandit » : de nuit, un grand bonsaï en pixel art dont chaque branche est une thématique de katas, avec son animal. À son pied, les 8 niveaux du kodama, de la graine à l'arbre ancien. Une feuille pour un premier kata, une fleur pour un kata refait, un fruit pour un kata animé, et des badges.](.github/cover.png)](https://coda-dijon.github.io/codama/)
 
@@ -35,19 +40,11 @@ La CI le lance à chaque push. **Des tests verts ne valent pas une déclaration 
 - **Peu à charger** : polices réduites aux graisses utilisées (400 à 700), dessins tracés par leur contour, cartes de révision ouvertes une thématique à la fois.
 - **Peu à reconstruire** : un commentaire qui ne dit pas « corrigé », le README ou les tests ne relancent pas la mise en ligne.
 - **Un budget par page**, vérifié par `npm run test:a11y` (`tests/a11y/sobriete.a11y.ts`) : 7 requêtes, 75 Ko compressés, 600 éléments.
+- **Un EcoIndex par page** : à chaque push, le job `ecoindex` de la CI mesure toutes les pages de la démo avec [greenit-analysis-action](https://github.com/ythirion/greenit-analysis-action). Il échoue si l'une passe sous 45. Le rapport, page par page, est l'artefact `rapport-ecoindex` de l'exécution : ouvrir `results.html`.
 
-Pour mettre la note à jour, mesurer l'adresse du site sur [ecoindex.fr](https://www.ecoindex.fr) : elle apparaît à la construction suivante, au plus tard la nuit d'après. Tant qu'il n'y a pas de mesure, le badge affiche « ? ».
+Les scores de ce rapport sont plus bas que la note d'ecoindex.fr : l'outil compte aussi chaque élément à l'intérieur des dessins SVG, et nos arbres en ont beaucoup.
 
-## Mise en ligne (une seule fois)
-
-1. Créer le dépôt **public** `Coda-Dijon/codama` et y pousser ce dossier sur `main`. Un autre nom fonctionne aussi : lancer alors `GITHUB_REPOSITORY=owner/nom npm run gen:issue-form` et commiter.
-2. Créer les labels : `./scripts/setup-labels.sh Coda-Dijon/codama`. **À faire avant la première déclaration**, sinon elle arrive sans ⏳.
-3. *Settings → Pages → Source* : **GitHub Actions**.
-4. *Settings → Actions → General → Workflow permissions* : les workflows déclarent leurs droits, « Read repository contents » suffit.
-5. Si `main` est protégée, autoriser `github-actions[bot]` à y écrire : il ajoute les nouvelles personnes à `data/participants.json`. Sans cela le site marche quand même, seule la liste n'est pas complétée.
-6. Facultatif : *Settings → Social preview*, avec `assets/social-preview.png`.
-
-Donner le rôle **Triage** (ou plus) aux personnes qui valident, et à elles seules.
+Pour mettre à jour la note des badges (ici et en pied de page), mesurer l'adresse du site sur [ecoindex.fr](https://www.ecoindex.fr) : elle apparaît sur le site à la construction suivante, au plus tard la nuit d'après. Tant qu'il n'y a pas de mesure, le badge affiche « ? ».
 
 ## Les jardinier·es, au quotidien
 
@@ -95,6 +92,8 @@ Ajouter un kata au README de coda-katas suffit : il apparaît au build suivant. 
 Chaque kata a sa page, `/katas/<kata>/` : sa description et ses flashcards. La description (une ou deux phrases, sans dévoiler la solution) s'écrit dans `data/katas.json` ; le build signale celles qui manquent.
 
 `data/katas.json` complète aussi, sans obligation : nom court sur l'arbre, langages et épisodes. Un kata absent du catalogue se déclare quand même : « Autre kata (hors catalogue) », avec son nom et sa catégorie. Il pousse sur la branche choisie, sans page ni flashcards. S'il manque le nom ou la catégorie, le bot le dit et refuse ✅. Si ce kata entre ensuite dans coda-katas sous le même nom, ses déclarations le suivent.
+
+Un ensemble trop grand pour un seul kata se découpe avec `split`, toujours dans `data/katas.json` : « Avengers: CDays » et « Algorithmique Wars » donnent ainsi 3 katas chacun, avec leur page (`/katas/algos-avengers-1/`), leurs cartes et leur bourgeon. Le README de coda-katas ne change pas. Dans une déclaration, c'est le numéro d'épisode qui décide de la partie. Un nouvel épisode s'ajoute à la main dans sa partie.
 
 Si un kata change de titre, garder l'ancien dans `"aliases": ["Ancien titre"]`, sinon ses anciennes déclarations ne sont plus reconnues.
 

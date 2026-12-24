@@ -69,6 +69,10 @@ function readKata(f: Record<string, string>, { katas, branches }: ParseContext):
   return { id: `autre-${branch.id}-${slug}`, branchId: branch.id, title: cut(name, NAME_MAX), short: cut(name, SHORT_MAX), url: '', outside: true };
 }
 
+/** « Épisode 7 », « episode 07 » et « 7 » désignent le même épisode. */
+const partKey = (s: string) => slugify(s).replace(/^(episode|etape)-?/, '').replace(/^0+(?=\d)/, '').replace(/^(\d+)bis$/, '$1-bis');
+const partIn = (kata: Kata, part: string) => kata.parts?.find((p) => partKey(p) === partKey(part));
+
 const LOGIN = /^[a-z\d][a-z\d-]{0,38}$/;
 /** Une personne par ligne (ou séparées par des virgules). Même lecture que scripts/triage.cjs. */
 export const readLogins = (s = '') => [...new Set(s.split(/[\n,;]+/).map((l) => l.replace(/^[\s@*-]+/, '').trim().toLowerCase()).filter((l) => LOGIN.test(l)))];
@@ -100,18 +104,19 @@ export function parseAdvent(issue: Issue, editions: Edition[]): AdventRequest | 
 /** Transforme une issue du formulaire en demandes ; explique dans `warning` ce qui n'a pas été compris. */
 export function parseIssue(issue: Issue, context: ParseContext): ParsedIssue {
   const f = sections(issue.body);
-  const kata = readKata(f, context);
-  if (typeof kata === 'string') return { requests: [], warning: `Issue #${issue.number} ignorée : ${kata}` };
-  const outside = kata.outside && { outside: kata };
-
+  const declared = readKata(f, context);
+  if (typeof declared === 'string') return { requests: [], warning: `Issue #${issue.number} ignorée : ${declared}` };
   const part = oneLine(f[FIELDS.part]);
+  // Dans un ensemble, l'épisode décide de la partie, même si une autre a été choisie.
+  const kata = (part && declared.series && context.katas.find((k) => k.series?.id === declared.series!.id && partIn(k, part))) || declared;
+  const outside = kata.outside && { outside: kata };
 
   const request: KataRequest = {
     number: issue.number,
     login: issue.author.toLowerCase(),
     date: parisDay(issue.createdAt),
     kataId: kata.id,
-    part: part && (kata.parts?.find((p) => slugify(p) === slugify(part)) ?? part),
+    part: part && (partIn(kata, part) ?? part),
     partners: [...new Set((f[FIELDS.partners] ?? '').split(/[\s,;&]+/).map((p) => p.replace(/^@/, '').toLowerCase()).filter((p) => LOGIN.test(p) && p !== 'et'))]
       .filter((p) => p !== issue.author.toLowerCase()),
     learned: oneLine(f[FIELDS.learned]),

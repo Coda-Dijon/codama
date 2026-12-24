@@ -134,7 +134,7 @@ describe('ce qui se voit', () => {
       expect(html).toContain(`data-kata="avent-2026-${n}"`);
       expect(html).toContain(`<small>${c.theme}</small>`);
     }
-    expect(katasPage(ctx)).toContain('32 katas, 8 branches');
+    expect(katasPage(ctx)).toContain('36 katas, 8 branches');
     expect(adventPage(ctx, e)).toContain('data-card="avent-2026:');
     expect(adventPage(site([], '2027-04-01'), e)).not.toContain('template=avent-2026.yml');
   });

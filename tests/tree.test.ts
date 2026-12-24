@@ -24,7 +24,7 @@ const trees: [string, Tree][] = [
 ];
 
 const draw = (tree: Tree) => bigTree(tree, katas, 'Arbre');
-it('le catalogue entier est bien pratiqué', () => expect(Object.keys(full.tree.katas)).toHaveLength(32));
+it('le catalogue entier est bien pratiqué', () => expect(Object.keys(full.tree.katas)).toHaveLength(36));
 
 describe.each(trees)('%s', (_, tree) => {
   const svg = draw(tree);

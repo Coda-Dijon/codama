@@ -39,3 +39,47 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: RGAA, sur le site de démo
         run: npm run test:a11y
+
+  ecoindex:
+    name: EcoIndex de chaque page
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Démo construite et servie, avec la liste de ses pages
+        run: |
+          npm run build:demo
+          npx tsx scripts/greenit-urls.ts 4179
+          npx --yes serve@14.2.4 dist -l 4179 > /dev/null 2>&1 &
+          curl --silent --fail --output /dev/null --retry 30 --retry-delay 1 --retry-all-errors http://localhost:4179/
+      - name: GreenIT Analysis
+        id: greenit
+        uses: ythirion/greenit-analysis-action@v0.1.2
+        with:
+          url-file: greenit-urls.yaml
+          # L'outil compte aussi l'intérieur des dessins SVG : les arbres sont autour de 48, les autres pages au-dessus de 65.
+          min-ecoindex: '45'
+          upload-report: 'false' # il ne publierait que le sommaire, sans le détail des pages
+      - name: Rapport complet, à ouvrir par results.html
+        id: rapport
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-ecoindex
+          path: ${{ runner.temp }}/greenit-analysis/output
+          retention-days: 30
+      - name: Résumé
+        if: always()
+        env:
+          SCORE: ${{ steps.greenit.outputs.ecoindex }}
+          RAPPORT: ${{ steps.rapport.outputs.artifact-url }}
+        run: |
+          {
+            echo "### 🌱 EcoIndex"
+            echo "Page la plus basse : **${SCORE:-non mesurée}** sur 100 (minimum accepté : 45)."
+            [ -z "$RAPPORT" ] || echo "[Télécharger le rapport, page par page]($RAPPORT)"
+          } >> "$GITHUB_STEP_SUMMARY"

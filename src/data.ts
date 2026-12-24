@@ -72,7 +72,7 @@ export async function loadReferenceData(): Promise<ReferenceData> {
   const errors = [...checkParticipants(participants), ...deckErrors];
   if (errors.length) throw new Error(`Données invalides :\n- ${errors.join('\n- ')}`);
   const warnings = Object.keys(metas)
-    .filter((id) => !katas.some((k) => k.id === id))
+    .filter((id) => !katas.some((k) => k.id === id || k.series?.id === id))
     .map((id) => `data/katas.json : « ${id} » n'est plus au catalogue`);
   return { branches, katas, participants, decks, editions, warnings };
 }
