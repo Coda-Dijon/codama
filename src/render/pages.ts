@@ -407,7 +407,7 @@ export function katasPage(ctx: SiteContext): string {
 /* ---------- Un kata, et les flashcards ---------- */
 
 /** Une carte ; avec `kata`, elle dit de quel kata elle vient. */
-const flashcard = (c: Card, kata?: Pick<Kata, 'id' | 'title' | 'outside'>) => `<article data-card="${esc(c.id)}"><h3 tabindex="-1">${mdInline(c.question)}</h3>${kata ? `<p class="from">Kata ${kataLink(kata)}</p>` : ''}<div class="answer" data-answer>${md(c.answerMd)}${c.tip ? `<p class="tip"><strong>Astuce.</strong> ${mdInline(c.tip)}</p>` : ''}</div></article>`;
+const flashcard = (c: Card, kata?: Pick<Kata, 'id' | 'title' | 'outside'>) => `<article data-card="${esc(c.id)}"><h3 tabindex="-1">${mdInline(c.question)}</h3>${kata ? `<p class="from">Kata ${kataLink(kata)}</p>` : ''}${c.promptMd ? `<div class="answer">${md(c.promptMd)}</div>` : ''}<div class="answer" data-answer>${md(c.answerMd)}${c.tip ? `<p class="tip"><strong>Astuce.</strong> ${mdInline(c.tip)}</p>` : ''}</div></article>`;
 
 const NO_PRESSURE = `<p class="mut">Pour réviser, sans pression : elles ne font pas pousser l'arbre.</p>`;
 
@@ -423,23 +423,26 @@ ${hiding && `<div>${hiding}`}<section class="card deck" data-run><span class="mu
 /** Les épisodes d'une partie, et le chemin vers les autres parties de l'ensemble. */
 function episodesCard(ctx: SiteContext, { id, series }: Kata): string {
   if (!series) return '';
+  const { episodes } = series;
   const others = ctx.katas.filter((k) => k.series?.id === series.id && k.id !== id);
+  const siblings = listFr(others.map(kataLink));
+  if (!episodes.length) return `<section class="card stack tight"><h2>${esc(series.title)}, en ${series.count} parties</h2><p>Pour continuer : ${siblings}.</p></section>`;
   return `<section class="card stack tight"><h2>Les épisodes</h2><p>Chaque épisode fait pousser ton arbre : note son numéro dans ta déclaration.</p>
-<ol class="plain chapters">${series.episodes.map((e) => `<li><a href="${esc(e.url)}">${esc(e.name)} : ${esc(e.title)}</a></li>`).join('')}</ol>
-<p>Les autres parties : ${listFr(others.map(kataLink))}.</p></section>`;
+<ol class="plain chapters">${episodes.map((e) => `<li><a href="${esc(e.url)}">${esc(e.name)} : ${esc(e.title)}</a></li>`).join('')}</ol>
+<p>Les autres parties : ${siblings}.</p></section>`;
 }
 
-/** Le kata des chasseurs. */
-const HUNT = 'refactoring-du-bouchonnois';
+/** Deux animaux se cachent sur la page d'un kata : le papillon chez les chasseurs, le perroquet au premier cours de C#. */
+const HIDEOUTS: Record<string, string> = { 'refactoring-du-bouchonnois': 'refactoring', 'csharp-101-1': 'langages' };
 
 export function kataPage(ctx: SiteContext, kata: Kata): string {
   const branch = branchOf(ctx, kata);
   const deck = ctx.decks.find((d) => d.kataId === kata.id);
-  const hiding = kata.id === HUNT ? cachette('refactoring') : '';
+  const hiding = HIDEOUTS[kata.id] ? cachette(HIDEOUTS[kata.id]!) : '';
   return `<a class="tap" style="align-self:flex-start" href="${BASE}katas/#${branch.id}">Tous les katas</a>
 <section class="kata-head">${sprite(`motif-${branch.motif}`, 120)}<div class="stack"><div class="stack tight"><h1>${esc(kata.title)}</h1><span class="mut">Branche ${esc(branch.title)}${kata.series ? `, partie ${kata.series.rank} sur ${kata.series.count}` : ''}</span></div>
 ${kata.description ? `<p class="lead">${esc(kata.description)}</p>` : ''}
-<div class="row" style="gap:12px"><a class="btn" href="${esc(kata.url)}">Lire l'énoncé</a><a class="btn2" href="${esc(REQUEST_URL)}">Déclarer ce kata</a></div></div></section>
+<div class="row" style="gap:12px"><a class="btn" href="${esc(kata.url)}">Lire l'énoncé</a>${kata.slides ? `<a class="btn2" href="${esc(kata.slides)}">Voir les slides</a>` : ''}<a class="btn2" href="${esc(REQUEST_URL)}">Déclarer ce kata</a></div></div></section>
 ${episodesCard(ctx, kata)}
 ${deck ? cardReader(`<h2>Les cartes</h2>${NO_PRESSURE}`, deck.cards.map((c) => flashcard(c)).join(''), hiding) : `<section class="card stack tight">${hiding}<h2>Les cartes</h2><p>Ce kata n'a pas encore de cartes pour réviser.</p></section>`}`;
 }
@@ -456,26 +459,32 @@ export function adventPage(ctx: SiteContext, e: Edition): string {
 ${deck ? cardReader(`<h2>Les cartes</h2>${NO_PRESSURE}`, deck.cards.map((c) => flashcard(c)).join('')) : ''}`;
 }
 
-/**
- * Toutes les cartes, une thématique à la fois (les branches de l'arbre, puis le calendrier de l'Avent). Dans <noscript>, elles ne pèsent rien pour le
- * navigateur tant que cartes.js n'ouvre pas leur thématique, et se lisent toutes sans JavaScript.
- */
+/** Les cartes rangées par thématique : les branches de l'arbre, puis le calendrier de l'Avent. */
+function topicsOf(ctx: SiteContext) {
+  const decksOf = (katas: Pick<Kata, 'id' | 'title'>[]) => katas.flatMap((kata) => ctx.decks.filter((d) => d.kataId === kata.id).map((deck) => ({ kata, cards: deck.cards })));
+  return [
+    ...ctx.branches.map((b) => ({ id: b.id, title: b.title, drawing: sprite(`motif-${b.motif}`, 72), decks: decksOf(ctx.katas.filter((k) => k.branchId === b.id)) })),
+    ...ctx.editions.map((e) => ({ id: e.id, title: e.short, drawing: sprite('avent', 61), decks: decksOf([e]) })),
+  ].filter((t) => t.decks.length);
+}
+
+/** Les cartes de chaque thématique, que cartes.js va chercher quand on l'ouvre : la page reste légère, même si une branche grandit. */
+export const topicFiles = (ctx: SiteContext) => topicsOf(ctx).map(({ id, title, decks }) => ({
+  id, html: `<section class="topic" data-topic="${id}"><h2>${esc(title)}</h2>${decks.flatMap(({ kata, cards }) => cards.map((c) => flashcard(c, kata))).join('')}</section>`,
+}));
+
+/** Une thématique à la fois. Sans JavaScript, la page mène aux katas, où toutes les cartes se lisent. */
 export function flashcardsPage(ctx: SiteContext): string {
-  const cardsOf = (katas: Pick<Kata, 'id' | 'title'>[]) => katas.flatMap((kata) => (ctx.decks.find((d) => d.kataId === kata.id)?.cards ?? []).map((card) => ({ card, kata })));
-  const topics = [
-    ...ctx.branches.map((b) => ({ id: b.id, title: b.title, drawing: sprite(`motif-${b.motif}`, 72), cards: cardsOf(ctx.katas.filter((k) => k.branchId === b.id)) })),
-    ...ctx.editions.map((e) => ({ id: e.id, title: e.short, drawing: sprite('avent', 61), cards: cardsOf([e]) })),
-  ].filter((t) => t.cards.length);
-  const total = topics.reduce((n, t) => n + t.cards.length, 0);
-  return `<div class="stack tight"><h1>Flashcards</h1><p class="lead">${plural(total, 'carte')}, rangées par thématique.</p></div>
-<section class="card stack" style="padding:20px;gap:14px" data-topics hidden>${cachette('basics')}<h2 style="font-size:24px">Choisis une thématique</h2><div class="picker" role="group" aria-label="Thématiques">${topics.map(({ id, title, drawing, cards }, i) => `<button type="button" data-topic-pick="${id}" aria-pressed="${i === 0}">${drawing}<span>${esc(title)}</span><span class="small mut">${plural(cards.length, 'carte')}</span></button>`).join('')}</div></section>
-${cardReader(NO_PRESSURE, topics.map(({ id, title, cards }) => `<noscript data-topic-cards="${id}"><section class="topic" data-topic="${id}"><h2>${esc(title)}</h2>${cards.map(({ card, kata }) => flashcard(card, kata)).join('')}</section></noscript>`).join(''))}`;
+  const topics = topicsOf(ctx).map((t) => ({ ...t, count: t.decks.reduce((n, d) => n + d.cards.length, 0) }));
+  return `<div class="stack tight"><h1>Flashcards</h1><p class="lead">${plural(topics.reduce((n, t) => n + t.count, 0), 'carte')}, rangées par thématique.</p></div>
+<section class="card stack" style="padding:20px;gap:14px" data-topics hidden>${cachette('basics')}<h2 style="font-size:24px">Choisis une thématique</h2><div class="picker" role="group" aria-label="Thématiques">${topics.map(({ id, title, drawing, count }, i) => `<button type="button" data-topic-pick="${id}" aria-pressed="${i === 0}">${drawing}<span>${esc(title)}</span><span class="small mut">${plural(count, 'carte')}</span></button>`).join('')}</div></section>
+${cardReader(NO_PRESSURE, `<noscript>${topics.map(({ title, decks }) => `<h2>${esc(title)}</h2><ul>${decks.map(({ kata }) => `<li><a href="${kataUrl(kata.id)}#cartes">${esc(kata.title)}</a></li>`).join('')}</ul>`).join('')}</noscript>`)}`;
 }
 
 /* ---------- Pages simples ---------- */
 
-/** Sans aucun arbre (ni carnet, ni badges) ou sans les chasseurs, leurs cachettes passent ici. */
-const homeless = (ctx: SiteContext) => [...(ctx.forest.length ? [] : ['sql', 'avance']), ...(ctx.katas.some((k) => k.id === HUNT) ? [] : ['refactoring'])];
+/** Sans aucun arbre (ni carnet, ni badges), ou sans leur kata, leurs cachettes passent ici. */
+const homeless = (ctx: SiteContext) => [...(ctx.forest.length ? [] : ['sql', 'avance']), ...Object.entries(HIDEOUTS).flatMap(([id, animal]) => (ctx.katas.some((k) => k.id === id) ? [] : [animal]))];
 
 export const mePage = (ctx: SiteContext) => `<h1>Quel est ton arbre ?</h1><p class="lead">Ton choix est retenu sur cet appareil, et nulle part ailleurs.</p>
 ${ctx.forest.length ? `<ul class="people">${ctx.forest.map((p) => `<li><button type="button" data-me="${esc(p.key)}">${esc(p.name)}</button></li>`).join('')}</ul>` : ''}

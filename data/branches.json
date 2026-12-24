@@ -6,5 +6,6 @@
   { "id": "sql", "source": "Sql", "title": "SQL", "motif": "ecureuil", "badges": ["Curieux", "Enquêteur", "Commissaire"] },
   { "id": "http", "source": "Http", "title": "HTTP", "motif": "oiseau-facteur", "badges": ["Premier ping", "Aiguilleur", "Chef de gare"] },
   { "id": "refactoring", "source": "Refactoring", "title": "Refactoring", "motif": "papillon", "badges": ["Coup de balai", "Restaurateur", "Architecte"] },
-  { "id": "avance", "source": "Avancé", "title": "Avancé", "motif": "dragon", "badges": ["Téméraire", "Alpiniste", "Premier de cordée"] }
+  { "id": "avance", "source": "Avancé", "title": "Avancé", "motif": "dragon", "badges": ["Téméraire", "Alpiniste", "Premier de cordée"] },
+  { "id": "langages", "source": "Apprendre un langage", "title": "Apprendre un langage", "short": "Langages", "motif": "perroquet", "badges": ["Premiers mots", "Bilingue", "Interprète"] }
 ]

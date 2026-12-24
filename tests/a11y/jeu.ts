@@ -5,7 +5,7 @@ import { expectAccessible as check } from './helpers.ts';
 export const CACHETTES = JSON.parse(readFileSync('data/cache-cache.json', 'utf8')) as { branche: string; indice: string; replique: string }[];
 /** Où se cache chacun, dans la démo. */
 export const WHERE: Record<string, string> = {
-  'baby-steps': '/regles/', basics: '/flashcards/', tdd: '/', algorithmique: '/katas/', sql: '/arbre/hugo/carnet/', http: '/cette-page-n-existe-pas', refactoring: '/katas/refactoring-du-bouchonnois/', avance: '/arbre/hugo/badges/',
+  'baby-steps': '/regles/', basics: '/flashcards/', tdd: '/', algorithmique: '/katas/', sql: '/arbre/hugo/carnet/', http: '/cette-page-n-existe-pas', refactoring: '/katas/refactoring-du-bouchonnois/', avance: '/arbre/hugo/badges/', langages: '/katas/csharp-101-1/',
 };
 export const CODE = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
 export const type = async (page: Page, keys = CODE) => { for (const k of keys) await page.keyboard.press(k); };
@@ -28,5 +28,5 @@ export async function resume(page: Page, found: string[], more: Record<string, u
 export async function start(page: Page, path = '/moi/') {
   await page.goto(path);
   await type(page);
-  await expect(panel(page)).toContainText('0 sur 8');
+  await expect(panel(page)).toContainText('0 sur 9');
 }

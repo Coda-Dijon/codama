@@ -3,7 +3,7 @@
   var KEY = 'codama:jeu';
   var base = document.body.dataset.base;
   var person = document.body.dataset.person;
-  var byCode = document.currentScript.dataset.code;
+  var me = document.currentScript; // data-code : le code a été fait, peut-être pendant le chargement
   var all = function (selector, from) { return Array.prototype.slice.call((from || document).querySelectorAll(selector)); };
   var animals = [], state = null, panel = null, hint = 0;
 
@@ -296,7 +296,7 @@
     location.href = url;
   }
   /** Au pied du pot, du milieu vers les bords, pour ceux dont la branche n'est pas ouverte : tous visibles sur un téléphone. */
-  var GROUND = [163, 148, 178, 133, 193, 118, 208, 103];
+  var GROUND = [163, 148, 178, 133, 193, 118, 208, 103, 223];
   function party() {
     var tree = visibleTree();
     if (!tree && location.pathname !== base) { location.replace(base); return; } // l'arbre a disparu du site
@@ -384,7 +384,7 @@
   Promise.all([fetch(base + 'assets/jeu/cachettes.json').then(function (r) { return r.json(); }), styled]).then(function (r) {
     animals = r[0];
     window.codamaJeu = play;
-    if (byCode) return play();
+    if (me.dataset.code) return play();
     state = load();
     if (state && !state.pause) show(''); else state = null;
   });

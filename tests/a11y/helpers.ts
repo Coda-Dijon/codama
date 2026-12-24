@@ -11,7 +11,7 @@ export const PAGES = globSync('**/*.html', { cwd: 'dist' })
 if (PAGES.length < 10) throw new Error('dist/ est vide ou incomplet : lancer « npm run test:a11y », qui construit la démo.');
 
 /** Une page par gabarit, pour les vérifications qui ne dépendent pas des données. */
-export const TEMPLATES = ['/', '/moi/', '/katas/', '/flashcards/', '/regles/', '/404.html', '/jardinier/', '/katas/gilded-rose/', '/katas/algos-star-wars-1/', '/katas/avent-2026/', '/arbre/ines/', '/arbre/ines/badges/', '/arbre/ines/carnet/', '/arbre/zoe/', '/arbre/zoe/badges/', '/arbre/zoe/carnet/'];
+export const TEMPLATES = ['/', '/moi/', '/katas/', '/flashcards/', '/regles/', '/404.html', '/jardinier/', '/katas/gilded-rose/', '/katas/algos-star-wars-1/', '/katas/csharp-101-1/', '/katas/avent-2026/', '/arbre/ines/', '/arbre/ines/badges/', '/arbre/ines/carnet/', '/arbre/zoe/', '/arbre/zoe/badges/', '/arbre/zoe/carnet/'];
 
 /** Ce qu'une personne a déjà choisi sur son appareil : thème, arbre retenu. */
 export const remember = (page: Page, values: Record<string, string>) =>

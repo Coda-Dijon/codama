@@ -33,8 +33,8 @@ const PLAQUE_COLORS: Record<Exclude<Degree, 0>, { w: string; c: string }> = {
 const TRUNK = smooth([[166, 170], [150, 150], [158, 128], [184, 112], [188, 90], [164, 70], [162, 52], [172, 38]]);
 /** Terre du pot et cime, au repos. */
 const [SOIL, TOP] = [170, 38];
-/** Hauteur d'attache des 8 branches, de bas en haut, en alternant gauche et droite. */
-const SLOTS = [146, 136, 118, 104, 86, 74, 58, 46];
+/** Hauteur d'attache des branches, de bas en haut, en alternant gauche et droite. */
+const SLOTS = [146, 136, 118, 104, 86, 74, 58, 46, 42];
 /** Les nuages restent entre ces limites : au-delà, ce sont les noms des branches. */
 const [LEFT, RIGHT] = [48, 292];
 /** Place prise, au moins, au-dessus d'une branche par son nuage, et dessous par sa plaque de degré. */
@@ -372,7 +372,7 @@ export function bigTree(tree: Tree, katas: Kata[], label: string, advent?: Adven
   const plans = tree.branches.map((state, slot) => plan(state, slot, vigour, tree.katas));
   const lift = spread(plans);
   const young = count < 3;
-  // Un jeune arbre n'a que ses branches ouvertes ; les huit noms restent écrits de chaque côté.
+  // Un jeune arbre n'a que ses branches ouvertes ; tous les noms restent écrits de chaque côté.
   const drawn = young ? plans.filter((b) => b.state.degree) : plans;
   const c = new Canvas();
 
@@ -403,7 +403,7 @@ export function bigTree(tree: Tree, katas: Kata[], label: string, advent?: Adven
     const [x, anchor] = b.left ? [5, 'start'] : [335, 'end'];
     const y = b.y - 14;
     const total = b.state.done.length + b.state.todo.length;
-    return `<g data-branch="${b.state.branch.id}">${text(x, y, 5.2, anchor, b.state.branch.title, 700)}${text(x, y + 5.2, 3.9, anchor, DEGREES[b.state.degree])}${text(x, y + 10, 3.9, anchor, `${b.state.done.length} sur ${total}`)}${branchZones(b)}</g>`;
+    return `<g data-branch="${b.state.branch.id}">${text(x, y, 5.2, anchor, b.state.branch.short ?? b.state.branch.title, 700)}${text(x, y + 5.2, 3.9, anchor, DEGREES[b.state.degree])}${text(x, y + 10, 3.9, anchor, `${b.state.done.length} sur ${total}`)}${branchZones(b)}</g>`;
   });
   // Au-dessus de la cime, la scène a déjà un peu de ciel : le cadre ne grandit que de ce qui manque.
   // La guirlande passe au-dessus de tout : la cime et les animaux lui laissent sa place.

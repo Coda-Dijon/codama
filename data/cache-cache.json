@@ -6,5 +6,6 @@
   { "branche": "sql", "indice": "Il fouille dans les souvenirs de quelqu'un.", "replique": "`SELECT * FROM noisettes`." },
   { "branche": "http", "indice": "Il a suivi un lien vers une page qui n'existe pas.", "replique": "404. Le facteur est là, mais pas la page." },
   { "branche": "refactoring", "indice": "Il voltige au Bouchonnois, entre le bon et le mauvais chasseur.", "replique": "Le mauvais chasseur, il voit du code, il réécrit. Le bon chasseur… il voit du code, il réécrit, mais il a des tests." },
-  { "branche": "avance", "indice": "Un dragon garde toujours un trésor.", "replique": "Tu as atteint le dernier niveau. Ou c'est lui qui t'a atteint." }
+  { "branche": "avance", "indice": "Un dragon garde toujours un trésor.", "replique": "Tu as atteint le dernier niveau. Ou c'est lui qui t'a atteint." },
+  { "branche": "langages", "indice": "Il répète ses premiers mots de C#.", "replique": "Bonjour ! Hello! `Console.WriteLine(\"Coco\")` !" }
 ]

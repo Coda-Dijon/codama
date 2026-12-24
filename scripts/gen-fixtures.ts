@@ -66,6 +66,8 @@ rich('ancien', [KATAS.pricing, KATAS.sages, KATAS.zombies], 0);
 add('jade', '2026-05-21', KATAS.buzz, { hosted: 'Oui' });
 add('ines', '2026-05-28', KATAS.goat, { hosted: 'Oui', learned: "Expliquer un kata, c'est le refaire une troisième fois." });
 add('aya', '2026-06-04', KATAS.avengers, { hosted: 'Oui' });
+// Une langue de plus : trois séances de C#, dont une refaite.
+for (const [date, kata] of [['2026-10-08', 'C# 1 : premiers pas'], ['2026-10-15', 'C# 2 : types et objets'], ['2026-11-12', 'C# 3 : LINQ et fonctions'], ['2027-01-11', 'C# 1 : premiers pas']] as const) add('aya', date, kata, date === '2026-10-15' ? { learned: 'Un record, et l\'égalité est offerte.' } : {});
 // Des katas hors catalogue, dont un refait.
 for (const date of ['2026-11-26', '2027-01-13']) add('sacha', date, OTHER_KATA, { outside: 'Tennis Refactoring', category: 'Refactoring' });
 add('ines', '2026-06-11', OTHER_KATA, { outside: 'Mob programming sur le code du BDE', category: 'Baby Steps', learned: 'À cinq sur un clavier, on se met vite d\'accord sur les noms.' });

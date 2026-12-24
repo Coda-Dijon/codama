@@ -36,7 +36,7 @@ La CI le lance à chaque push. **Des tests verts ne valent pas une déclaration 
 ## Écoconception (RGESN)
 
 - **Rien ne vient d'ailleurs** : ni traceur, ni police ou script tiers. Le badge EcoIndex du pied de page est du HTML ; sa note, celle de la dernière mesure de l'accueil, est lue à la construction du site.
-- **Peu à charger** : polices réduites aux graisses utilisées (400 à 700), dessins tracés par leur contour, cartes de révision ouvertes une thématique à la fois.
+- **Peu à charger** : polices réduites aux graisses utilisées (400 à 700), dessins tracés par leur contour, cartes de révision chargées une thématique à la fois, quand on l'ouvre.
 - **Peu à reconstruire** : un commentaire qui ne dit pas « corrigé », le README ou les tests ne relancent pas la mise en ligne.
 - **Un budget par page**, vérifié par `npm run test:a11y` (`tests/a11y/sobriete.a11y.ts`) : 7 requêtes, 75 Ko compressés, 600 éléments.
 - **Un EcoIndex par page** : à chaque push, le job `ecoindex` de la CI mesure toutes les pages de la démo avec [greenit-analysis-action](https://github.com/ythirion/greenit-analysis-action). Il échoue si l'une passe sous 45. Le rapport, page par page, est l'artefact `rapport-ecoindex` de l'exécution : ouvrir `results.html`.
@@ -84,6 +84,10 @@ Pour une nouvelle année : ajouter une édition, lancer `npm run gen:issue-form`
 
 Finir les chapitres 1 à 24 débloque le thème Codadvent, sur l'appareil où la personne a retenu son arbre, et l'image `/arbre/<login>/badge-codadvent.svg`, qui n'existe que pour les finishers. Ses spores s'arrêtent avec un bouton en bas de page, et n'apparaissent pas si le système demande moins d'animations.
 
+### Une branche
+
+Une branche est un titre `##` du README de coda-katas, habillé dans `data/branches.json` : nom, animal (un motif de `data/sprites.json`), badges, et `short`, le nom court affiché sur l'arbre. Il lui faut aussi un indice et une réplique dans `data/cache-cache.json`, et une cachette dans une page. **Pousser d'abord coda-katas, puis ce dépôt** : la construction s'arrête si l'un connaît une branche que l'autre ignore. Le site déjà en ligne, lui, ne bouge pas.
+
 ### Un kata
 
 Ajouter un kata au README de coda-katas suffit : il apparaît au build suivant. Puis lancer `npm run gen:issue-form` et commiter, pour qu'il soit dans le formulaire (la CI le rappelle).
@@ -92,13 +96,15 @@ Chaque kata a sa page, `/katas/<kata>/` : sa description et ses flashcards. La d
 
 `data/katas.json` complète aussi, sans obligation : nom court sur l'arbre, langages et épisodes. Un kata absent du catalogue se déclare quand même : « Autre kata (hors catalogue) », avec son nom et sa catégorie. Il pousse sur la branche choisie, sans page ni flashcards. S'il manque le nom ou la catégorie, le bot le dit et refuse ✅. Si ce kata entre ensuite dans coda-katas sous le même nom, ses déclarations le suivent.
 
-Un ensemble trop grand pour un seul kata se découpe avec `split`, toujours dans `data/katas.json` : « Avengers: CDays » et « Algorithmique Wars » donnent ainsi 3 katas chacun, avec leur page (`/katas/algos-avengers-1/`), leurs cartes et leur bourgeon. Le README de coda-katas ne change pas. Dans une déclaration, c'est le numéro d'épisode qui décide de la partie. Un nouvel épisode s'ajoute à la main dans sa partie.
+Un ensemble trop grand pour un seul kata se découpe avec `split`, toujours dans `data/katas.json` : « Avengers: CDays » et « Algorithmique Wars » donnent ainsi 3 katas chacun, et « C# 101 » 6 katas, un par séance, avec leur page (`/katas/algos-avengers-1/`), leurs cartes et leur bourgeon. Le README de coda-katas ne change pas. Dans une déclaration, c'est le numéro d'épisode qui décide de la partie. Un nouvel épisode s'ajoute à la main dans sa partie.
 
 Si un kata change de titre, garder l'ancien dans `"aliases": ["Ancien titre"]`, sinon ses anciennes déclarations ne sont plus reconnues.
 
 ### Des flashcards
 
 Un fichier `data/flashcards/<kata>.md` par paquet, sur le modèle de `gilded-rose.md`. Dans Claude Code : « génère les flashcards de mars-rover ». **Relire avant de commiter.**
+
+Pour montrer un bout de code avec la question, l'écrire sous elle puis fermer par une ligne `---` : le reste est la réponse (modèle : `csharp-101-1.md`). La coloration se fait à la construction, avec le langage du bloc (```` ```csharp ````) : aucun script à charger.
 
 Les cartes d'un kata se révisent sur sa page. La page `/flashcards/` les regroupe toutes par thématique (`/flashcards/#sql` ouvre directement SQL).
 

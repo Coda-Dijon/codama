@@ -12,6 +12,6 @@ export const cachettes = JSON.parse(readFileSync('data/cache-cache.json', 'utf8'
 /** Un repère vide et masqué, au début d'une carte : assets/jeu/jeu.js y pose un animal, qui dépasse du bord haut. */
 export const cachette = (branche: string) => `<span data-cachette="${branche}" hidden></span>`;
 
-/** Les huit motifs (et la fleur), dans un seul fichier que le jeu est seul à charger. */
+/** Les motifs des branches (et la fleur), dans un seul fichier que le jeu est seul à charger. */
 export const animalsFile = (branches: Branch[]) =>
   `<svg xmlns="http://www.w3.org/2000/svg">${branches.map((b) => symbol(`motif-${b.motif}`, b.id)).join('')}${symbol('icon-flower', 'fleur')}</svg>`;

@@ -7,7 +7,7 @@ const alice = play([issue('2026-10-01', { kata: 'Gilded Rose' })]).alice;
 it('résume la progression', () => {
   const svg = profileBadge(alice);
   expect(svg).toContain('>Pousse</text>');
-  expect(svg).toContain('>1 kata, 1 branche sur 8</text>');
+  expect(svg).toContain('>1 kata, 1 branche sur 9</text>');
 });
 it('se lit aussi avant le premier kata', () => {
   const seed = play([], [{ login: 'Alice', active: true }]).alice;

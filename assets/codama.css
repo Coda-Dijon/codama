@@ -2,11 +2,11 @@
 @font-face{font-family:'JetBrains Mono';font-weight:400 700;font-display:swap;src:url(fonts/jetbrains-mono.woff2) format('woff2')}
 
 /* Trois thèmes : Soleil couchant (défaut), Sakura, Nuit au dojo */
-:root,[data-theme=couchant]{--bg:#ffc48f;--soft:#ffab73;--mut:#6b2c22;--s1:#ffd9a0;--s2:#ffe3b8;--s3:#fff0d2;--h1:#f79a77;--h2:#dd6f63;--fl:#b9713a;--fl2:#7d4420;--l1:#f6dcc6;--l2:#e6bf9f;--l3:#d3a07c;--l4:#c08a66;--l5:#9c6545;--link:#8a2318;--us:#b8371f;--act:#3a0c22;--onact:#fff;--ink:#3a0c22;--card:#fff;--hover:#3a0c22;--strip:#e3a766;--disc:#fbeee2;--code:#fff1e2}
-[data-theme=sakura]{--bg:#f9dde2;--soft:#f1c2cd;--mut:#7a3a50;--s1:#d5e8f6;--s2:#f0e4f0;--s3:#fdf0ee;--h1:#f3bccb;--h2:#e397ae;--fl:#cdd59a;--fl2:#77914c;--l1:#f0dbe1;--l2:#e2c2cc;--l3:#d1a7b5;--l4:#c090a0;--l5:#a26f82;--link:#99284f;--us:#c23a69;--act:#3a0c22;--onact:#fff;--ink:#3a0c22;--card:#fff;--hover:#a02418;--strip:#cdd59a;--disc:#f8eaee;--code:#fdf1f3}
-[data-theme=nuit]{--bg:#1b2547;--soft:#34426f;--mut:#c3cce8;--s1:#26356a;--s2:#324482;--s3:#435896;--h1:#3a4a86;--h2:#2a3768;--fl:#3d6b57;--fl2:#24463a;--l1:#46548a;--l2:#3a4778;--l3:#5a699f;--l4:#65749f;--l5:#7f8dbb;--link:#b9d4ff;--us:#e6ff55;--act:#e6ff55;--onact:#3a0c22;--ink:#f4f6ff;--card:#283459;--hover:#e6ff55;--strip:#2f5a49;--disc:#52619a;--code:#1b2547;color-scheme:dark}
-[data-theme=cartouche]{--bg:#a9c8f8;--soft:#8fb3f0;--mut:#1f3878;--s1:#c6dcfb;--s2:#b8d2f9;--s3:#dbe9ff;--h1:#98bbf2;--h2:#84a9e8;--fl:#7fa8ee;--fl2:#2f55b8;--l1:#bfd7fb;--l2:#a4c3f6;--l3:#8aaeea;--l4:#6b92d8;--l5:#456bbd;--link:#173a9a;--us:#1a3f9c;--act:#101c48;--onact:#eaf3ff;--ink:#101c48;--card:#e3eeff;--hover:#101c48;--strip:#8fb3f0;--disc:#eaf3ff;--code:#c8dcfc}
-[data-theme=codadvent]{--bg:#06131f;--soft:#123a58;--mut:#a9cfe6;--s1:#020814;--s2:#06182a;--s3:#3b0f1e;--h1:#4a1626;--h2:#260c1c;--fl:#1e4f7a;--fl2:#6ecbff;--l1:#1b4566;--l2:#17405f;--l3:#2b5f86;--l4:#3a6f97;--l5:#5b93bb;--link:#9adcff;--us:#ff4d4d;--act:#ff4d4d;--onact:#020814;--ink:#e6f6ff;--card:#0c2235;--hover:#fff;--strip:#123a58;--disc:#1e4f7a;--code:#04101c;color-scheme:dark}
+:root,[data-theme=couchant]{--bg:#ffc48f;--soft:#ffab73;--mut:#6b2c22;--s1:#ffd9a0;--s2:#ffe3b8;--s3:#fff0d2;--h1:#f79a77;--h2:#dd6f63;--fl:#b9713a;--fl2:#7d4420;--l1:#f6dcc6;--l2:#e6bf9f;--l3:#d3a07c;--l4:#c08a66;--l5:#9c6545;--link:#8a2318;--us:#b8371f;--act:#3a0c22;--onact:#fff;--ink:#3a0c22;--card:#fff;--hover:#3a0c22;--strip:#e3a766;--disc:#fbeee2;--code:#fff1e2;--ck:#a3195b;--ct:#1a5a86;--cs:#27662a;--cn:#8a4300;--cf:#5b3a9e}
+[data-theme=sakura]{--bg:#f9dde2;--soft:#f1c2cd;--mut:#7a3a50;--s1:#d5e8f6;--s2:#f0e4f0;--s3:#fdf0ee;--h1:#f3bccb;--h2:#e397ae;--fl:#cdd59a;--fl2:#77914c;--l1:#f0dbe1;--l2:#e2c2cc;--l3:#d1a7b5;--l4:#c090a0;--l5:#a26f82;--link:#99284f;--us:#c23a69;--act:#3a0c22;--onact:#fff;--ink:#3a0c22;--card:#fff;--hover:#a02418;--strip:#cdd59a;--disc:#f8eaee;--code:#fdf1f3;--ck:#a3195b;--ct:#1a5a86;--cs:#27662a;--cn:#8a4300;--cf:#5b3a9e}
+[data-theme=nuit]{--bg:#1b2547;--soft:#34426f;--mut:#c3cce8;--s1:#26356a;--s2:#324482;--s3:#435896;--h1:#3a4a86;--h2:#2a3768;--fl:#3d6b57;--fl2:#24463a;--l1:#46548a;--l2:#3a4778;--l3:#5a699f;--l4:#65749f;--l5:#7f8dbb;--link:#b9d4ff;--us:#e6ff55;--act:#e6ff55;--onact:#3a0c22;--ink:#f4f6ff;--card:#283459;--hover:#e6ff55;--strip:#2f5a49;--disc:#52619a;--code:#1b2547;--ck:#ff9dc4;--ct:#8fd3ff;--cs:#b6e88a;--cn:#ffc876;--cf:#d4bbff;color-scheme:dark}
+[data-theme=cartouche]{--bg:#a9c8f8;--soft:#8fb3f0;--mut:#1f3878;--s1:#c6dcfb;--s2:#b8d2f9;--s3:#dbe9ff;--h1:#98bbf2;--h2:#84a9e8;--fl:#7fa8ee;--fl2:#2f55b8;--l1:#bfd7fb;--l2:#a4c3f6;--l3:#8aaeea;--l4:#6b92d8;--l5:#456bbd;--link:#173a9a;--us:#1a3f9c;--act:#101c48;--onact:#eaf3ff;--ink:#101c48;--card:#e3eeff;--hover:#101c48;--strip:#8fb3f0;--disc:#eaf3ff;--code:#c8dcfc;--ck:#101c48;--ct:#173a9a;--cs:#1f3878;--cn:#1a3f9c;--cf:#101c48}
+[data-theme=codadvent]{--bg:#06131f;--soft:#123a58;--mut:#a9cfe6;--s1:#020814;--s2:#06182a;--s3:#3b0f1e;--h1:#4a1626;--h2:#260c1c;--fl:#1e4f7a;--fl2:#6ecbff;--l1:#1b4566;--l2:#17405f;--l3:#2b5f86;--l4:#3a6f97;--l5:#5b93bb;--link:#9adcff;--us:#ff4d4d;--act:#ff4d4d;--onact:#020814;--ink:#e6f6ff;--card:#0c2235;--hover:#fff;--strip:#123a58;--disc:#1e4f7a;--code:#04101c;--ck:#ff7d7d;--ct:#7fd4ff;--cs:#a8e6a1;--cn:#ffd24a;--cf:#d4bbff;color-scheme:dark}
 
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Lexend,system-ui,sans-serif}
@@ -169,9 +169,14 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
 pre{padding:18px;background:var(--code);overflow-x:auto;font:400 14px/1.55 'JetBrains Mono',ui-monospace,monospace}
 code{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-ligatures:none}
 :not(pre)>code{font-size:.92em;background:var(--bg);padding:1px 6px}
-.hljs-keyword,.hljs-built_in,.hljs-type{font-weight:700}
+/* Coloration du code, faite à la construction : mots-clés, types, textes, nombres, fonctions. */
+.hljs-keyword,.hljs-meta,.hljs-selector-tag{color:var(--ck);font-weight:700}
+.hljs-built_in,.hljs-type,.hljs-title.class_,.hljs-tag,.hljs-attr,.hljs-attribute{color:var(--ct)}
+.hljs-string,.hljs-regexp,.hljs-char{color:var(--cs)}
+.hljs-number,.hljs-literal,.hljs-symbol{color:var(--cn)}
+.hljs-title,.hljs-section{color:var(--cf)}
+.hljs-subst{color:var(--ink)}
 .hljs-comment{color:var(--mut);font-style:italic}
-.hljs-string,.hljs-number{color:var(--link)}
 
 /* Katas */
 .columns{columns:3 320px;column-gap:20px}

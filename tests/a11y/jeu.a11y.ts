@@ -39,7 +39,7 @@ test('Rien ne se lance avec une séquence fausse, dans un champ ou avec Ctrl', a
 test('Une flèche de trop au début, ou les majuscules, ne gênent pas', async ({ page }) => {
   await page.goto('/moi/');
   await type(page, ['ArrowUp', ...CODE.slice(0, 8), 'B', 'A']);
-  await expect(panel(page).getByRole('status')).toHaveText('Ils se sont cachés dans tout le site. 0 sur 8');
+  await expect(panel(page).getByRole('status')).toHaveText('Ils se sont cachés dans tout le site. 0 sur 9');
 });
 
 for (const path of ['/', '/arbre/hugo/']) {
@@ -52,7 +52,7 @@ for (const path of ['/', '/arbre/hugo/']) {
     await page.waitForTimeout(200);
     await expect(panel(page)).toHaveCount(0);
     await kodama.tap();
-    await expect(panel(page)).toContainText('0 sur 8');
+    await expect(panel(page)).toContainText('0 sur 9');
     await context.close();
   });
 }
@@ -84,7 +84,7 @@ for (const { branche, replique } of CACHETTES) {
       expect(report.wide, `Défilement horizontal à ${width} px`).toBeLessThanOrEqual(0);
     }
     await hidden(page).press('Enter');
-    await expect(panel(page).getByRole('status')).toHaveText(`${replique.replaceAll('`', '')} 1 sur 8`);
+    await expect(panel(page).getByRole('status')).toHaveText(`${replique.replaceAll('`', '')} 1 sur 9`);
     await expect(hidden(page)).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Un indice' })).toBeFocused();
     await expectAccessible(page, `${branche} trouvé`);
@@ -92,7 +92,7 @@ for (const { branche, replique } of CACHETTES) {
 }
 
 test('Les indices ne parlent que des animaux encore cachés, un autre à chaque clic', async ({ page }) => {
-  await resume(page, everyone.slice(0, 6));
+  await resume(page, everyone.slice(0, 7));
   await page.goto('/moi/');
   await panel(page).getByRole('button', { name: /Cache-cache/ }).press('Enter');
   const texts: string[] = [];
@@ -100,7 +100,7 @@ test('Les indices ne parlent que des animaux encore cachés, un autre à chaque 
     await page.getByRole('button', { name: 'Un indice' }).press('Enter');
     texts.push((await panel(page).getByRole('status').textContent())!);
   }
-  expect(texts).toEqual([CACHETTES[6]!.indice, CACHETTES[7]!.indice, CACHETTES[6]!.indice]);
+  expect(texts).toEqual([CACHETTES[7]!.indice, CACHETTES[8]!.indice, CACHETTES[7]!.indice]);
 });
 
 test("Un animal caché quitte les grands arbres, un animal trouvé y revient", async ({ page }) => {
@@ -127,7 +127,7 @@ test('Échap met en pause, le code reprend, Arrêter efface', async ({ page }) =
   await expect(hidden(page)).toHaveCount(0);
   await expect(page.locator('script[src*="/jeu/"]')).toHaveCount(0);
   await type(page);
-  await expect(panel(page).getByRole('status')).toHaveText('La partie reprend. 1 sur 8');
+  await expect(panel(page).getByRole('status')).toHaveText('La partie reprend. 1 sur 9');
   await expect(hidden(page)).toHaveCount(1);
 
   await page.getByRole('button', { name: 'Arrêter le jeu' }).press('Enter');
@@ -135,7 +135,20 @@ test('Échap met en pause, le code reprend, Arrêter efface', async ({ page }) =
   await expect(page.locator('#contenu')).toBeFocused();
   expect(await saved(page)).toBeNull();
   await type(page);
-  await expect(panel(page)).toContainText('0 sur 8');
+  await expect(panel(page)).toContainText('0 sur 9');
+});
+
+test('Le code tapé pendant que le jeu se charge compte quand même', async ({ page }) => {
+  await page.goto('/moi/');
+  await page.evaluate(() => localStorage.setItem('codama:jeu', '{"pause":false'));
+  let load = () => {};
+  const typed = new Promise<void>((done) => { load = done; });
+  await page.route('**/cachettes.json', async (r) => { await typed; await r.continue(); });
+  await page.goto('/regles/', { waitUntil: 'domcontentloaded' });
+  await type(page);
+  await expect(panel(page)).toHaveCount(0);
+  load();
+  await expect(panel(page)).toContainText('0 sur 9');
 });
 
 for (const broken of ['{"pause":false', 'null', '12', '{"pause":false,"trouves":"x","arbre":"../../"}', '{"trouves":["dahu","sql","sql"],"pause":true}']) {
@@ -146,7 +159,7 @@ for (const broken of ['{"pause":false', 'null', '12', '{"pause":false,"trouves":
     await page.evaluate((v) => localStorage.setItem('codama:jeu', v), broken);
     await page.goto('/regles/');
     await type(page);
-    await expect(panel(page)).toContainText(/[01] sur 8/);
+    await expect(panel(page)).toContainText(/[01] sur 9/);
     await expect(hidden(page)).toHaveCount(1);
     expect(errors).toEqual([]);
   });
@@ -192,7 +205,7 @@ async function playAll(page: Page, where = WHERE) {
   for (const [i, { branche }] of CACHETTES.entries()) {
     await page.goto(where[branche]!);
     await hidden(page).press('Enter');
-    await expect(panel(page)).toContainText(`${i + 1} sur 8`);
+    await expect(panel(page)).toContainText(`${i + 1} sur 9`);
   }
   await expect(panel(page).getByRole('status')).toContainText('Tout le monde est rentré !');
   await expect(page.getByRole('button', { name: 'Voir la fête' })).toBeFocused();
@@ -208,7 +221,7 @@ for (const [who, me, home] of [['avec un arbre retenu', 'camille', '/arbre/camil
     await playAll(page);
     await expect(page).toHaveURL(home);
     await expect(panel(page).getByRole('status')).toContainText('Thème Cartouche débloqué');
-    await expect(page.locator('.tree:visible .jeu-danse')).toHaveCount(8);
+    await expect(page.locator('.tree:visible .jeu-danse')).toHaveCount(9);
     await expectAccessible(page, 'Fête');
 
     // Rien ne change sans qu'on le demande.
@@ -226,7 +239,7 @@ for (const [who, me, home] of [['avec un arbre retenu', 'camille', '/arbre/camil
     await expect(theme(page)).toHaveValue('cartouche');
     await expect(hidden(page)).toHaveCount(0);
     await type(page);
-    await expect(panel(page)).toContainText('0 sur 8');
+    await expect(panel(page)).toContainText('0 sur 9');
     await expect(theme(page)).toHaveValue('cartouche');
   });
 }
@@ -239,7 +252,7 @@ for (const [why, state] of [['sans aucun arbre', {}], ["quand l'arbre retenu a d
     await page.getByRole('button', { name: 'Voir la fête' }).press('Enter');
     await expect(panel(page).getByRole('status')).toContainText('Thème Cartouche débloqué');
     await expect(page).toHaveURL('/');
-    await expect(page.locator('main .jeu-danse')).toHaveCount(8);
+    await expect(page.locator('main .jeu-danse')).toHaveCount(9);
     await expectAccessible(page, "Fête à l'accueil");
   });
 }
@@ -287,9 +300,9 @@ for (const path of TEMPLATES) {
 const sky = (page: Page) => page.locator('.jeu-ciel');
 
 for (const path of ['/regles/', '/arbre/hugo/']) {
-  test(`Départ sur ${path} : les huit traversent l'écran, puis tout se calme`, async ({ page }) => {
+  test(`Départ sur ${path} : tous traversent l'écran, puis tout se calme`, async ({ page }) => {
     await start(page, path);
-    await expect(sky(page).locator('svg')).toHaveCount(8);
+    await expect(sky(page).locator('svg')).toHaveCount(9);
     // Leur petit saut sort du cadre du dessin : il ne doit pas leur couper la tête.
     expect(await sky(page).locator('svg').evaluateAll((list) => list.filter((n) => getComputedStyle(n).overflow !== 'visible').length)).toBe(0);
     await expect(page.locator('.jeu-tremble')).toHaveCount(path === '/regles/' ? 0 : 1);
@@ -299,7 +312,7 @@ for (const path of ['/regles/', '/arbre/hugo/']) {
   });
 }
 
-test('La fête : huit danseurs dans le cadre, une pluie de 5 secondes au plus', async ({ page }) => {
+test('La fête : tous les danseurs dans le cadre, une pluie de 5 secondes au plus', async ({ page }) => {
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 800 });
     await resume(page, everyone, { arbre: 'hugo', fete: true });
@@ -324,7 +337,7 @@ test('Mouvement réduit : la partie reste complète, sans aucune animation', asy
   });
   await start(page, '/arbre/hugo/');
   await playAll(page);
-  await expect(page.locator('.tree:visible .jeu-danse')).toHaveCount(8);
+  await expect(page.locator('.tree:visible .jeu-danse')).toHaveCount(9);
   expect(await page.evaluate(() => sessionStorage.getItem('mouvement'))).toBeNull();
 });
 
@@ -367,7 +380,7 @@ test("La musique part avec le code et tourne de page en page jusqu'au dernier an
   await expect.poll(() => sound(page)).toBe('running');
   await hidden(page).press('Enter');
   expect(await notes(), 'La fanfare du dernier attrapé').toBe(9);
-  await expect(panel(page)).toContainText('8 sur 8');
+  await expect(panel(page)).toContainText('9 sur 9');
   await expect.poll(() => sound(page)).toBe('suspended');
   await expect(mute(page)).toHaveCount(0);
 });
@@ -381,7 +394,7 @@ test('Le son se coupe, panneau replié compris, et le reste à la page suivante'
   const back = page.getByRole('button', { name: 'Remettre le son' });
   await expect(back).toBeVisible();
   await hidden(page).press('Enter');
-  await expect(panel(page)).toContainText('1 sur 8');
+  await expect(panel(page)).toContainText('1 sur 9');
   expect(await sound(page)).toBeUndefined();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   await expectAccessible(page, 'son coupé');

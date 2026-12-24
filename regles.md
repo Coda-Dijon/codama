@@ -22,7 +22,7 @@ Chaque déclaration donne un seul élément, le plus élevé des trois. Au midi 
 
 ## Les trois degrés d'une branche
 
-Ton arbre a 8 branches, une par thématique : Baby Steps, SQL, Refactoring… Ton premier kata dans une thématique ouvre sa branche. Elle monte ensuite de degré, et sa plaque passe du bois à la laque rouge, puis à l'or.
+Ton arbre a 9 branches, une par thématique : Baby Steps, SQL, Refactoring… Ton premier kata dans une thématique ouvre sa branche. Elle monte ensuite de degré, et sa plaque passe du bois à la laque rouge, puis à l'or.
 
 | Degré | Comment l'atteindre |
 |---|---|

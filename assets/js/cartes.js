@@ -6,10 +6,9 @@
   var cards = [];
   var end = $('[data-end]'), rate = $('[data-rate]'), reveal = $('[data-reveal]');
   // Page Flashcards : une thématique à la fois, choisie par un bouton ou par l'adresse (#sql).
-  // Ses cartes attendent dans un <noscript> : elles n'entrent dans la page qu'à ce moment.
-  var topics = Array.prototype.slice.call(run.querySelectorAll('[data-topic-cards]'));
+  // Ses cartes ne sont chargées qu'à ce moment.
   var picks = Array.prototype.slice.call(document.querySelectorAll('[data-topic-pick]'));
-  var topic = topics.filter(function (t) { return '#' + t.dataset.topicCards === location.hash; })[0] || topics[0];
+  var topic = (picks.filter(function (b) { return '#' + b.dataset.topicPick === location.hash; })[0] || picks[0] || { dataset: {} }).dataset.topicPick;
   var list = [], index = 0, review = [];
 
   var key = function (card) { return 'codama:cartes:' + card.dataset.card; };
@@ -47,21 +46,38 @@
     show(index + 1, true);
   }
 
-  function open() {
-    if (topic) {
-      var holder = document.createElement('template'), old = run.querySelector('[data-topic]');
-      holder.innerHTML = topic.textContent;
-      if (old) old.remove();
-      run.insertBefore(holder.content, $('[data-controls]'));
-      picks.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.topicPick === topic.dataset.topicCards)); });
-    }
+  function begin() {
     cards = Array.prototype.slice.call(run.querySelectorAll('[data-card]'));
+    $('[data-controls]').hidden = false;
     start(cards);
+  }
+  function open() {
+    if (!topic) return begin();
+    var wanted = topic;
+    picks.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.topicPick === wanted)); });
+    fetch(document.body.dataset.base + 'flashcards/' + wanted + '.json')
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+      .then(function (html) {
+        if (wanted !== topic) return; // une autre thématique a été choisie entre-temps
+        var holder = document.createElement('template'), old = run.querySelector('[data-topic]');
+        holder.innerHTML = html;
+        if (old) old.remove();
+        run.insertBefore(holder.content, $('[data-controls]'));
+        begin();
+      })
+      .catch(function () {
+        if (wanted !== topic) return;
+        var old = run.querySelector('[data-topic]');
+        if (old) old.remove();
+        run.hidden = false;
+        end.hidden = $('[data-controls]').hidden = true;
+        $('[data-position]').textContent = 'Les cartes ne se chargent pas. Vérifie ta connexion, puis choisis à nouveau une thématique.';
+      });
   }
   picks.forEach(function (b) {
     b.addEventListener('click', function () {
-      topic = topics.filter(function (t) { return t.dataset.topicCards === b.dataset.topicPick; })[0];
-      history.replaceState(null, '', '#' + topic.dataset.topicCards);
+      topic = b.dataset.topicPick;
+      history.replaceState(null, '', '#' + topic);
       open();
     });
   });
@@ -78,10 +94,9 @@
   $('[data-restart]').addEventListener('click', function () { start(cards, true); });
   // Espace ou Entrée révèle la réponse, sauf si un bouton ou un lien a déjà le focus.
   document.addEventListener('keydown', function (e) {
-    if ((e.key !== ' ' && e.key !== 'Enter') || run.hidden || reveal.hidden || e.altKey || e.ctrlKey || e.metaKey || e.target.closest('a, button')) return;
+    if ((e.key !== ' ' && e.key !== 'Enter') || run.hidden || !list.length || $('[data-controls]').hidden || reveal.hidden || e.altKey || e.ctrlKey || e.metaKey || e.target.closest('a, button')) return;
     e.preventDefault();
     reveal.click();
   });
-  $('[data-controls]').hidden = false;
   open();
 })();

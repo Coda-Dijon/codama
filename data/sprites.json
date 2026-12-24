@@ -499,6 +499,39 @@
     ""
    ]
   },
+  "perroquet": {
+   "palette": {
+    "a": "#3a0c22",
+    "r": "#e8402f",
+    "d": "#b3242e",
+    "w": "#ffffff",
+    "f": "#f1c98d",
+    "y": "#f5b82e",
+    "g": "#4d9e3f",
+    "b": "#2f6fd0",
+    "o": "#c98350"
+   },
+   "rows": [
+    "..........aaaaaa............",
+    ".........arrrrrra...........",
+    "........arrrrrrrra..........",
+    "........arrrrwwwwaaa........",
+    "........arrrrwaawaffa.......",
+    "........arrrrwaawaffda......",
+    "........arrrrwwwwaddda......",
+    "........adrrrrrwwaadda......",
+    ".......aadrrrrrrra.aa.......",
+    "......ayyadrrrrrrra.........",
+    "......ayyyyadrrrrra.........",
+    "......abgggyadrrrra.........",
+    "......abbggyadrrrra.........",
+    "......abbbgaddrrra..........",
+    ".......abbbaddrra...........",
+    ".......abba.aoaoa...........",
+    ".......aaa..oo.oo...........",
+    "............................"
+   ]
+  },
   "germe": {
    "palette": {
     "a": "#3a0c22",

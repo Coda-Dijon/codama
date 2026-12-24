@@ -3,6 +3,7 @@ export interface Branch {
   id: string; // tdd
   source: string; // titre exact dans le README : « T.D.D »
   title: string; // titre affiché
+  short?: string; // sur l'arbre, où la place manque
   motif: string; // clé de data/sprites.json › motifs
   badges: [string, string, string]; // Découvrir, Pratiquer, Transmettre
 }
@@ -17,7 +18,9 @@ export interface KataMeta {
   /** Anciens titres : une déclaration faite avant un renommage reste reconnue. */
   aliases?: string[];
   /** Un ensemble trop grand pour un seul kata : il devient autant de katas que de parties. */
-  split?: { title: string; description?: string; short?: string; episodes: [number: string, title: string][] }[];
+  split?: { title: string; description?: string; short?: string; episodes?: [number: string, title: string][]; /** Son énoncé, dans le dépôt de l'ensemble. */ path?: string; slides?: string }[];
+  /** Un support de cours en ligne. */
+  slides?: string;
 }
 
 export interface Kata extends Omit<KataMeta, 'split'> {
@@ -42,6 +45,8 @@ export interface Participant {
 export interface Card {
   id: string; // stable : kata + question
   question: string; // Markdown inline
+  /** Montré avec la question : un bout de code à lire. */
+  promptMd?: string;
   answerMd: string;
   tip?: string; // Markdown inline
 }

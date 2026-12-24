@@ -30,8 +30,8 @@ it("chaque carnet cache l'écureuil, chaque page de badges le dragon, et l'arbre
     expect(spots(treePage(demo, p))).toEqual([]);
   }
 });
-it('sans aucun arbre, les huit cachettes existent quand même, une fois', () => expect(spots(...shared(empty))).toEqual(ids));
+it('sans aucun arbre, toutes les cachettes existent quand même, une fois', () => expect(spots(...shared(empty))).toEqual(ids));
 it("sans le kata des chasseurs, le papillon se cache ailleurs", () =>
   expect(spots(mePage({ ...demo, katas: demo.katas.filter((k) => k.id !== 'refactoring-du-bouchonnois') }))).toEqual(['refactoring']));
-it('le fichier des dessins contient les huit motifs', () =>
+it('le fichier des dessins contient tous les motifs', () =>
   expect([...animalsFile(data.branches).matchAll(/<symbol id="([^"]+)"/g)].map((m) => m[1]).sort()).toEqual([...ids, 'fleur'].sort()));

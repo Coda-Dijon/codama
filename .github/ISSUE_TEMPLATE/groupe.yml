@@ -49,6 +49,12 @@ body:
         - "Pizzeria du Coin"
         - "Météo Express"
         - "Refactoring du Bouchonnois"
+        - "C# 1 : premiers pas"
+        - "C# 2 : types et objets"
+        - "C# 3 : LINQ et fonctions"
+        - "C# 4 : async"
+        - "C# 5 : modéliser un domaine"
+        - "C# 6 : une API avec ASP.NET"
         - "Autre kata (hors catalogue)"
     validations:
       required: true
@@ -74,6 +80,7 @@ body:
         - "HTTP"
         - "Refactoring"
         - "Avancé"
+        - "Apprendre un langage"
     validations:
       required: false
   - type: textarea

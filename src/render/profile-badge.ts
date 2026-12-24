@@ -40,15 +40,16 @@ function tone(color: string, tones: string[]): string {
 }
 const SIZE = { width: 340, height: 104 };
 
-/** Le cadre commun : un personnage à gauche, un titre, une ligne de texte et une frise de huit dessins. */
-function frame(theme: string, o: { label: string; title: string; line: string; character: Grid; upsideDown?: true; frieze: (x: number, i: number, colors: Colors) => string }): string {
+/** Le cadre commun : un personnage à gauche, un titre, une ligne de texte et une frise de petits dessins. */
+function frame(theme: string, o: { label: string; title: string; line: string; character: Grid; upsideDown?: true; count?: number; frieze: (x: number, i: number, colors: Colors) => string }): string {
   const colors = theme === CODADVENT ? CODADVENT_COLORS : BADGE_COLORS[theme]!;
   const { back, sky, ground, grass, ink, soft, accent, tones } = colors;
   const { rows, palette } = o.character;
   const drawn = new Canvas();
   drawn.stamp(0, 0, rows, tones ? Object.fromEntries(Object.entries(palette).map(([k, color]) => [k, tone(color, tones)])) : palette);
   const label = esc(o.label);
-  const frieze = Array.from({ length: 8 }, (_, i) => o.frieze(112 + i * 26, i, colors)).join('');
+  const { count = 8 } = o;
+  const frieze = Array.from({ length: count }, (_, i) => o.frieze(112 + i * (count > 8 ? 25 : 26), i, colors)).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE.width}" height="${SIZE.height}" viewBox="0 0 ${SIZE.width} ${SIZE.height}" role="img" aria-label="${label}"><title>${label}</title>
 <g shape-rendering="crispEdges"><path fill="${back}" d="M0 0h340v104h-340z"/>${o.upsideDown ? '<g transform="matrix(1 0 0 -1 0 104)">' : ''}<path fill="${sky}" d="M0 0h92v104h-92z"/><path fill="${ground}" d="M0 78h92v26h-92z"/><path fill="${grass}" d="M0 78h92v2h-92z"/><g transform="translate(${46 - rows[0]!.length} ${87 - rows.length * 2}) scale(2)">${drawn.toSvg()}</g>${o.upsideDown ? '</g>' : ''}${frieze}</g>
 <g font-family="Lexend,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" fill="${ink}"><text x="112" y="24" font-size="14" font-weight="700">codama<tspan fill="${accent}">_</tspan></text><text x="112" y="48" font-size="22" font-weight="700">${o.title}</text><text x="112" y="67" font-size="14" fill="${soft}">${o.line}</text></g>
@@ -66,6 +67,7 @@ export function profileBadge(p: Person, theme = 'nuit'): string {
     title: STAGE[stage],
     line: progress,
     character: sprites.kodama[stage]!,
+    count: branches.length,
     frieze: (x, i, { lanterns }) => {
       const [edge, light] = lanterns[branches[i]!.degree];
       return `<path fill="${edge}" d="M${x} 78h16v14h-16z"/><path fill="${light}" d="M${x + 4} 82h8v6h-8z"/>`;

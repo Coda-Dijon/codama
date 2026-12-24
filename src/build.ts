@@ -3,9 +3,9 @@ import { dirname, join } from 'node:path';
 import { loadReferenceData } from './data.ts';
 import { fetchEcoindex } from './ecoindex.ts';
 import { fetchIssues } from './github.ts';
-import { page, type PageOptions } from './render/layout.ts';
+import { page, type PageOptions, typography } from './render/layout.ts';
 import {
-  adventPage, badgesPage, flashcardsPage, forestPage, gardenerPage, kataPage, katasPage, mePage, notebookPage, notFoundPage, treePage, type SiteContext,
+  adventPage, badgesPage, flashcardsPage, forestPage, gardenerPage, kataPage, katasPage, mePage, notebookPage, notFoundPage, topicFiles, treePage, type SiteContext,
 } from './render/pages.ts';
 import { animalsFile, cachettes } from './render/jeu.ts';
 import { BADGE_COLORS, badgeFile, CODADVENT, finisherBadge, gardenerBadge, profileBadge } from './render/profile-badge.ts';
@@ -49,6 +49,7 @@ write('assets/visite/visite.css', visitStyles());
 html({ path: '', title: 'La forêt', description: PITCH, nav: 'foret', body: forestPage(ctx) });
 html({ path: 'katas/', title: 'Les katas', description: `${ctx.katas.length} katas rangés en ${ctx.branches.length} branches.`, nav: 'katas', scripts: ['katas.js'], body: katasPage(ctx) });
 html({ path: 'flashcards/', title: 'Flashcards', description: 'Toutes les cartes des katas, rangées par thématique, pour réviser sans pression.', nav: 'flashcards', scripts: ['cartes.js'], body: flashcardsPage(ctx) });
+for (const t of topicFiles(ctx)) write(`flashcards/${t.id}.json`, JSON.stringify(typography(t.html)));
 html({ path: 'moi/', title: 'Mon arbre', description: 'Retrouve ton arbre depuis cet appareil.', nav: 'none', body: mePage(ctx) });
 html({ path: 'regles/', title: 'Comment jouer', description: 'Ce qui pousse, les degrés d\'une branche, les 8 niveaux du kodama, ce qui est public et comment le retirer.', nav: 'none', body: rulesPage(readFileSync('regles.md', 'utf8')) });
 html({ path: '404.html', title: 'Page introuvable', description: 'Page introuvable', nav: 'none', body: notFoundPage() });

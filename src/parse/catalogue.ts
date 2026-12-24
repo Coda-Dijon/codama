@@ -7,7 +7,7 @@ const EXCLUDED = 'Autres sources';
 /** « 13.gilded-rose/README.md » → « gilded-rose » : renuméroter un dossier ne change rien (KA-02). */
 export function kataIdOf(title: string, url: string): string {
   const folder = url.match(/^(?:\.\/)?([^/:]+)\/README\.md$/i)?.[1];
-  return folder ? slugify(folder.replace(/^\d+\./, '')) : slugify(title);
+  return slugify(folder ? folder.replace(/^\d+\./, '') : title.replace(/#/g, 'sharp')); // « C# 101 » → « csharp-101 »
 }
 
 /** « Diamond Kata (PBT) » → « Diamond Kata » ; « Pizzeria du Coin - IoC » → « Pizzeria du Coin ». */
@@ -15,8 +15,10 @@ export const displayTitle = (title: string) => title.replace(/\s+-\s.*$/, '').re
 
 /** Un ensemble découpé dans data/katas.json → un kata par partie. L'ancien titre reste reconnu, sur la première. */
 function partsOf(whole: Kata, split: NonNullable<KataMeta['split']>): Kata[] {
-  return split.map(({ title, description, short, episodes }, i) => ({
+  return split.map(({ title, description, short, episodes = [], path, slides }, i) => ({
     ...whole,
+    ...(path ? { url: `${whole.url}/blob/main/${path}` } : {}),
+    ...(slides ? { slides } : {}),
     id: `${whole.id}-${i + 1}`,
     title,
     short: short ?? title,

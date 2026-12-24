@@ -156,17 +156,18 @@
 
   // Un vieux code dort ici. Le reste n'est chargé que si on le trouve, ou si la partie est en cours.
   var CODE = 'arrowup arrowup arrowdown arrowdown arrowleft arrowright arrowleft arrowright b a', typed = [], taps = [], game;
-  function script(name, code) {
+  function script(name) {
     var s = document.createElement('script');
     s.src = base + 'assets/jeu/' + name + '.js';
-    s.dataset.code = code || '';
     s.onerror = function () { game = null; };
     return document.head.appendChild(s);
   }
   function wake(code) {
     // Safari n'autorise le son que s'il naît dans le geste lui-même, avant le chargement du script.
     if (code) try { window.codamaSon = window.codamaSon || new AudioContext(); } catch (e) {}
-    if (window.codamaJeu) window.codamaJeu(); else game = game || script('jeu', code);
+    if (window.codamaJeu) return window.codamaJeu();
+    game = game || script('jeu');
+    if (code) game.dataset.code = code; // même fait pendant le chargement, le code compte
   }
   document.addEventListener('keydown', function (e) {
     if (e.ctrlKey || e.altKey || e.metaKey || e.key === 'Shift' || e.target.closest('input, textarea, select, [contenteditable]')) return;

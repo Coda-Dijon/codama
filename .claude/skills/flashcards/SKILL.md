@@ -24,6 +24,20 @@ La réponse, en Markdown.
 Sa réponse.
 ```
 
+Pour apprendre un langage, montre le code **avec** la question. Tout ce qui précède une ligne `---` se lit avant de révéler la réponse, et le langage du bloc donne la coloration :
+
+````markdown
+### Que vaut `taille` ?
+```csharp
+string? nom = null;
+var taille = nom?.Length ?? 0;
+```
+---
+`0`. `?.` s'arrête sur `null`, puis `??` fournit la valeur de secours.
+````
+
+Une seule notion par extrait, 10 lignes au plus. Exécute chaque extrait avant d'écrire sa réponse. Modèle : `data/flashcards/csharp-101-1.md`.
+
 ## Ce qui fait une bonne carte
 
 - **Elle a du sens pour quelqu'un qui n'a jamais lu l'énoncé** : une notion, une technique, un piège réutilisable ailleurs. Les cartes sont aussi mélangées par thématique, sans le kata sous les yeux.

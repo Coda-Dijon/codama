@@ -24,7 +24,7 @@ const trees: [string, Tree][] = [
 ];
 
 const draw = (tree: Tree) => bigTree(tree, katas, 'Arbre');
-it('le catalogue entier est bien pratiqué', () => expect(Object.keys(full.tree.katas)).toHaveLength(36));
+it('le catalogue entier est bien pratiqué', () => expect(Object.keys(full.tree.katas)).toHaveLength(42));
 
 describe.each(trees)('%s', (_, tree) => {
   const svg = draw(tree);
@@ -58,7 +58,7 @@ describe.each(trees)('%s', (_, tree) => {
     const links = [...svg.matchAll(/<a href="[^"]*?katas\/([^/"]+)\/"/g)].map((m) => m[1]!);
     expect(links.sort()).toEqual(drawn.flatMap((b) => [...b.done, ...b.todo]).filter((id) => !id.startsWith('autre-')).sort());
   });
-  it('les 8 branches sont nommées', () =>
+  it('toutes les branches sont nommées', () =>
     expect([...svg.matchAll(/data-branch="([^"]+)"/g)].map((m) => m[1])).toEqual(data.branches.map((b) => b.id)));
   it('deux dessins du même arbre sont identiques', () => expect(draw(tree)).toBe(svg));
 });

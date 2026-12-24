@@ -40,6 +40,17 @@ test('Flashcards : chaque thématique se choisit au clavier et ne montre que ses
   await expectAccessible(page, 'Réponse affichée');
 });
 
+test("Flashcards : une thématique qui ne se charge pas le dit, et une autre reprend", async ({ page }) => {
+  await page.route('**/flashcards/sql.json', (r) => r.abort());
+  await page.goto('/flashcards/#sql');
+  await expect(page.locator('[data-position]')).toContainText('Les cartes ne se chargent pas');
+  await expect(page.getByRole('button', { name: 'Voir la réponse' })).toHaveCount(0);
+  await expectAccessible(page, 'Cartes non chargées');
+  await page.locator('[data-topic-pick=http]').press('Enter');
+  await expect(page.locator('[data-topic=http] [data-card]:visible')).toHaveCount(1);
+  await expect(page.locator('[data-position]')).toHaveText(/^Carte 1 sur/);
+});
+
 for (const group of ['pousse', 'branche']) {
   test(`Arbre : les boutons « ${group} » annoncent leur état et changent le panneau (RGAA 7.1)`, async ({ page }) => {
     await page.goto('/arbre/ines/');
