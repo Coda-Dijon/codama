@@ -1,13 +1,5 @@
 # C# 5 : modéliser un domaine
 
-### Pourquoi un type `Dents` plutôt qu'un simple `int` ?
-```csharp
-readonly record struct Dents(int Valeur);
-```
----
-Pour que le compilateur refuse d'additionner un prix et une quantité.
-C'est un **value object** : pas d'identité, et deux prix de 12 dents sont le même prix.
-
 ### Pourquoi le constructeur est-il `private` ?
 ```csharp
 public sealed record Commande
@@ -23,13 +15,9 @@ public sealed record Commande
 Pour qu'on passe **forcément par `Creer`**, qui vérifie les règles. Une commande invalide ne peut donc pas exister.
 On appelle `Creer` une *factory method*.
 
-### Que dit cette signature, qu'une exception cacherait ?
-```csharp
-Result<Commande> Passer(Client client, Plat plat)
-```
----
-Que l'opération **peut être refusée**. L'appelant le voit dans le type, et doit s'en occuper.
-> 💡 Garde les exceptions pour les bugs, pas pour les refus prévus par le métier.
+### Value object ou entité : comment les distinguer ?
+Deux **value objects** sont égaux si leurs valeurs le sont : deux prix de 12 € sont le même prix.
+Une **entité** a une identité : deux clients du même nom restent deux clients.
 
 ### Quel intérêt à donner un type à chaque état ?
 ```csharp
@@ -41,6 +29,10 @@ sealed record Servie : Etat;
 ---
 Chaque état ne porte **que ses propres données**. `Cuisinier` n'existe qu'en cuisine : pas de champ `null` à surveiller ailleurs.
 
+### Refus métier ou bug : lequel mérite une exception ?
+Le **bug**. Un refus prévu, comme « rupture de stock », se renvoie dans un type comme `Result<T>`.
+La signature prévient alors l'appelant que l'opération peut échouer.
+
 ### Pourquoi passer la date en paramètre ?
 ```csharp
 bool EstPerime(DateOnly aujourdhui)
@@ -50,14 +42,9 @@ bool EstPerime(DateOnly aujourdhui)
 La fonction reste **pure** : mêmes entrées, même résultat. Tu la testes à n'importe quelle date.
 Avec `DateTime.Now` à l'intérieur, le test dépendrait du jour où tu le lances.
 
-### Que permet cette méthode ?
-```csharp
-public static Dents operator +(Dents a, Dents b)
-    => new(a.Valeur + b.Valeur);
-```
----
-D'écrire `prix + pourboire` avec tes propres types.
-En Java, on passerait par une méthode, comme `prix.plus(pourboire)`.
+### Qu'est-ce qu'un agrégat ?
+Un groupe d'objets qu'on modifie **par une seule porte d'entrée**, qui garantit leurs règles communes.
+On ajoute une ligne en passant par la commande, jamais directement : elle peut ainsi vérifier son total.
 
 ### Quelle règle cette classe oublie-t-elle de protéger ?
 ```csharp

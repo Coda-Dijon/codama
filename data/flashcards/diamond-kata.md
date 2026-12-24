@@ -9,5 +9,13 @@ Cherche un résultat **intermédiaire**, même imparfait, qui ne traite qu'une s
 Tu avances ainsi par petits pas, au lieu de tout résoudre d'un coup.
 
 ### Tous tes tests de propriétés passent. Le code est-il forcément juste ?
-Non : un résultat vide ou trop simple peut respecter plusieurs propriétés.
-Il en faut assez, ou **un exemple complet** en complément.
+```python
+def trier(liste):
+    return []
+
+resultat = trier([3, 1, 2])
+assert resultat == sorted(resultat)
+```
+---
+Non : ce tri est faux, mais une liste **vide** est toujours triée, donc le test passe.
+Il faut assez de propriétés, ou **un exemple complet** en complément.

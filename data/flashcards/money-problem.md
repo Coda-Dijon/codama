@@ -6,12 +6,25 @@
 - **Refactor** : on améliore, tests toujours verts.
 
 ### Que veut dire « obsession des primitives » ?
+```java
+double prixEnEuros = 10;
+double prixEnDollars = 10;
+double total = prixEnEuros + prixEnDollars;
+```
+---
 Représenter un concept métier par un simple nombre ou un simple texte.
-Avec un `double` et un `String` séparés, rien n'empêche d'additionner des euros et des dollars.
+Ici, rien n'empêche d'additionner des euros et des dollars : le compilateur ne voit que des `double`.
 
 ### Qu'est-ce que la triangulation en TDD ?
+```python
+def doubler(n):
+    return 4
+
+assert doubler(2) == 4  # vert !
+```
+---
 Ajouter un **deuxième exemple** pour forcer à généraliser.
-Un seul test peut passer avec une valeur en dur ; avec deux exemples différents, il faut le vrai calcul.
+Un seul test peut passer avec une valeur en dur. Avec `doubler(5) == 10` en plus, il faut le vrai calcul.
 
 ### Qu'est-ce qu'un mutant, en mutation testing ?
 Une copie de ton code avec une **petite modification** volontaire, comme un `+` devenu `-`.
@@ -22,15 +35,34 @@ Pas de total : il faut **dire que c'est impossible**, en nommant la donnée abse
 Renvoyer un total partiel serait pire qu'une erreur.
 
 ### Que gagnes-tu à créer un objet `Money` plutôt qu'à manipuler un nombre ?
-Le montant et la devise **voyagent ensemble**.
-Les règles, comme refuser d'additionner deux devises, vivent à un seul endroit.
+Le montant et la devise **voyagent ensemble**, et les règles vivent à un seul endroit.
+```php
+final readonly class Money {
+    public function __construct(
+        public int $centimes,
+        public string $devise,
+    ) {}
+}
+```
 
 ### Pourquoi rendre immuable un objet comme `Money` ?
-Un montant ne change pas : `5 USD + 5 USD` donne un **nouveau** montant.
-Personne ne peut modifier dans ton dos une valeur que tu partages.
+Un montant ne change pas : `5 USD + 5 USD` donne un **nouveau** montant. Personne ne peut le modifier dans ton dos.
+```python
+@dataclass(frozen=True)
+class Money:
+    montant: int
+    devise: str
+
+Money(5, "USD").montant = 10  # FrozenInstanceError
+```
 
 ### Un test vérifie que « convertir de la devise A vers B, puis de B vers A, redonne le montant de départ. » Quel est le piège ?
-Les **arrondis**, et deux taux qui ne sont pas exactement l'inverse l'un de l'autre.
+```javascript
+const dollars = 10 * 1.1;      // euros → dollars
+const euros = dollars * 0.9;   // dollars → euros
+```
+---
+Les **arrondis**, et deux taux qui ne sont pas exactement l'inverse l'un de l'autre : on retrouve ici environ `9,90 €`.
 On vérifie donc la propriété avec une petite tolérance.
 
 ### Exemple ou propriété : quelle différence dans un test ?

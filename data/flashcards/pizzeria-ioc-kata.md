@@ -1,15 +1,38 @@
 # Pizzeria du Coin
 
 ### Quel problème pose `new StripeGateway()` au milieu d'un service ?
+```typescript
+class Commandes {
+  payer(montant: number) {
+    new StripeGateway().debiter(montant);
+  }
+}
+```
+---
 Le service **choisit lui-même** son moyen de paiement. Impossible de le remplacer, dans un test comme en production.
 
 ### Que dit le principe d'inversion de dépendance ?
 Le code métier et les détails techniques dépendent tous les deux d'**abstractions**.
-Un service de commande connaît l'interface `PaymentGateway`, pas la classe qui débite la carte.
+```java
+interface Paiement { void debiter(int centimes); }
+
+class Commandes {                          // le métier
+    Commandes(Paiement paiement) { … }
+}
+class Stripe implements Paiement { … }     // le détail
+```
 
 ### Qu'est-ce qu'une doublure de test ?
 Un remplaçant qui respecte **la même interface** que la vraie dépendance.
-Par exemple un `Logger` qui range les messages dans une liste, pour les vérifier ensuite.
+```python
+class FauxLogger:
+    def __init__(self):
+        self.messages = []
+
+    def info(self, message):
+        self.messages.append(message)
+```
+Le test lit ensuite `messages` pour vérifier ce qui a été écrit.
 
 ### Quelles sont les trois façons d'injecter une dépendance ?
 - Par **constructeur**.
@@ -33,6 +56,15 @@ La perte de **cohérence** : au sein d'une même opération, deux classes reçoi
 Ce qui est gardé en mémoire dans l'un n'est pas visible dans l'autre.
 
 ### Pourquoi injecter les dépendances obligatoires par le constructeur ?
+```php
+class Inscription {
+    public function __construct(
+        private Comptes $comptes,
+        private Courriel $courriel,
+    ) {}
+}
+```
+---
 L'objet ne peut pas exister **sans elles**, et la signature montre tout ce dont il a besoin.
 Une liste de paramètres trop longue est aussi un signal : la classe en fait peut-être trop.
 
@@ -41,6 +73,13 @@ Il change **à chaque appel**.
 Dans un champ d'un service partagé, une requête pourrait écraser l'identifiant d'une autre.
 
 ### Quelle différence entre un conteneur bien utilisé et un Service Locator ?
-L'endroit où l'on appelle `resolve`.
-- Seulement au **point de démarrage** (Composition Root) : c'est de l'injection.
-- **Au milieu du métier** : c'est un Service Locator, qui cache les dépendances et complique les tests.
+```csharp
+class Commandes(Conteneur conteneur)
+{
+    public void Payer() =>
+        conteneur.Resolve<IPaiement>().Debiter(10);
+}
+```
+---
+L'endroit où l'on appelle `Resolve`. Ici, il est **au milieu du métier** : c'est un Service Locator, qui cache les dépendances et complique les tests.
+Appelé seulement au **point de démarrage** (Composition Root), c'est de l'injection.

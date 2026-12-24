@@ -1,13 +1,33 @@
 import hljs from 'highlight.js/lib/common';
+import dockerfile from 'highlight.js/lib/languages/dockerfile';
 import { Marked } from 'marked';
 import { esc } from '../text.ts';
+
+hljs.registerLanguage('dockerfile', dockerfile);
+
+/** Les langages dont le nom s'affiche au-dessus du code. */
+export const LANGUAGES: Record<string, string> = {
+  bash: 'Shell', c: 'C', csharp: 'C#', diff: 'Diff', dockerfile: 'Dockerfile', java: 'Java', javascript: 'JavaScript', php: 'PHP', python: 'Python', ruby: 'Ruby', rust: 'Rust', sql: 'SQL', typescript: 'TypeScript',
+};
+
+/** Les seules balises que codama.css colore : les autres alourdiraient la page pour rien. */
+const COLORED = /hljs-(keyword|meta|selector-tag|built_in|type|title|tag|attr|attribute|string|regexp|char|number|literal|symbol|section|subst|comment|addition|deletion)\b/;
+function onlyColored(html: string): string {
+  const kept: boolean[] = [];
+  return html.replace(/<span class="[^"]*">|<\/span>/g, (tag) => {
+    if (tag === '</span>') return kept.pop() ? tag : '';
+    kept.push(COLORED.test(tag));
+    return kept.at(-1) ? tag : '';
+  });
+}
 
 /** Coloration au build : aucun JavaScript côté client. */
 function code(text: string, lang?: string): string {
   const alias: Record<string, string> = { 'c#': 'csharp', 'c++': 'cpp' };
   const wanted = lang && (alias[lang.toLowerCase()] ?? lang.toLowerCase());
   const language = wanted && hljs.getLanguage(wanted) ? wanted : undefined;
-  return `<pre tabindex="0"><code>${language ? hljs.highlight(text, { language }).value : esc(text)}</code></pre>\n`;
+  const name = language && LANGUAGES[language];
+  return `${name ? `<p class="lang">${name}</p>` : ''}<pre tabindex="0"><code>${language ? onlyColored(hljs.highlight(text, { language }).value) : esc(text)}</code></pre>\n`;
 }
 
 const marked = new Marked({

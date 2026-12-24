@@ -51,6 +51,26 @@ test("Flashcards : une thématique qui ne se charge pas le dit, et une autre rep
   await expect(page.locator('[data-position]')).toHaveText(/^Carte 1 sur/);
 });
 
+test('Cartes : aucun code ne fait défiler la page à 320 px (RGAA 10.11)', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/flashcards/');
+  const wide: string[] = [];
+  for (const topic of await page.locator('[data-topic-pick]').all()) {
+    const id = await topic.getAttribute('data-topic-pick');
+    await topic.click();
+    await expect(page.locator(`[data-topic="${id}"]`)).toHaveCount(1);
+    wide.push(...await page.locator('[data-card]').evaluateAll((cards) => cards.filter((card) => {
+      const all = [card, ...card.querySelectorAll('[data-answer]')] as HTMLElement[];
+      const before = all.map((n) => n.hidden);
+      all.forEach((n) => { n.hidden = false; });
+      const over = document.documentElement.scrollWidth > innerWidth;
+      all.forEach((n, i) => { n.hidden = before[i]!; });
+      return over;
+    }).map((card) => (card as HTMLElement).dataset.card!)));
+  }
+  expect(wide).toEqual([]);
+});
+
 for (const group of ['pousse', 'branche']) {
   test(`Arbre : les boutons « ${group} » annoncent leur état et changent le panneau (RGAA 7.1)`, async ({ page }) => {
     await page.goto('/arbre/ines/');

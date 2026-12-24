@@ -1,20 +1,5 @@
 # C# 2 : types et objets
 
-### Que remplace cette ligne ?
-```csharp
-public int Vie { get; private set; } = 100;
-```
----
-Un champ, son getter et son setter. Ici, tout le monde peut **lire** `Vie`, mais seule la classe peut la **modifier**.
-
-### Cette propriété a-t-elle une valeur en mémoire ?
-```csharp
-public bool EstVivant => Vie > 0;
-```
----
-Non : elle est **recalculée à chaque lecture**.
-Avec `=>`, il n'y a ni champ caché, ni risque d'oublier de la mettre à jour.
-
 ### Ces deux `record` sont-ils égaux ?
 ```csharp
 var a = new Zombie("Bob", 7);
@@ -27,6 +12,11 @@ record Zombie(string Nom, int Faim);
 Oui, `True` : deux `record` sont égaux quand **leurs valeurs** le sont.
 Avec une `class`, ce serait `False`.
 
+### `class`, `record` ou `struct` : comment choisir ?
+- `class` : un objet qui a une **identité** et change au fil du temps.
+- `record` : des **données**, comparées par leurs valeurs.
+- `struct` : une **petite valeur**, copiée à chaque affectation.
+
 ### Que vaut `bob.Faim` à la fin ?
 ```csharp
 var bob = new Zombie("Bob", 7);
@@ -36,6 +26,10 @@ record Zombie(string Nom, int Faim);
 ```
 ---
 Toujours `7`. `with` crée une **copie** modifiée, et l'original ne bouge pas.
+
+### Pourquoi une propriété plutôt qu'un champ public ?
+La lecture et l'écriture peuvent avoir des **droits différents**, et tu peux ajouter une vérification plus tard.
+L'appelant écrit toujours `zombie.Vie` : pas besoin de `getVie()` comme en Java.
 
 ### Que vaut `a.X` à la fin ?
 ```csharp
@@ -48,6 +42,12 @@ struct Point { public int X; }
 ---
 `1` : une `struct` est **copiée** quand on l'affecte.
 Avec une `class`, `a` et `b` désigneraient le même objet, et `a.X` vaudrait `99`.
+
+### Quelle différence entre `init` et `required` sur une propriété ?
+- `init` : elle se remplit à la création, puis **ne change plus**.
+- `required` : on est **obligé** de la remplir à la création.
+
+Les deux se combinent.
 
 ### Quel cri s'affiche ?
 ```csharp
@@ -62,22 +62,9 @@ class Zombie : Creature { public new string Cri() => "Braaains"; }
 Pour obtenir `Braaains`, écris `virtual` dans `Creature` et `override` dans `Zombie`.
 > 💡 En Java, toutes les méthodes sont virtuelles par défaut.
 
-### Que fait ce `is` ?
-```csharp
-object trouvaille = 42;
-if (trouvaille is int n && n > 40)
-    Console.WriteLine(n);
-```
----
-Il teste le type **et** range la valeur dans `n`, déjà convertie. Le programme affiche `42`.
-
-### Pour quels humains cette condition est-elle vraie ?
-```csharp
-creature is Humain { Vie: > 0 and < 50 }
-```
----
-Ceux dont la vie va de **1 à 49**.
-Entre accolades, on décrit la **forme** attendue de l'objet. `and`, `or` et `not` combinent les conditions.
+### Sans modificateur, qui peut voir une classe C# ? Et ses membres ?
+La classe est `internal` : visible dans tout le **projet**. Ses membres sont `private`.
+En Java, sans modificateur, les deux sont visibles dans le package.
 
 ### Que renvoie `Resumer([4, 8, 15])` ?
 ```csharp
@@ -91,6 +78,10 @@ string Resumer(int[] scores) => scores switch
 ---
 `"4 à 15"`. On peut comparer une liste à une **forme** : vide, un seul élément, ou un début et une fin.
 
+### À l'exécution, une liste C# connaît-elle le type de ses éléments ?
+Oui : `List<int>` et `List<string>` restent deux types **différents** pendant l'exécution.
+En Java, les génériques sont effacés à la compilation : il ne reste que `List`.
+
 ### Comment `"bof".EnCri()` peut-il compiler ?
 ```csharp
 static class Cris
@@ -102,12 +93,3 @@ static class Cris
 ---
 C'est une **méthode d'extension** : le `this` devant le premier paramètre l'accroche au type `string`.
 Résultat : `"BOF !"`, sans avoir modifié `string`.
-
-### Que garantit le `where` ?
-```csharp
-T Max<T>(T a, T b) where T : IComparable<T>
-    => a.CompareTo(b) >= 0 ? a : b;
-```
----
-Que `T` sait **se comparer**. Sans lui, `a.CompareTo(b)` ne compilerait pas.
-En Java, on écrirait `<T extends Comparable<T>>`.

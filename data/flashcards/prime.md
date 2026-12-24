@@ -11,14 +11,25 @@ Seulement `2`, et c'est le **seul nombre premier pair**.
 
 ### Comment savoir si un nombre en divise un autre ?
 Avec le **modulo** (`%`), le reste de la division entière.
-`15 % 3` vaut `0`, donc 3 divise 15. `15 % 4` vaut `3`, donc 4 ne divise pas 15.
+```php
+echo 15 % 3; // 0 : 3 divise 15
+echo 15 % 4; // 3 : 4 ne divise pas 15
+```
 
 ### `91` est-il premier ?
-Non : `91 = 7 × 13`.
-Un nombre impair qui n'est pas dans la table de 3 ou de 5 peut quand même avoir un diviseur.
+Non : `91 = 7 × 13`. Un nombre impair qui n'est pas dans la table de 3 ou de 5 peut quand même avoir un diviseur.
+```python
+[d for d in range(1, 92) if 91 % d == 0]  # [1, 7, 13, 91]
+```
 
 ### Que veut dire « un algorithme en O(n) » ?
-Que le nombre d'opérations grandit **au même rythme** que `n`.
+```java
+for (int prix : tousLesPrix) {
+    total += prix;
+}
+```
+---
+Que le nombre d'opérations grandit **au même rythme** que `n`, comme cette boucle avec le nombre de prix.
 Si `n` est dix fois plus grand, le calcul demande environ dix fois plus d'étapes.
 
 ### Pour chercher les diviseurs de `n`, pourquoi peut-on s'arrêter à sa racine carrée ?
@@ -34,9 +45,16 @@ Tu passes d'environ **un million** d'essais à environ **mille**.
 La complexité passe de `O(n)` à `O(√n)` : plus le nombre est grand, plus l'écart se creuse.
 
 ### Tu cherches si `n` est premier. `i < √n` ou `i <= √n` : quel nombre révèle l'erreur ?
+```javascript
+for (let i = 2; i < Math.sqrt(9); i++) console.log(i);
+```
+---
 Un **carré parfait**, comme `9`, `25` ou `49`.
-Avec `<`, tu t'arrêtes avant `3` pour `9` et tu le déclares premier à tort.
+Cette boucle n'essaie que `2` : elle s'arrête avant `3`, et `9` semble premier à tort.
 
 ### Une boucle s'arrête à `√n`. Comment éviter de calculer la racine carrée ?
-Compare `i * i <= n` : tu restes avec des entiers, sans arrondi.
+Compare des carrés : tu restes avec des entiers, sans arrondi.
+```c
+for (int i = 2; i * i <= n; i++) { … }
+```
 > 💡 Attention au dépassement de capacité si `n` est proche du plus grand entier du langage.

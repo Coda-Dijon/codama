@@ -24,7 +24,9 @@ La réponse, en Markdown.
 Sa réponse.
 ```
 
-Pour apprendre un langage, montre le code **avec** la question. Tout ce qui précède une ligne `---` se lit avant de révéler la réponse, et le langage du bloc donne la coloration :
+Vise **moitié code, moitié concepts** : un extrait quand il éclaire l'idée, des mots quand ils suffisent. Varie les langages (Python, TypeScript, Java, PHP, C, Rust, Ruby, C#, SQL, Shell…), sauf si le kata en impose un. Le nom du langage s'affiche tout seul.
+
+Un extrait se place dans la réponse, ou **avec** la question quand il faut le lire pour répondre. Tout ce qui précède une ligne `---` se lit avant de révéler la réponse, et le langage du bloc donne la coloration :
 
 ````markdown
 ### Que vaut `taille` ?
@@ -36,7 +38,7 @@ var taille = nom?.Length ?? 0;
 `0`. `?.` s'arrête sur `null`, puis `??` fournit la valeur de secours.
 ````
 
-Une seule notion par extrait, 10 lignes au plus. Exécute chaque extrait avant d'écrire sa réponse. Modèle : `data/flashcards/csharp-101-1.md`.
+Une seule notion par extrait, 10 lignes au plus. Exécute chaque extrait avant d'écrire sa réponse. Modèles : `data/flashcards/csharp-101-1.md` et `data/flashcards/money-problem.md`.
 
 ## Ce qui fait une bonne carte
 

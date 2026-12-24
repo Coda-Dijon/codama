@@ -2,7 +2,10 @@
 
 ### Qu'est-ce qu'un test de caractérisation ?
 Un test qui décrit ce que le code fait **aujourd'hui**, pas ce qu'il devrait faire.
-On exécute le code, on observe le résultat, et on l'écrit dans l'assertion.
+```javascript
+assert.equal(fraisDePort(12), -1); // échec : 7 !== -1
+assert.equal(fraisDePort(12), 7);  // vert : c'est figé
+```
 > 💡 Écris une assertion volontairement fausse : le message d'échec te donne la vraie valeur.
 
 ### Que veut dire « refactorer » ?
@@ -22,19 +25,44 @@ Non. On le **fige dans un test** et on le note.
 C'est peut-être un bug, ou une règle que quelqu'un utilise. La question se pose au métier, pas au milieu d'un refactoring.
 
 ### Tous tes tests passent et la couverture est de 100 %. Ton filet est-il solide ?
-Pas forcément. La couverture dit quelles lignes sont **exécutées**, pas si leur résultat est **vérifié**.
+```java
+@Test
+void calcule_la_remise() {
+    remise(100);
+}
+```
+---
+Pas forcément : ce test **exécute** la ligne, mais ne **vérifie** rien.
 Pour le savoir, change un `<` en `<=` ou un `+` en `-` : au moins un test doit devenir rouge.
 > 💡 C'est ce que font automatiquement les outils de mutation testing.
 
 ### Comment rendre lisibles des `if` imbriqués sur cinq niveaux ?
-Par petits pas, tests au vert à chaque fois :
-- inverser une condition pour **sortir tôt** ;
-- **extraire** une fonction avec un nom métier ;
-- **regrouper** tout ce qui concerne un même type d'article.
+```php
+if ($client) {
+    if ($client->actif) {
+        return $client->remise;
+    }
+}
+return 0;
+```
+---
+Par petits pas, tests au vert à chaque fois. D'abord, inverser une condition pour **sortir tôt** :
+```php
+if (!$client?->actif) return 0;
+return $client->remise;
+```
+Ensuite, **extraire** des fonctions aux noms métier et **regrouper** ce qui concerne un même type.
 
 ### Pourquoi isoler une règle par type d'article ?
 Chaque règle se lit, se teste et se modifie **seule**.
-Ajouter un type d'article revient alors à ajouter du code, au lieu de modifier une grosse condition partagée par tous.
+```python
+frais = {
+    "livre": lambda poids: 3,
+    "meuble": lambda poids: 20 + poids,
+}
+frais["meuble"](15)  # 35
+```
+Ajouter un type revient à ajouter une ligne, au lieu de modifier une grosse condition partagée.
 
 ### Comment savoir que ton refactoring a réussi ?
 L'évolution qui te faisait peur est devenue **rapide**, sans modifier les règles voisines.

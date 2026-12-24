@@ -14,12 +14,18 @@
 - `5xx` : **le serveur** pose problème.
 
 ### Pourquoi mettre l'URL entre guillemets dans le terminal ?
-Sans eux, le shell prend le `&` pour « lance en arrière-plan » et **coupe la fin** de l'URL.
-Tes filtres disparaissent sans message d'erreur.
+```bash
+curl https://api.exemple.fr/fruits?page=2&tri=prix
+```
+---
+Sans eux, le shell prend le `&` pour « lance en arrière-plan » et **coupe la fin** de l'URL : `tri=prix` disparaît.
+Selon le shell, le `?` peut aussi poser problème.
 
 ### À quoi sert un en-tête (header) ?
-À transporter des **informations sur** la requête ou la réponse : ton identité, le format envoyé, la nouvelle adresse d'une page…
-Avec curl, on en ajoute un avec `-H`.
+À transporter des **informations sur** la requête ou la réponse : ton identité, le format voulu, la nouvelle adresse d'une page…
+```bash
+curl -H "Accept: application/json" "https://api.exemple.fr/moi"
+```
 
 ### Une requête HTTP ne donne pas le résultat attendu. Quel réflexe avoir ?
 Lire la réponse **en entier** : le code, les en-têtes, puis le corps.
@@ -31,18 +37,35 @@ Lire la réponse **en entier** : le code, les en-têtes, puis le corps.
 
 ### Pour renommer un produit, tu envoies `PUT` avec seulement `{"name": "Bananas"}`. Quel est le risque ?
 `PUT` remplace **toute** la ressource : le prix, absent de ta requête, peut être perdu.
-Pour ne changer que le nom, utilise `PATCH`.
+Pour ne changer que le nom, utilise `PATCH` :
+```bash
+curl -X PATCH "https://api.exemple.fr/produits/3" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Bananas"}'
+```
 
 ### Comment envoyer « pomme verte » dans une URL ?
-En **encodant** l'espace : `pomme%20verte` ou `pomme+verte`.
+En **encodant** l'espace : `pomme%20verte` ou `pomme+verte`. Chaque langage a sa fonction :
+```javascript
+encodeURIComponent("pomme verte"); // "pomme%20verte"
+```
 > 💡 Avec `curl -G --data-urlencode "nom=pomme verte"`, curl s'en charge.
 
 ### Par défaut, que fait curl face à un `301` ?
+```text
+HTTP/1.1 301 Moved Permanently
+Location: https://www.exemple.fr/
+```
+---
 Il affiche la réponse et **s'arrête là**.
 L'adresse suivante est dans l'en-tête `Location`, et `-L` lui demande de la suivre.
 
 ### Peut-on mettre un secret dans un JWT ?
 Non. Il est **signé**, pas chiffré : n'importe qui peut lire son contenu.
+```javascript
+const [, contenu] = jeton.split(".");
+Buffer.from(contenu, "base64url").toString();
+```
 La signature empêche seulement de le modifier sans que le serveur le voie.
 
 ### Une réponse JSON contient un tableau. Que renvoie `jq -r '.[87].token'` ?
@@ -50,5 +73,9 @@ Le champ `token` du **88e** élément du tableau, car on compte à partir de 0.
 `-r` retire les guillemets, ce qui permet de réutiliser la valeur dans une autre commande.
 
 ### Tu envoies du JSON avec `-d` et tu reçois un `415`. Que manque-t-il ?
+```bash
+curl -d '{"nom": "Kiwi"}' "https://api.exemple.fr/fruits"
+```
+---
 L'en-tête **`Content-Type: application/json`**.
 Sans lui, `-d` annonce un formulaire, et le serveur ne reconnaît pas le format.

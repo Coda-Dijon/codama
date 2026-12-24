@@ -1,10 +1,22 @@
 # DDoS Guard
 
 ### Que veut dire « stateful » ?
+```javascript
+let visites = 0;
+const saluer = () =>
+  ++visites > 1 ? "Rebonjour" : "Bonjour";
+```
+---
 Qu'un programme **se souvient** de ce qui s'est passé avant.
-La même requête peut être acceptée maintenant et bloquée une demi-seconde plus tard.
+Deux appels identiques donnent ici deux réponses différentes : `Bonjour`, puis `Rebonjour`.
 
 ### On bloque « au-delà de 10 requêtes par seconde ». Que devient la dixième ? Et la onzième ?
+```java
+boolean bloquee(int numero) {
+    return numero > 10;
+}
+```
+---
 La dixième est **acceptée**, la onzième est **bloquée**.
 > 💡 Écris un test pour chacune : c'est là que `>` et `>=` se confondent.
 
@@ -23,6 +35,9 @@ Chacune semble correcte, alors que 18 requêtes sont passées presque en même t
 
 ### Limiter un débit : comment fonctionne une fenêtre glissante ?
 À chaque requête, on ne compte que celles de la **dernière seconde**.
+```python
+recentes = [t for t in heures if maintenant - t < 1]
+```
 Les plus anciennes sortent du compte, et il n'y a plus de remise à zéro.
 
 ### Pourquoi limiter chaque adresse IP ne suffit-il pas contre un DDoS ?
@@ -34,12 +49,22 @@ Choisir une priorité avec le métier et **l'écrire dans un test**.
 Sinon, le comportement dépend de l'ordre des `if`, et personne ne sait que c'est un choix.
 
 ### Comment ajouter une règle sans allonger une suite de `if` ?
-Donne à chaque règle la même forme : elle dit « bloque », « accepte » ou « **je ne sais pas** ».
-On les interroge dans l'ordre jusqu'à la première réponse. C'est une chaîne de responsabilité.
+Donne à chaque règle la même forme : elle dit « bloque », « accepte », ou `null` pour « **je ne sais pas** ».
+```php
+foreach ($regles as $regle) {
+    $avis = $regle($requete);
+    if ($avis !== null) return $avis;
+}
+return "accepte";
+```
+La première réponse l'emporte. C'est une chaîne de responsabilité.
 
 ### Un programme garde l'heure de toutes les requêtes reçues. Que devient sa mémoire ?
 Elle **grandit sans fin**, et une attaque la remplit encore plus vite.
-Supprime ce qui est trop ancien pour servir, ou garde des compteurs par tranche de temps.
+Supprime ce qui est trop ancien pour servir :
+```ruby
+heures.reject! { |t| t < maintenant - 60 }
+```
 
 ### Pour arrêter une attaque, on bloque un pays entier. Quel est le revers ?
 Des visiteurs **innocents** sont bloqués aussi.

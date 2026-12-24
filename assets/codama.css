@@ -169,13 +169,18 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
 pre{padding:18px;background:var(--code);overflow-x:auto;font:400 14px/1.55 'JetBrains Mono',ui-monospace,monospace}
 code{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-ligatures:none}
 :not(pre)>code{font-size:.92em;background:var(--bg);padding:1px 6px}
+:not(pre)>code{overflow-wrap:anywhere}
+/* Le nom du langage, collé au-dessus de son code. */
+.lang{font-size:14px;font-weight:600;color:var(--mut)}
+.lang+pre{margin-top:4px}
 /* Coloration du code, faite à la construction : mots-clés, types, textes, nombres, fonctions. */
 .hljs-keyword,.hljs-meta,.hljs-selector-tag{color:var(--ck);font-weight:700}
 .hljs-built_in,.hljs-type,.hljs-title.class_,.hljs-tag,.hljs-attr,.hljs-attribute{color:var(--ct)}
-.hljs-string,.hljs-regexp,.hljs-char{color:var(--cs)}
+.hljs-string,.hljs-regexp,.hljs-char,.hljs-addition{color:var(--cs)}
 .hljs-number,.hljs-literal,.hljs-symbol{color:var(--cn)}
 .hljs-title,.hljs-section{color:var(--cf)}
 .hljs-subst{color:var(--ink)}
+.hljs-deletion{color:var(--ck)}
 .hljs-comment{color:var(--mut);font-style:italic}
 
 /* Katas */

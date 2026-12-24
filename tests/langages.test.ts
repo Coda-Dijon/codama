@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { parseDeck } from '../src/parse/flashcards.ts';
+import { LANGUAGES, md } from '../src/render/md.ts';
 import { kataPage } from '../src/render/pages.ts';
 import { data } from './helpers.ts';
 
@@ -14,8 +15,33 @@ it('C# 101 donne un kata par séance, avec son énoncé, ses slides et ses carte
   for (const k of lessons) {
     expect(k.url).toMatch(/^https:\/\/github\.com\/Coda-Dijon\/csharp-101\/blob\/main\/s\d-[a-z-]+\/README\.md$/);
     expect(kataPage(ctx, k)).toContain(k.slides);
-    expect(data.decks.find((d) => d.kataId === k.id)!.cards.every((c) => c.promptMd?.startsWith('```csharp'))).toBe(true);
   }
+});
+
+const text = (c: { promptMd?: string; answerMd: string }) => `${c.promptMd ?? ''}\n${c.answerMd}`;
+const withCode = (cards: typeof data.decks[number]['cards']) => cards.filter((c) => text(c).includes('```')).length / cards.length;
+
+it('les cartes de C# alternent code et concepts, à parts à peu près égales', () => {
+  for (const k of lessons) {
+    const share = withCode(data.decks.find((d) => d.kataId === k.id)!.cards);
+    expect(share, k.id).toBeGreaterThanOrEqual(0.4);
+    expect(share, k.id).toBeLessThanOrEqual(0.6);
+  }
+});
+
+it('chaque paquet montre du code, et chaque extrait dit son langage', () => {
+  const used = new Set<string>();
+  for (const d of data.decks) {
+    expect(withCode(d.cards), d.kataId).toBeGreaterThan(0);
+    for (const [, lang] of d.cards.map(text).join('\n').matchAll(/^```(.*)\n[\s\S]*?^```$/gm)) {
+      if (lang === 'text') continue; // une réponse HTTP brute
+      expect(LANGUAGES, `${d.kataId} : « ${lang} »`).toHaveProperty(lang!);
+      used.add(lang!);
+    }
+  }
+  expect(used.size).toBeGreaterThanOrEqual(10);
+  expect(md('```java\nint f(int a) { return 1; }\n```')).not.toMatch(/hljs-(params|function)/); // pas de balise sans couleur
+  expect(md('```rust\nfn f() {}\n```')).toMatch(/^<p class="lang">Rust<\/p><pre/);
 });
 
 it("ce qui précède « --- » se lit avec la question, coloré ; la réponse reste cachée", () => {

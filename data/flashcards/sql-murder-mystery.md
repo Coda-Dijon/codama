@@ -15,19 +15,30 @@ La clé **étrangère** fait référence à une ligne d'une autre table. C'est e
 Le `%` remplace n'importe quel nombre de caractères, même zéro.
 
 ### Tu ne trouves rien avec `city = 'paris'`. Pourquoi ?
+```sql
+SELECT * FROM person WHERE city = 'paris';
+```
+---
 La comparaison avec `=` tient compte des **majuscules** : la ville est sans doute écrite `Paris`.
 > 💡 `LOWER(city) = 'paris'` évite de deviner.
 
 ### Dans un `WHERE`, quand choisir `AND`, et quand choisir `OR` ?
-`AND` exige **toutes** les conditions, donc il réduit les résultats.
-`OR` en accepte **une seule**, donc il les élargit.
-> 💡 Si tu mélanges les deux, mets des parenthèses.
+`AND` exige **toutes** les conditions, donc il réduit les résultats. `OR` en accepte **une seule**, donc il les élargit.
+```sql
+WHERE (ville = 'Lyon' OR ville = 'Dijon')
+  AND age > 30
+```
+> 💡 Si tu mélanges les deux, mets des parenthèses : sinon, `AND` passe avant `OR`.
 
 ### Pourquoi une jointure plutôt que de recopier un identifiant d'une requête à l'autre ?
 Recopier marche une fois, mais c'est long et source d'erreurs.
 Une jointure **garde le raisonnement** dans la requête : tu peux la relire et la rejouer.
 
 ### En SQL, tu joins deux tables en oubliant la condition. Que se passe-t-il ?
+```sql
+SELECT * FROM clients, commandes;
+```
+---
 Chaque ligne de l'une est associée à **toutes** les lignes de l'autre.
 Avec 1 000 et 500 lignes, tu en obtiens 500 000.
 
