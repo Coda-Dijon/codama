@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { BADGE_COLORS, badgeFile, gardenerBadge, gardenerMarkdown, profileBadge, profileMarkdown } from '../src/render/profile-badge.ts';
+import { BADGE_COLORS, badgeFile, BULBS, GARDENER_THEMES, gardenerBadge, gardenerMarkdown, profileBadge, profileMarkdown } from '../src/render/profile-badge.ts';
 import { issue, play } from './helpers.ts';
 
 const alice = play([issue('2026-10-01', { kata: 'Gilded Rose' })]).alice;
@@ -42,6 +42,15 @@ it('garde les badges déjà collés : badge.svg reste la version Nuit', () => {
 it('le badge des jardinier·es compte la forêt, même vide, et tient dans une image isolée', () => {
   expect(gardenerBadge(1, 12)).toContain('>1 arbre, 12 katas</text>');
   expect(gardenerBadge(0, 0)).toContain('attend sa première graine');
-  for (const theme of Object.keys(BADGE_COLORS)) expect(gardenerBadge(3, 12, theme)).not.toMatch(/var\(|href|url\(|<script|class=|undefined/);
+  expect(GARDENER_THEMES).toEqual(expect.arrayContaining(['cartouche', 'codadvent']));
+  for (const theme of GARDENER_THEMES) expect(gardenerBadge(3, 12, theme)).not.toMatch(/var\(|href|url\(|<script|class=|undefined/);
   expect(gardenerMarkdown()).toBe('[![Jardinier·e de la forêt Codama](https://coda-dijon.github.io/codama/jardinier/badge.svg)](https://coda-dijon.github.io/codama/)');
+});
+it('le badge des jardinier·es passe à l\'envers, guirlande allumée, dans le thème Codadvent seulement', () => {
+  for (const theme of GARDENER_THEMES) {
+    const svg = gardenerBadge(3, 12, theme);
+    expect(svg).toContain('>Jardinier·e</text>');
+    expect(svg.includes('matrix(1 0 0 -1')).toBe(theme === 'codadvent');
+    expect(BULBS.every((color) => svg.includes(color))).toBe(theme === 'codadvent');
+  }
 });

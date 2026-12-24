@@ -26,11 +26,13 @@ export const BADGE_COLORS: Record<string, Colors> = {
     lanterns: { 0: ['#a9c8f8', '#eaf3ff'], 1: ['#2f55b8', '#7fa8ee'], 2: ['#2f55b8', '#eaf3ff'], 3: ['#101c48', '#eaf3ff'] }, tones: ['#101c48', '#2f55b8', '#7fa8ee', '#eaf3ff'],
   },
 };
-/** Le badge des finishers du calendrier de l'Avent. Il n'existe que pour elles et eux : il n'est pas dans BADGE_COLORS. */
+/** Le thème du calendrier de l'Avent. Réservé aux finishers et aux jardinier·es : il n'est pas dans BADGE_COLORS. */
 export const CODADVENT = 'codadvent';
 const CODADVENT_COLORS: Colors = { back: '#06131f', sky: '#0b2a45', ground: '#1e4f7a', grass: '#6ecbff', ink: '#e6f6ff', soft: '#a9cfe6', accent: '#6ecbff', lanterns: { 0: ['#1e4f7a', '#06131f'], ...lit }, tones: ['#020814', '#1e4f7a', '#6ecbff', '#e6f6ff'] };
 /** Les ampoules de la guirlande, dans l'ordre. */
 export const BULBS = ['#ff5a4d', '#ffd24a', '#6ecbff', '#8fd12f'];
+/** Les thèmes du badge des jardinier·es : tous, sans rien avoir à débloquer. */
+export const GARDENER_THEMES = [...Object.keys(BADGE_COLORS), CODADVENT];
 /** Nuit garde le nom d'origine : il est déjà collé dans des profils. Même règle dans assets/js/app.js. */
 export const badgeFile = (theme: string) => (theme === 'nuit' ? 'badge.svg' : `badge-${theme}.svg`);
 /** La teinte de même luminosité, comme le filtre du site. */
@@ -75,6 +77,9 @@ export function profileBadge(p: Person, theme = 'nuit'): string {
   });
 }
 
+/** La guirlande allumée, ampoule après ampoule. */
+const garland = (x: number, i: number) => `<path fill="#1e4f7a" d="M${x} 78h26v2h-26zM${x + 5} 80h4v3h-4z"/><path fill="${BULBS[i % BULBS.length]}" d="M${x + 3} 83h8v8h-8z"/>`;
+
 /** Le badge des finishers : leur kodama du moment, la tête en bas, et la guirlande allumée. */
 export function finisherBadge(p: Person, { edition }: Advent): string {
   return frame(CODADVENT, {
@@ -83,11 +88,11 @@ export function finisherBadge(p: Person, { edition }: Advent): string {
     line: edition.title,
     character: sprites.kodama[p.tree.stage]!,
     upsideDown: true,
-    frieze: (x, i) => `<path fill="#1e4f7a" d="M${x} 78h26v2h-26zM${x + 5} 80h4v3h-4z"/><path fill="${BULBS[i % BULBS.length]}" d="M${x + 3} 83h8v8h-8z"/>`,
+    frieze: garland,
   });
 }
 
-/** Le badge des jardinier·es : le même pour tout le monde, sans nom, avec les chiffres de la forêt. */
+/** Le badge des jardinier·es : le même pour tout le monde, sans nom, avec les chiffres de la forêt. En Codadvent, tout est à l'envers, comme sur le site. */
 export function gardenerBadge(trees: number, katas: number, theme = 'nuit'): string {
   const line = trees ? `${plural(trees, 'arbre')}, ${plural(katas, 'kata')}` : 'La forêt attend sa première graine';
   return frame(theme, {
@@ -95,7 +100,9 @@ export function gardenerBadge(trees: number, katas: number, theme = 'nuit'): str
     title: 'Jardinier·e',
     line,
     character: sprites.jardinier,
-    frieze: (x, _, { tones }) => {
+    ...(theme === CODADVENT ? { upsideDown: true } : {}),
+    frieze: (x, i, { tones }) => {
+      if (theme === CODADVENT) return garland(x, i);
       const [leaves, trunk] = ['#4d9e3f', '#a5612f'].map((c) => (tones ? tone(c, tones) : c));
       return `<path fill="${leaves}" d="M${x + 4} 76h8v2h4v6h-16v-6h4z"/><path fill="${trunk}" d="M${x + 6} 84h4v8h-4z"/>`;
     },

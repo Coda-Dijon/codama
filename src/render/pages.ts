@@ -251,9 +251,11 @@ ${nextCard(ctx, p)}</aside></div>`;
 
 /* ---------- Mes badges ---------- */
 
-/** Un badge pour un profil GitHub : aperçu, Markdown à copier et marche à suivre. `repo` : le dépôt du profil. */
-const badgeKit = (o: { src: string; alt: string; markdown: string; intro: string; repo: string; finisher?: boolean }) => `<div class="row" style="align-items:flex-start"><div class="stack" style="gap:14px"><img data-badge loading="lazy" src="${o.src}" width="340" height="104" alt="${o.alt}" style="max-width:100%;height:auto">
-<label class="liste" data-badge-pick hidden><span>Thème du badge</span><select autocomplete="off">${THEMES.map((t) => `<option value="${t.id}">${t.name}</option>`).join('')}${o.finisher ? `<option value="${CODADVENT}">Codadvent</option>` : ''}</select></label></div>
+const CODADVENT_THEME = { id: CODADVENT, name: 'Codadvent' };
+
+/** Un badge pour un profil GitHub : aperçu, Markdown à copier et marche à suivre. `repo` : le dépôt du profil. `more` : les thèmes en plus de ceux du site. */
+const badgeKit = (o: { src: string; alt: string; markdown: string; intro: string; repo: string; more?: { id: string; name: string }[] }) => `<div class="row" style="align-items:flex-start"><div class="stack" style="gap:14px"><img data-badge loading="lazy" src="${o.src}" width="340" height="104" alt="${o.alt}" style="max-width:100%;height:auto">
+<label class="liste" data-badge-pick hidden><span>Thème du badge</span><select autocomplete="off">${[...THEMES, ...(o.more ?? [])].map((t) => `<option value="${t.id}">${t.name}</option>`).join('')}</select></label></div>
 <div class="stack" style="flex:1 1 380px;min-width:0"><p>${o.intro}</p>
 <ol style="padding-left:24px"><li>Copie ce code.</li><li>${o.repo}</li><li>Colle le code et enregistre.</li></ol>
 <pre tabindex="0" role="region" aria-label="Code du badge"><code id="code-badge">${esc(o.markdown)}</code></pre>
@@ -268,7 +270,7 @@ ${badgeKit({
     markdown: profileMarkdown(p, 'couchant'),
     intro: 'Ce badge suit ta progression tout seul, et mène à ton arbre.',
     repo: `Ouvre le README de ton dépôt <strong>${login}/${login}</strong>. Pas encore de dépôt à ton nom ? <a href="https://github.com/new?name=${encodeURIComponent(p.participant.login)}">Crée-le</a>, public et avec un README.`,
-    finisher: p.advent.some((a) => a.finished),
+    more: p.advent.some((a) => a.finished) ? [CODADVENT_THEME] : [],
   })}</section>`;
 }
 
@@ -281,6 +283,7 @@ ${badgeKit({
     markdown: gardenerMarkdown('couchant'),
     intro: 'Il compte tout seul les arbres et les katas de la forêt, et mène à Codama.',
     repo: 'Ouvre le README du dépôt GitHub qui porte ton nom de compte. Pas encore de dépôt à ton nom ? <a href="https://github.com/new">Crée-le</a>, public et avec un README.',
+    more: [{ id: 'cartouche', name: 'Cartouche' }, CODADVENT_THEME], // pas besoin de les avoir débloqués
   })}</section>`;
 
 /** Les deux sortes de badges : ce que le mot veut dire, puis comment on les gagne. */

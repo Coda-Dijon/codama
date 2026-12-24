@@ -21,6 +21,7 @@ export class ProfileBadgePage extends Site {
 
 /** La cabane des jardinier·es : aucune page n'y mène, il faut taper le mot. */
 export class GardenerPage extends ProfileBadgePage {
+  override async open() { await this.goto('/jardinier/'); }
   override get image() { return this.page.locator('[data-badge]'); }
   async typeSecretWord() { await this.page.keyboard.type('jardinier'); }
 }
