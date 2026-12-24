@@ -2,8 +2,7 @@
 
 [![CI](https://github.com/Coda-Dijon/codama/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Coda-Dijon/codama/actions/workflows/ci.yml)
 [![Forêt, mise en ligne du site](https://github.com/Coda-Dijon/codama/actions/workflows/site.yml/badge.svg?branch=main)](https://github.com/Coda-Dijon/codama/actions/workflows/site.yml)
-[![EcoIndex de la page d'accueil](https://bff.ecoindex.fr/badge/?theme=light&url=https%3A%2F%2Fcoda-dijon.github.io%2Fcodama%2F)](https://bff.ecoindex.fr/redirect/?url=https%3A%2F%2Fcoda-dijon.github.io%2Fcodama%2F)
-[![Fait avec Claude](https://img.shields.io/badge/Fait%20avec-Claude-D97757?logo=claude&logoColor=white)](https://claude.com/claude-code)
+[![Made with Claude](https://img.shields.io/badge/Made%20with-Claude-D97757?logo=claude&logoColor=white)](https://claude.com/claude-code)
 
 [![Codama, « C'est en pratiquant qu'on grandit » : de nuit, un grand bonsaï en pixel art dont chaque branche est une thématique de katas, avec son animal. À son pied, les 8 niveaux du kodama, de la graine à l'arbre ancien. Une feuille pour un premier kata, une fleur pour un kata refait, un fruit pour un kata animé, et des badges.](.github/cover.png)](https://coda-dijon.github.io/codama/)
 
@@ -44,7 +43,7 @@ La CI le lance à chaque push. **Des tests verts ne valent pas une déclaration 
 
 Les scores de ce rapport sont plus bas que la note d'ecoindex.fr : l'outil compte aussi chaque élément à l'intérieur des dessins SVG, et nos arbres en ont beaucoup.
 
-Pour mettre à jour la note des badges (ici et en pied de page), mesurer l'adresse du site sur [ecoindex.fr](https://www.ecoindex.fr) : elle apparaît sur le site à la construction suivante, au plus tard la nuit d'après. Tant qu'il n'y a pas de mesure, le badge affiche « ? ».
+Pour mettre à jour la note du badge en pied de page, mesurer l'adresse du site sur [ecoindex.fr](https://www.ecoindex.fr) : elle apparaît sur le site à la construction suivante, au plus tard la nuit d'après. Tant qu'il n'y a pas de mesure, le badge affiche « ? ».
 
 ## Les jardinier·es, au quotidien
 
